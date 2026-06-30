@@ -26,7 +26,14 @@ from auth_service import (
     clear_user_history,
 )
 from form_generator import generate_dynamic_form, get_minimal_profile_status, get_input_examples
-from report_generator import generate_pdf_report, generate_csv_history, REPORTLAB_AVAILABLE
+from report_generator import (
+    generate_pdf_report,
+    generate_csv_history,
+    generate_json_analysis,
+    REPORTLAB_AVAILABLE,
+)
+from analysis_service import run_analysis
+from src.predict import PredictionError
 
 # ===================== КОНФИГУРАЦИЯ СТРАНИЦЫ =====================
 st.set_page_config(
@@ -709,6 +716,8 @@ for cohort_name in available_cohorts:
     if model_info:
         if cohort_name in cohorts:
             cohorts[cohort_name]["features"] = model_info["n_features"]
+            if model_info.get("n_rows") is not None:
+                cohorts[cohort_name]["patients"] = model_info["n_rows"]
             task_type_map = {
                 "regression": "Регрессия",
                 "classification": "Бинарная",
@@ -1448,44 +1457,17 @@ elif not st.session_state.prediction_made:
                 # Make prediction using ML service
                 try:
                     with st.spinner("Выполняется анализ..."):
-                        prediction_result = predict_patient(
-                            st.session_state.patient_data.copy(),  # Use copy to ensure fresh data
-                            st.session_state.selected_cohort
+                        user = st.session_state.current_user
+                        analysis_record = run_analysis(
+                            st.session_state.patient_data.copy(),
+                            st.session_state.selected_cohort,
+                            username=user["username"],
+                            doctor_name=user["full_name"],
                         )
+                        prediction_result = analysis_record["prediction"]
+                        st.session_state.current_analysis_record = analysis_record
                         st.session_state.prediction_result = prediction_result
                         st.session_state.prediction_made = True
-                        
-                        # Calculate risk level based on prediction
-                        risk_level = "Низкий"
-                        if prediction_result["task"] == "regression":
-                            pred_value = prediction_result["pred"][0] if prediction_result["pred"] else 0
-                            if pred_value >= 8:
-                                risk_level = "Высокий"
-                            elif pred_value >= 5:
-                                risk_level = "Средний"
-                        elif prediction_result["task"] == "classification":
-                            proba = prediction_result.get("proba", [0])[0] if prediction_result.get("proba") else 0
-                            if proba >= 0.7:
-                                risk_level = "Высокий"
-                            elif proba >= 0.4:
-                                risk_level = "Средний"
-                        
-                        # Save to user's personal history
-                        user = st.session_state.current_user
-                        sofa_value = st.session_state.patient_data.get("sofa", 7)
-                        if prediction_result["task"] == "regression" and prediction_result["pred"]:
-                            sofa_value = prediction_result["pred"][0]
-                        
-                        analysis_record = {
-                            "patient_id": str(st.session_state.patient_data.get("patient_id") or st.session_state.patient_id or "P-UNKNOWN"),
-                            "cohort": st.session_state.selected_cohort,
-                            "risk": risk_level,
-                            "sofa": sofa_value,
-                            "doctor": user["full_name"],
-                            "status": "Завершен",
-                            "prediction": prediction_result
-                        }
-                        
                         add_to_user_history(user["username"], analysis_record)
                         update_user_stats(user["username"], increment_patients=1, increment_analyses=1)
                         
@@ -1498,9 +1480,13 @@ elif not st.session_state.prediction_made:
                         
                         st.success("Анализ выполнен успешно!")
                         st.rerun()
-                except Exception as e:
-                    st.error(f"Ошибка при выполнении анализа: {str(e)}")
-                    st.code(traceback.format_exc())
+                except PredictionError as e:
+                    st.error(f"Не удалось выполнить анализ: {e}")
+                    st.info("Проверьте выбранную когорту, формат значений и заполненность входных данных.")
+                    st.session_state.prediction_made = False
+                except Exception:
+                    st.error("Внутренняя ошибка приложения. Подробности доступны в консоли запуска.")
+                    traceback.print_exc()
                     st.session_state.prediction_made = False
 
 # ===================== РАЗДЕЛ: РЕЗУЛЬТАТЫ АНАЛИЗА =====================
@@ -2009,8 +1995,17 @@ else:
     col_actions1, col_actions2, col_actions3, col_actions4 = st.columns(4)
 
     with col_actions1:
-        if st.button("Сохранить", width="stretch"):
-            st.success("Отчет сохранен в истории пациента")
+        analysis_export = st.session_state.get("current_analysis_record")
+        if analysis_export:
+            st.download_button(
+                label="Экспорт в JSON",
+                data=generate_json_analysis(analysis_export),
+                file_name=f"analysis_{analysis_export.get('patient_id', 'unknown')}.json",
+                mime="application/json",
+                width="stretch",
+            )
+        else:
+            st.caption("JSON будет доступен после анализа")
 
     with col_actions2:
         # Generate PDF report

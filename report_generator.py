@@ -4,6 +4,7 @@ Report Generator - Generates PDF reports for patient analysis
 from io import BytesIO
 from datetime import datetime
 from typing import Dict, Any, Optional
+import json
 import pandas as pd
 
 try:
@@ -233,8 +234,18 @@ def generate_csv_history(history_data: list[Dict[str, Any]]) -> bytes:
     if "patient_id" not in df.columns:
         df["patient_id"] = "P-UNKNOWN"
     
-    # Ensure we have the right columns
-    csv_columns = ["analysis_id", "patient_id", "date", "cohort", "risk", "sofa", "doctor", "status"]
+    for nested_column in ("input_data", "prediction"):
+        if nested_column in df.columns:
+            df[nested_column] = df[nested_column].apply(
+                lambda value: json.dumps(value, ensure_ascii=False, default=str)
+                if isinstance(value, (dict, list)) else value
+            )
+
+    # Stable public export contract; legacy records simply omit newer fields.
+    csv_columns = [
+        "analysis_id", "patient_id", "created_at", "date", "cohort", "model_cohort",
+        "username", "risk", "sofa", "doctor", "status", "input_data", "prediction",
+    ]
     
     # Select only available columns
     available_columns = [col for col in csv_columns if col in df.columns]
@@ -248,15 +259,27 @@ def generate_csv_history(history_data: list[Dict[str, Any]]) -> bytes:
     column_mapping = {
         "analysis_id": "ID анализа",
         "patient_id": "ID пациента",
+        "created_at": "Дата ISO 8601",
         "date": "Дата анализа",
         "cohort": "Когорта",
+        "model_cohort": "Код модели",
+        "username": "Пользователь",
         "risk": "Уровень риска",
         "sofa": "SOFA",
         "doctor": "Врач",
-        "status": "Статус"
+        "status": "Статус",
+        "input_data": "Входные данные JSON",
+        "prediction": "Результат JSON",
     }
     df_export = df_export.rename(columns=column_mapping)
     
     # Convert to CSV bytes
     csv_string = df_export.to_csv(index=False, encoding='utf-8-sig')
     return csv_string.encode('utf-8-sig')
+
+
+def generate_json_analysis(analysis_record: Dict[str, Any]) -> bytes:
+    """Generate a complete, human-readable UTF-8 JSON analysis export."""
+    return json.dumps(
+        analysis_record, ensure_ascii=False, indent=2, default=str
+    ).encode("utf-8")

@@ -6,7 +6,7 @@ from typing import Any, Dict, Optional
 import pandas as pd
 import numpy as np
 
-from src.predict import predict_df, load_artifacts, missing_columns_for_cohort
+from src.predict import ArtifactError, predict_df, load_artifacts, missing_columns_for_cohort
 
 # Mapping from GUI cohort names (Russian) to model cohort names (English)
 COHORT_MAPPING = {
@@ -32,10 +32,11 @@ def get_available_cohorts() -> list[str]:
     for gui_name, model_name in COHORT_MAPPING.items():
         if model_name is None:
             continue
-        # Check if model file exists
-        model_path = ARTIFACTS_DIR / model_name / "model.cbm"
-        meta_path = ARTIFACTS_DIR / model_name / "meta.json"
-        if model_path.exists() and meta_path.exists():
+        try:
+            load_artifacts(model_name)
+        except ArtifactError:
+            continue
+        else:
             available.append(gui_name)
     
     return available
@@ -221,9 +222,12 @@ def get_model_info(cohort: str) -> Optional[Dict[str, Any]]:
             "task": artifacts.task,
             "target_col": artifacts.target_col,
             "n_features": len(artifacts.features),
+            "n_rows": artifacts.meta.get("n_rows"),
             "metrics": artifacts.metrics,
+            "schema_version": artifacts.schema_version,
+            "input_contract": artifacts.meta.get("input_contract", {}),
         }
-    except Exception as e:
+    except ArtifactError:
         return None
 
 
@@ -236,8 +240,7 @@ def check_missing_features(
     if not model_cohort:
         return []
     
-    df = prepare_patient_data(patient_data, cohort)
-    return missing_columns_for_cohort(model_cohort, df)
+    return get_input_coverage(patient_data, cohort)["missing_features"]
 
 
 def get_input_coverage(patient_data: Dict[str, Any], cohort: str) -> Dict[str, Any]:

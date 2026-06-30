@@ -63,10 +63,14 @@ def load_users() -> Dict[str, Dict[str, Any]]:
 
 
 def save_users(users: Dict[str, Dict[str, Any]]) -> None:
-    """Save users database to JSON file"""
+    """Atomically save users database to avoid a half-written history file."""
     USERS_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(USERS_DB_PATH, 'w', encoding='utf-8') as f:
+    temp_path = USERS_DB_PATH.with_suffix(USERS_DB_PATH.suffix + ".tmp")
+    with open(temp_path, 'w', encoding='utf-8') as f:
         json.dump(users, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(temp_path, USERS_DB_PATH)
 
 
 def _normalize_history_record(record: Dict[str, Any], index: int) -> tuple[Dict[str, Any], bool]:
@@ -195,18 +199,29 @@ def update_user_stats(username: str, increment_patients: int = 0, increment_anal
         save_users(users)
 
 
-def add_to_user_history(username: str, analysis_record: Dict[str, Any]) -> None:
+def add_to_user_history(username: str, analysis_record: Dict[str, Any]) -> Dict[str, Any]:
     """Add analysis record to user history"""
     users = load_users()
-    if username in users:
-        analysis_id = f"A-{len(users[username]['history']) + 1:03d}"
-        analysis_record["analysis_id"] = analysis_id
+    if username not in users:
+        raise KeyError(f"Пользователь не найден: {username}")
+
+    history = users[username].setdefault("history", [])
+    existing_numbers = []
+    for item in history:
+        value = str(item.get("analysis_id") or item.get("id") or "")
+        if value.startswith("A-") and value[2:].isdigit():
+            existing_numbers.append(int(value[2:]))
+    analysis_id = f"A-{max(existing_numbers, default=0) + 1:03d}"
+    stored_record = dict(analysis_record)
+    stored_record["analysis_id"] = analysis_id
         # Keep legacy key for backward compatibility with old exports/history readers.
-        analysis_record["id"] = analysis_id
-        analysis_record["patient_id"] = str(analysis_record.get("patient_id") or "P-UNKNOWN")
-        analysis_record["date"] = datetime.now().strftime("%d.%m.%Y %H:%M")
-        users[username]["history"].append(analysis_record)
-        save_users(users)
+    stored_record["id"] = analysis_id
+    stored_record["patient_id"] = str(stored_record.get("patient_id") or "P-UNKNOWN")
+    stored_record.setdefault("created_at", datetime.now().astimezone().isoformat())
+    stored_record["date"] = datetime.now().strftime("%d.%m.%Y %H:%M")
+    history.append(stored_record)
+    save_users(users)
+    return stored_record
 
 
 def get_user_history(username: str) -> list[Dict[str, Any]]:
