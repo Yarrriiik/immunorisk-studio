@@ -32,6 +32,7 @@ Immunorisk Studio — учебная система для обучения мо
 - `data_parquet/` — датасеты по когортам в формате Parquet (`<cohort>.parquet`).
 - `demo_cases/` — готовые учебные JSON-кейсы для демонстрации UI и инференса.
 - `src/cohorts/targets.py` — конфиги когорт: task/target/drop_cols/cat_candidates.
+- `analysis_service.py` — бизнес-операция анализа и полный контракт записи истории.
 - `src/pipeline/train_all.py` — обучение “одной кнопкой” по всем когортам из `COHORT_TARGETS`.
 - `src/pipeline/feature_cleaning.py` — фильтрация/санитайз признаков + отчётность по причинам дропа.
 - `src/predict.py` — инференс: загрузка артефактов, выравнивание фич, predict для regression/binary/multiclass.
@@ -97,7 +98,7 @@ python -m streamlit run immunorisk_app.py
 2) Запустите обучение:
 
 ```bash
-python src/pipeline/train_all.py
+python -m src.pipeline.train_all
 ```
 
 После выполнения появятся:
@@ -109,7 +110,7 @@ python src/pipeline/train_all.py
 Сгенерируйте шаблоны:
 
 ```bash
-python scripts/make_templates.py
+python -m scripts.make_templates
 ```
 
 Скрипт создаст в `templates/`:
@@ -142,6 +143,14 @@ python -m src.predict_cli --cohort ihd --input templates/ihd_example.csv
 
 CLI загружает артефакты из `artifacts/<cohort>/`, выравнивает вход под `meta.json["features"]` и печатает результат предсказания.
 
+Поддерживаются CSV, XLSX и JSON. Результат можно сохранить в файл:
+
+```bash
+python -m src.predict_cli --cohort sepsis --input demo_cases/sepsis_minimal.json --output result.json
+```
+
+Флаг `--strict-missing` завершает команду ошибкой, если отсутствует хотя бы одна колонка модели. Без флага пропущенные колонки заполняются `NaN`, а сведения о качестве входа возвращаются в `input_quality`.
+
 Для binary-задач дополнительно используется порог `best_thr`, сохранённый в `metrics.json`.
 
 Если нужно быстро проверить уже готовые артефакты, можно взять поля из `demo_cases/*.json` и перенести их в CSV или воспользоваться `templates/*_example.csv`.
@@ -160,10 +169,20 @@ CLI загружает артефакты из `artifacts/<cohort>/`, вырав
 
 ## Как добавить новую когорту
 
-1) Добавить `data_parquet/<new_cohort>.parquet`.
-2) Добавить конфиг в `src/cohorts/targets.py` (тип задачи, `target_col`, `drop_cols`, `cat_candidates`, `min_rows`).
-3) Запустить `python src/pipeline/train_all.py` и убедиться, что артефакты/отчёты появились.
-4) Сгенерировать новые шаблоны `python scripts/make_templates.py`.
+Подробный безопасный порядок описан в [`docs/COHORTS.md`](docs/COHORTS.md). Формат артефактов и совместимость версий — в [`docs/ARTIFACT_CONTRACT.md`](docs/ARTIFACT_CONTRACT.md).
+
+## Автоматические проверки
+
+```bash
+python -m pytest -q
+python -m scripts.check_project --predict
+```
+
+Первая команда запускает модульные и интеграционные тесты контрактов. Вторая проверяет реестр, наличие и загрузку артефактов, совпадение шаблонов с `meta.features`, отчёты признаков и smoke-инференс. Машиночитаемый результат сохраняется в `reports/system_check.json`.
+
+## История и экспорт
+
+Новые записи истории используют схему версии 2 и сохраняют исходный ввод, когорту/код модели, полный результат, UTC-время и пользователя. Старые записи нормализуются при чтении. CSV-экспорт содержит вложенные входные данные и прогноз как JSON-поля; результат отдельного анализа доступен в JSON из UI.
 
 ## Статус UI (Streamlit)
 
@@ -180,3 +199,5 @@ CLI загружает артефакты из `artifacts/<cohort>/`, вырав
 - вывод прогноза и базовых метрик модели.
 
 Это всё ещё учебный MVP, а не production-медицинская система, но для курсового проекта приложение уже готово к демонстрации end-to-end.
+
+Прогнозы не являются медицинским изделием или клинической рекомендацией. До реального применения необходимы внешняя валидация, контроль смещения данных, клиническая интерпретация и регламент защиты персональных данных.
