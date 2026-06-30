@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 
-from src.cohorts.targets import COHORT_TARGETS, CohortTarget
+from src.cohorts.targets import COHORTS, COHORT_TARGETS, CohortTarget
 from src.pipeline.feature_cleaning import (
     FeaturePolicy,
     apply_feature_policy,
@@ -98,7 +99,9 @@ def _clean_multiclass_target(s: pd.Series) -> pd.Series:
     return s.astype("string").str.strip()
 
 
-def _select_features(df: pd.DataFrame, cfg: CohortTarget) -> tuple[pd.DataFrame, list[str]]:
+def _select_features(
+    df: pd.DataFrame, cfg: CohortTarget
+) -> tuple[pd.DataFrame, list[str], pd.DataFrame]:
     # 1) Удаляем мусорные имена колонок
     policy = FeaturePolicy(min_nonnull_frac=0.20, min_nonnull_count=10, drop_constant=True)
     df2, _bad = drop_bad_name_columns(df, policy)
@@ -121,7 +124,7 @@ def _select_features(df: pd.DataFrame, cfg: CohortTarget) -> tuple[pd.DataFrame,
     REPORTS.mkdir(parents=True, exist_ok=True)
     stats.to_csv(REPORTS / f"features_{cfg.cohort}.csv", index=False, encoding="utf-8-sig")
 
-    return X, cat_cols
+    return X, cat_cols, stats
 
 
 #  train 
@@ -133,6 +136,12 @@ def train_one(
     val_size: float = 0.2,
     early_stopping_rounds: int = 200,
 ) -> dict[str, Any]:
+    if not cfg.enabled or cfg.task is None or cfg.target_col is None:
+        return {
+            "cohort": cfg.cohort,
+            "status": "disabled",
+            "reason": cfg.disabled_reason or "Когорта отключена",
+        }
     pq_path = DATA_PARQUET / f"{cfg.cohort}.parquet"
 
     if not pq_path.exists():
@@ -177,7 +186,7 @@ def train_one(
             "target_col": cfg.target_col,
         }
 
-    X, cat_cols = _select_features(df, cfg)
+    X, cat_cols, feature_report = _select_features(df, cfg)
     if X.shape[1] == 0:
         return {
             "cohort": cfg.cohort,
@@ -337,8 +346,11 @@ def train_one(
     model_path = art_dir / "model.cbm"
     model.save_model(str(model_path))
 
+    dropped_features = feature_report.loc[~feature_report["kept"], ["feature", "drop_reason"]]
     meta = {
+        "schema_version": 2,
         "cohort": cfg.cohort,
+        "display_name": cfg.display_name,
         "task": cfg.task,
         "target_col": cfg.target_col,
         "features": X.columns.tolist(),
@@ -349,7 +361,25 @@ def train_one(
         "val_size": float(val_size),
         "seed": int(seed),
         "best_iteration": None if best_iteration is None else int(best_iteration),
+        "trained_at": datetime.now(timezone.utc).isoformat(),
+        "input_contract": {
+            "min_present_features": int(cfg.min_present_features),
+            "missing_columns_policy": "fill_nan",
+            "extra_columns_policy": "ignore",
+        },
+        "feature_policy": {
+            "min_nonnull_frac": 0.20,
+            "min_nonnull_count": 10,
+            "drop_constant": True,
+        },
+        "dropped_features": dropped_features.to_dict(orient="records"),
     }
+
+    if cfg.task in ("classification", "multiclass"):
+        meta["class_labels"] = [
+            value.item() if isinstance(value, np.generic) else value
+            for value in getattr(model, "classes_", [])
+        ]
 
     with open(art_dir / "meta.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
@@ -371,6 +401,21 @@ def main() -> None:
         print(f"[{cohort}] {res['status']}")
 
     pd.DataFrame(results).to_csv(REPORTS / "train_summary.csv", index=False, encoding="utf-8-sig")
+    cohort_status = [
+        {
+            "cohort": cfg.cohort,
+            "display_name": cfg.display_name,
+            "enabled": cfg.enabled,
+            "task": cfg.task,
+            "target_col": cfg.target_col,
+            "min_rows": cfg.min_rows,
+            "disabled_reason": cfg.disabled_reason,
+        }
+        for cfg in COHORTS.values()
+    ]
+    pd.DataFrame(cohort_status).to_csv(
+        REPORTS / "cohort_status.csv", index=False, encoding="utf-8-sig"
+    )
     print("Wrote reports/train_summary.csv")
 
 

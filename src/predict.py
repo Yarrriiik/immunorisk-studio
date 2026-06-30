@@ -1,7 +1,10 @@
+"""Загрузка артефактов и единый контракт табличного инференса."""
+
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -9,11 +12,45 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRegressor
 
-from src.pipeline.feature_cleaning import make_unique_columns, sanitize_for_catboost  # то же, что в train 
+from src.cohorts.targets import get_cohort_config
+from src.pipeline.feature_cleaning import make_unique_columns, sanitize_for_catboost
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
+SUPPORTED_TASKS = {"regression", "classification", "multiclass"}
+
+
+class PredictionError(RuntimeError):
+    """Базовая ожидаемая ошибка инференса, пригодная для показа пользователю."""
+
+
+class ArtifactError(PredictionError):
+    """Артефакт отсутствует, поврежден или нарушает контракт."""
+
+
+class InputDataError(PredictionError):
+    """Входная таблица не позволяет выполнить осмысленный инференс."""
+
+
+@dataclass(frozen=True)
+class InputValidation:
+    missing_columns: list[str]
+    extra_columns: list[str]
+    present_columns: list[str]
+    populated_per_row: list[int]
+    min_present_features: int
+    warnings: list[str] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "missing_columns": self.missing_columns,
+            "extra_columns": self.extra_columns,
+            "present_columns": self.present_columns,
+            "populated_per_row": self.populated_per_row,
+            "min_present_features": self.min_present_features,
+            "warnings": self.warnings,
+        }
 
 
 @dataclass
@@ -25,104 +62,206 @@ class Artifacts:
     cat_features: list[str]
     model: Any
     metrics: dict[str, Any]
+    meta: dict[str, Any]
+    schema_version: int = 1
+    min_present_features: int = 1
 
 
-def load_artifacts(cohort: str, artifacts_dir: Path = ARTIFACTS_DIR) -> Artifacts:
-    art_dir = artifacts_dir / cohort  # как в train_all.py 
-    with open(art_dir / "meta.json", "r", encoding="utf-8") as f:
-        meta = json.load(f)
-    with open(art_dir / "metrics.json", "r", encoding="utf-8") as f:
-        metrics = json.load(f)
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise ArtifactError(f"Не найден файл артефакта: {path}") from exc
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ArtifactError(f"Не удалось прочитать JSON артефакта {path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ArtifactError(f"Файл {path} должен содержать JSON-объект")
+    return value
 
-    task = meta["task"]
-    model_path = art_dir / "model.cbm"  # как в train_all.py 
 
-    if task == "regression":
-        model = CatBoostRegressor()
-    else:
-        model = CatBoostClassifier()
+def _validate_meta(meta: dict[str, Any], requested_cohort: str) -> None:
+    required = {"cohort", "task", "target_col", "features", "cat_features"}
+    missing = sorted(required - meta.keys())
+    if missing:
+        raise ArtifactError(f"В meta.json отсутствуют поля: {', '.join(missing)}")
+    if meta["cohort"] != requested_cohort:
+        raise ArtifactError(
+            f"Когорта в meta.json ({meta['cohort']}) не совпадает с запрошенной ({requested_cohort})"
+        )
+    if meta["task"] not in SUPPORTED_TASKS:
+        raise ArtifactError(f"Неподдерживаемый тип задачи: {meta['task']!r}")
+    features = meta["features"]
+    cat_features = meta["cat_features"]
+    if not isinstance(features, list) or not features or not all(isinstance(x, str) and x for x in features):
+        raise ArtifactError("meta.features должен быть непустым списком строк")
+    if len(features) != len(set(features)):
+        raise ArtifactError("meta.features содержит дублирующиеся имена")
+    if not isinstance(cat_features, list) or not set(cat_features).issubset(features):
+        raise ArtifactError("meta.cat_features должен быть подмножеством meta.features")
 
-    model.load_model(str(model_path))
+
+@lru_cache(maxsize=16)
+def _load_artifacts_cached(
+    cohort: str,
+    artifacts_root: str,
+    model_mtime_ns: int,
+    meta_mtime_ns: int,
+    metrics_mtime_ns: int,
+) -> Artifacts:
+    del model_mtime_ns, meta_mtime_ns, metrics_mtime_ns
+    art_dir = Path(artifacts_root) / cohort
+    meta = _read_json(art_dir / "meta.json")
+    metrics = _read_json(art_dir / "metrics.json")
+    _validate_meta(meta, cohort)
+
+    model_path = art_dir / "model.cbm"
+    task = str(meta["task"])
+    model = CatBoostRegressor() if task == "regression" else CatBoostClassifier()
+    try:
+        model.load_model(str(model_path))
+    except Exception as exc:
+        raise ArtifactError(f"Не удалось загрузить модель {model_path}: {exc}") from exc
+
+    try:
+        config_minimum = get_cohort_config(cohort).min_present_features
+    except (KeyError, ValueError):
+        config_minimum = 1
+
     return Artifacts(
-        cohort=meta["cohort"],
+        cohort=cohort,
         task=task,
-        target_col=meta["target_col"],
+        target_col=str(meta["target_col"]),
         features=list(meta["features"]),
         cat_features=list(meta["cat_features"]),
         model=model,
         metrics=metrics,
+        meta=meta,
+        schema_version=int(meta.get("schema_version", 1)),
+        min_present_features=int(meta.get("input_contract", {}).get("min_present_features", config_minimum)),
     )
 
 
-def prepare_features(df_raw: pd.DataFrame, meta: Artifacts) -> pd.DataFrame:
+def load_artifacts(cohort: str, artifacts_dir: Path = ARTIFACTS_DIR) -> Artifacts:
+    """Загрузить и проверить артефакты; кэш сбрасывается при изменении файлов."""
+    art_dir = Path(artifacts_dir).resolve() / cohort
+    paths = [art_dir / "model.cbm", art_dir / "meta.json", art_dir / "metrics.json"]
+    absent = [path.name for path in paths if not path.is_file()]
+    if absent:
+        raise ArtifactError(f"Для когорты {cohort} отсутствуют артефакты: {', '.join(absent)}")
+    mtimes = [path.stat().st_mtime_ns for path in paths]
+    return _load_artifacts_cached(cohort, str(Path(artifacts_dir).resolve()), *mtimes)
+
+
+def validate_input(df_raw: pd.DataFrame, meta: Artifacts) -> InputValidation:
+    if not isinstance(df_raw, pd.DataFrame):
+        raise InputDataError("Входные данные должны быть таблицей pandas.DataFrame")
+    if df_raw.empty:
+        raise InputDataError("Входная таблица не содержит строк")
+
+    columns = make_unique_columns(df_raw.columns)
+    present = [name for name in meta.features if name in columns]
+    missing = [name for name in meta.features if name not in columns]
+    extra = [name for name in columns if name not in meta.features]
+    aligned = df_raw.copy()
+    aligned.columns = columns
+    populated = aligned.reindex(columns=meta.features).notna().sum(axis=1).astype(int).tolist()
+    warnings: list[str] = []
+    if missing:
+        warnings.append(f"Отсутствующие признаки заполнены пропусками: {len(missing)}")
+    if extra:
+        warnings.append(f"Лишние признаки проигнорированы: {len(extra)}")
+    return InputValidation(missing, extra, present, populated, meta.min_present_features, warnings)
+
+
+def prepare_features(
+    df_raw: pd.DataFrame,
+    meta: Artifacts,
+    *,
+    strict_missing: bool = False,
+) -> tuple[pd.DataFrame, InputValidation]:
+    validation = validate_input(df_raw, meta)
+    if strict_missing and validation.missing_columns:
+        preview = ", ".join(validation.missing_columns[:10])
+        raise InputDataError(
+            f"Не хватает {len(validation.missing_columns)} колонок модели: {preview}"
+        )
+    bad_rows = [i for i, count in enumerate(validation.populated_per_row) if count < meta.min_present_features]
+    if bad_rows:
+        raise InputDataError(
+            f"Строки {bad_rows[:10]} содержат меньше {meta.min_present_features} заполненных признаков"
+        )
+
     df = df_raw.copy()
-    df.columns = make_unique_columns(df.columns)  # как в train 
-
-    # добавить недостающие колонки
-    for c in meta.features:
-        if c not in df.columns:
-            df[c] = np.nan
-
-    X = df[meta.features].copy()
-    return sanitize_for_catboost(X, meta.cat_features)
+    df.columns = make_unique_columns(df.columns)
+    X = df.reindex(columns=meta.features).copy()
+    cat_set = set(meta.cat_features)
+    for column in X.columns:
+        if column not in cat_set:
+            X[column] = pd.to_numeric(X[column], errors="coerce")
+    return sanitize_for_catboost(X, meta.cat_features), validation
 
 
-def predict_df(cohort: str, df_raw: pd.DataFrame, artifacts_dir: Path = ARTIFACTS_DIR) -> dict[str, Any]:
+def _json_scalar(value: Any) -> Any:
+    return value.item() if isinstance(value, np.generic) else value
+
+
+def predict_df(
+    cohort: str,
+    df_raw: pd.DataFrame,
+    artifacts_dir: Path = ARTIFACTS_DIR,
+    *,
+    strict_missing: bool = False,
+) -> dict[str, Any]:
     art = load_artifacts(cohort, artifacts_dir=artifacts_dir)
-    X = prepare_features(df_raw, art)
+    X, validation = prepare_features(df_raw, art, strict_missing=strict_missing)
+    common = {
+        "cohort": cohort,
+        "task": art.task,
+        "target_col": art.target_col,
+        "input_quality": validation.as_dict(),
+    }
 
-    if art.task == "regression":
-        y_pred = art.model.predict(X)
-        return {
-            "cohort": cohort,
-            "task": art.task,
-            "pred": np.asarray(y_pred).reshape(-1).tolist(),
-        }
+    try:
+        if art.task == "regression":
+            pred = np.asarray(art.model.predict(X)).reshape(-1)
+            return {**common, "pred": [float(value) for value in pred]}
 
+        proba = np.asarray(art.model.predict_proba(X), dtype=float)
+    except PredictionError:
+        raise
+    except Exception as exc:
+        raise InputDataError(f"Модель не смогла обработать входные данные: {exc}") from exc
+
+    classes = [_json_scalar(value) for value in getattr(art.model, "classes_", range(proba.shape[1]))]
     if art.task == "classification":
-        proba = art.model.predict_proba(X)[:, 1]
-        proba = np.asarray(proba).reshape(-1)
-
-        thr = float(art.metrics.get("best_thr", 0.5))  # best_thr пишется в metrics.json 
-        pred = (proba >= thr).astype(int)
-
+        positive_index = classes.index(1) if 1 in classes else (classes.index("1") if "1" in classes else 1)
+        positive_proba = proba[:, positive_index].reshape(-1)
+        threshold = float(art.metrics.get("best_thr", 0.5))
+        pred = (positive_proba >= threshold).astype(int)
         return {
-            "cohort": cohort,
-            "task": art.task,
-            "best_thr": thr,
-            "proba": proba.tolist(),
+            **common,
+            "best_thr": threshold,
+            "class_labels": classes,
+            "proba": positive_proba.tolist(),
             "pred": pred.tolist(),
         }
 
-    # multiclass
-    proba = art.model.predict_proba(X)
-    proba = np.asarray(proba)
-
-    # метки классов CatBoost хранит внутри модели (обычно строки)
-    try:
-        class_labels = list(art.model.classes_)
-    except Exception:
-        class_labels = [str(i) for i in range(proba.shape[1])]
-
     pred_idx = np.argmax(proba, axis=1)
-    pred_label = [class_labels[i] for i in pred_idx]
-
-    # top-3
-    top3 = []
+    top3: list[list[tuple[Any, float]]] = []
     for row in proba:
-        idx = np.argsort(row)[::-1][:3]
-        top3.append([(class_labels[i], float(row[i])) for i in idx])
-
+        indices = np.argsort(row)[::-1][: min(3, len(classes))]
+        top3.append([(classes[i], float(row[i])) for i in indices])
     return {
-        "cohort": cohort,
-        "task": art.task,
-        "pred": pred_label,
+        **common,
+        "class_labels": classes,
+        "pred": [classes[i] for i in pred_idx],
         "proba": proba.tolist(),
         "top3": top3,
     }
 
 
-def missing_columns_for_cohort(cohort: str, df_raw: pd.DataFrame, artifacts_dir: Path = ARTIFACTS_DIR) -> list[str]:
+def missing_columns_for_cohort(
+    cohort: str, df_raw: pd.DataFrame, artifacts_dir: Path = ARTIFACTS_DIR
+) -> list[str]:
     art = load_artifacts(cohort, artifacts_dir=artifacts_dir)
-    cols = set(make_unique_columns(df_raw.columns))  # как в train 
-    return [c for c in art.features if c not in cols]
+    return validate_input(df_raw, art).missing_columns

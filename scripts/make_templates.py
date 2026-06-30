@@ -1,81 +1,99 @@
-from pathlib import Path
+"""Генерация CSV-шаблонов и кратких справок из фактических meta.json."""
+
+from __future__ import annotations
+
 import json
+from pathlib import Path
+
 import pandas as pd
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = PROJECT_ROOT / "artifacts"
-REPORTS = PROJECT_ROOT / "reports"   # как в train_all.py 
+REPORTS = PROJECT_ROOT / "reports"
 OUT_DIR = PROJECT_ROOT / "templates"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-def make_empty_row(features: list[str]) -> dict:
-    return {c: None for c in features}
 
-def make_example_row(features: list[str]) -> dict:
-    row = {}
-    for c in features:
-        cl = str(c).lower()
-        if cl in ("sex", "пол", "gender"):
-            row[c] = "0"
-        elif cl in ("age",) or "возраст" in cl:
-            row[c] = 50
+def make_empty_row(features: list[str]) -> dict[str, object | None]:
+    return {column: None for column in features}
+
+
+def make_example_row(features: list[str], cat_features: list[str] | None = None) -> dict[str, object]:
+    categorical = set(cat_features or [])
+    row: dict[str, object] = {}
+    for column in features:
+        normalized = str(column).lower()
+        if column in categorical or normalized in {"sex", "пол", "gender"}:
+            row[column] = "NA"
+        elif normalized == "age" or "возраст" in normalized:
+            row[column] = 50
         else:
-            row[c] = 0
+            row[column] = 0
     return row
 
-def write_help_md(cohort: str) -> None:
-    feat_path = REPORTS / f"features_{cohort}.csv"  # это stats.to_csv(...) из train 
-    out_path = OUT_DIR / f"{cohort}_help.md"
 
-    if not feat_path.exists():
-        out_path.write_text(
-            f"# {cohort}\n\nНет файла {feat_path.name} — сначала запусти обучение, чтобы он появился.\n",
+def write_help_md(cohort: str, reports_dir: Path, output_dir: Path) -> Path:
+    feature_path = reports_dir / f"features_{cohort}.csv"
+    output_path = output_dir / f"{cohort}_help.md"
+    if not feature_path.exists():
+        output_path.write_text(
+            f"# {cohort}\n\nНет файла {feature_path.name}. Сначала запустите обучение.\n",
             encoding="utf-8",
         )
-        return
+        return output_path
 
-    df = pd.read_csv(feat_path)
+    frame = pd.read_csv(feature_path)
+    if "kept" in frame.columns:
+        frame = frame[frame["kept"].astype(str).str.lower().isin({"true", "1"})]
+    frame = frame.sort_values(["nonnull_ratio", "nonnull_count"], ascending=False).head(20)
+    lines = [f"# {cohort}", "", "20 наиболее заполненных признаков обучающей выборки.", ""]
+    for _, record in frame.iterrows():
+        lines.append(
+            f"- {record.get('feature')} — dtype={record.get('dtype')}, "
+            f"nonnull_ratio={float(record.get('nonnull_ratio')):.3f}, "
+            f"nonnull_count={int(record.get('nonnull_count'))}"
+        )
+    output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return output_path
 
-    # columns как в reports/features_*.csv: feature, dtype, nonnull_count, nonnull_ratio, ..., kept 
-    if "kept" in df.columns:
-        df = df[df["kept"] == True]
 
-    df = df.sort_values(["nonnull_ratio", "nonnull_count"], ascending=False).head(20)
+def generate_templates(
+    artifacts_dir: Path = ARTIFACTS,
+    reports_dir: Path = REPORTS,
+    output_dir: Path = OUT_DIR,
+) -> list[Path]:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    generated: list[Path] = []
+    if not artifacts_dir.exists():
+        raise FileNotFoundError(f"Каталог артефактов не найден: {artifacts_dir}")
 
-    lines = []
-    lines.append(f"# {cohort}")
-    lines.append("")
-    lines.append("Топ-20 самых заполненных признаков (nonnull_ratio).")
-    lines.append("")
-    for _, r in df.iterrows():
-        feat = r.get("feature")
-        dtype = r.get("dtype")
-        nnr = r.get("nonnull_ratio")
-        nnc = r.get("nonnull_count")
-        lines.append(f"- {feat} — dtype={dtype}, nonnull_ratio={nnr:.3f}, nonnull_count={int(nnc)}")
+    for artifact_dir in sorted(path for path in artifacts_dir.iterdir() if path.is_dir()):
+        meta_path = artifact_dir / "meta.json"
+        if not meta_path.exists():
+            continue
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        cohort = str(meta["cohort"])
+        features = list(meta["features"])
+        cat_features = list(meta.get("cat_features", []))
+        if not features or len(features) != len(set(features)):
+            raise ValueError(f"Некорректный список признаков в {meta_path}")
 
-    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        template_path = output_dir / f"{cohort}_template.csv"
+        example_path = output_dir / f"{cohort}_example.csv"
+        pd.DataFrame([make_empty_row(features)], columns=features).to_csv(
+            template_path, index=False, encoding="utf-8-sig"
+        )
+        pd.DataFrame([make_example_row(features, cat_features)], columns=features).to_csv(
+            example_path, index=False, encoding="utf-8-sig"
+        )
+        generated.extend([template_path, example_path, write_help_md(cohort, reports_dir, output_dir)])
+    return generated
 
-for art_dir in ARTIFACTS.iterdir():
-    if not art_dir.is_dir():
-        continue
-    meta_path = art_dir / "meta.json"
-    if not meta_path.exists():
-        continue
 
-    meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    cohort = meta["cohort"]
-    features = list(meta["features"])  # список фич сохраняется в meta.json 
+def main() -> None:
+    generated = generate_templates()
+    print(f"Создано файлов: {len(generated)}; каталог: {OUT_DIR}")
 
-    # template (1 пустая строка)
-    df_template = pd.DataFrame([make_empty_row(features)], columns=features)
-    df_template.to_csv(OUT_DIR / f"{cohort}_template.csv", index=False, encoding="utf-8-sig")
 
-    # example (1 строка заглушек)
-    df_example = pd.DataFrame([make_example_row(features)], columns=features)
-    df_example.to_csv(OUT_DIR / f"{cohort}_example.csv", index=False, encoding="utf-8-sig")
-
-    # help.md
-    write_help_md(cohort)
-
-print(f"Wrote templates/help to {OUT_DIR}")
+if __name__ == "__main__":
+    main()

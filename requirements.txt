@@ -7,3 +7,4 @@ catboost
 openpyxl
 pyarrow
 reportlab
+pytest
