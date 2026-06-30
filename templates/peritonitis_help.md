@@ -1,6 +1,6 @@
 # peritonitis
 
-Топ-20 самых заполненных признаков (nonnull_ratio).
+20 наиболее заполненных признаков обучающей выборки.
 
 - Количество санаций на момент исследования — dtype=float64, nonnull_ratio=1.000, nonnull_count=50
 - Сопутствующая патология — dtype=float64, nonnull_ratio=1.000, nonnull_count=50

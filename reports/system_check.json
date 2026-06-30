@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-06-30T15:28:12.121621+00:00",
+  "checked_at": "2026-06-30T16:52:17.227234+00:00",
   "status": "ok",
   "active_cohorts": 4,
   "errors": 0,
@@ -14,7 +14,7 @@
       "target_col": "Шкала SOFA",
       "n_rows": 55,
       "n_features": 75,
-      "schema_version": 1,
+      "schema_version": 2,
       "prediction_smoke": [
         6.461887831729696
       ]
@@ -28,7 +28,7 @@
       "target_col": "SOFA",
       "n_rows": 50,
       "n_features": 421,
-      "schema_version": 1,
+      "schema_version": 2,
       "prediction_smoke": [
         5.184225942013767
       ]
@@ -42,7 +42,7 @@
       "target_col": "2 точка (резистентность 0-нет, 1-да)",
       "n_rows": 101,
       "n_features": 167,
-      "schema_version": 1,
+      "schema_version": 2,
       "prediction_smoke": [
         0
       ]
@@ -56,7 +56,7 @@
       "target_col": "Постковид",
       "n_rows": 59,
       "n_features": 761,
-      "schema_version": 1,
+      "schema_version": 2,
       "prediction_smoke": [
         "ПостКовид_2"
       ]

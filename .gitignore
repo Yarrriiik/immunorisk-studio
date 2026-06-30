@@ -9,3 +9,4 @@ users_db.local.json
 history_export.csv
 drafts/
 *.log
+~$*.docx

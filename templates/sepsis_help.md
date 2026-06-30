@@ -1,6 +1,6 @@
 # sepsis
 
-Топ-20 самых заполненных признаков (nonnull_ratio).
+20 наиболее заполненных признаков обучающей выборки.
 
 - Возраст — dtype=int64, nonnull_ratio=1.000, nonnull_count=55
 - Шкала Глазго — dtype=float64, nonnull_ratio=1.000, nonnull_count=55

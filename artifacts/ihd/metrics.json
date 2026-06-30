@@ -1,6 +1,8 @@
 {
   "status": "ok",
+  "schema_version": 2,
   "cohort": "ihd",
+  "display_name": "Ишемическая болезнь сердца",
   "task": "classification",
   "target_col": "2 точка (резистентность 0-нет, 1-да)",
   "features": [
@@ -181,6 +183,60 @@
   "val_size": 0.2,
   "seed": 42,
   "best_iteration": 103,
+  "trained_at": "2026-06-30T16:49:49.741613+00:00",
+  "data_source": {
+    "path": "data_parquet\\ihd.parquet",
+    "sha256": "c2a427b25191c9f3f1f2b41bf2d612642aeca0339c6c7374ea1b1c58271688d3",
+    "size_bytes": 246801
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.8.0",
+    "catboost": "1.2.10"
+  },
+  "training_parameters": {
+    "iterations": 5000,
+    "learning_rate": 0.05,
+    "depth": 6,
+    "early_stopping_rounds": 200
+  },
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "feature_policy": {
+    "min_nonnull_frac": 0.2,
+    "min_nonnull_count": 10,
+    "drop_constant": true
+  },
+  "dropped_features": [
+    {
+      "feature": "Бак эндокардит",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "ТИМ ноги",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Статины",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "Юперио",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Нитраты",
+      "drop_reason": "const;"
+    }
+  ],
+  "class_labels": [
+    0.0,
+    1.0
+  ],
   "accuracy": 0.9523809523809523,
   "f1": 0.8571428571428571,
   "best_thr": 0.2,

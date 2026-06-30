@@ -1,6 +1,8 @@
 {
   "status": "ok",
+  "schema_version": 2,
   "cohort": "peritonitis",
+  "display_name": "Перитонит",
   "task": "regression",
   "target_col": "SOFA",
   "features": [
@@ -436,6 +438,1312 @@
   "val_size": 0.2,
   "seed": 42,
   "best_iteration": 795,
+  "trained_at": "2026-06-30T16:49:48.257984+00:00",
+  "data_source": {
+    "path": "data_parquet\\peritonitis.parquet",
+    "sha256": "d29f1b72035067d1dd5d608c865f9d3a80b7c9c280c24036e30794504744c7e1",
+    "size_bytes": 871926
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.8.0",
+    "catboost": "1.2.10"
+  },
+  "training_parameters": {
+    "iterations": 5000,
+    "learning_rate": 0.05,
+    "depth": 6,
+    "early_stopping_rounds": 200
+  },
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "feature_policy": {
+    "min_nonnull_frac": 0.2,
+    "min_nonnull_count": 10,
+    "drop_constant": true
+  },
+  "dropped_features": [
+    {
+      "feature": "Точка исследования",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "юные %",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "юные",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IL-1B",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-4",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "INF-G",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "FNO",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IL-4",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu GM-CSF",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IFN-g",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD27+CD38+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD27-CD38+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD5+CD38+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD5-CD38+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD8+abs",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD14-CD64+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "B2-клетки_CD23",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+_CD38",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+_CD38",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NK_CD38",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NKT_CD38",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Лимф=CD64+,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Лимф=CD64+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+,abs",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=HLA-DR+CD64+,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+CD16Low,%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+CD16High,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=CD64+,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=CD64+",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=HLA-DR+CD64+,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=CD14Low+CD16+CD64+,%",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Zr_neutr%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IG%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Eo%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14lowCD16+",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16+",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16-",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_IG%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_IG",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-%",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Точка исследования.1",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "юные.1",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "IgE.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-1B.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-2.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-4.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "INF-G.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "FNO.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IL-4.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu GM-CSF.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IFN-g.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD4+abs.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD3+CD8+abs.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "B2-клетки_CD23.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+_CD38.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+_CD38.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NK_CD38.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NKT_CD38.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+,abs2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+CD16Low,%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mon=HLA-DR+CD64+,%.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Zr_neutr%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IG%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Eo%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14lowCD16+.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16+.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16-.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_neutr%.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neutr.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mo%.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mo.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_IG%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_IG.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-%.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-.1",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_neut_hi %.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_hi.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_low%.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_low.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_hi%.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_hi.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_low%.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_low.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Точка исследования.2",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "юные %.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "юные.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IgE.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-1B.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-2.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-4.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "INF-G.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "FNO.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IL-8.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IL-10.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "3_CD3+CD4+abs",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+CD27+CD38+.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+CD27-CD38+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD5+CD38+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD5-CD38+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "3_CD3+CD8+abs",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD14-CD64+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD23.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Наивные В-лимфоциты_CD23.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "В-памяти_CD23.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "B2-клетки_CD23.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "B1-клетки_CD23.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+_CD38.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+_CD38.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NK_CD38.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NKT_CD38.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neutrophil_CD23+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neutrophil_CD23+_abs",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Лимф=CD64+,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Лимф=CD64+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+,abs.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=HLA-DR+CD64+,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu=CD64+CD16Low,%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+CD16High,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=CD64+,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=CD64+.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=HLA-DR+CD64+,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Mon=CD14Low+CD16+CD64+,%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Zr_neutr%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IG%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Eo%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14lowCD16+.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16+.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16-.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_neutr%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neutr.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mo%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mo.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_IG%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_IG.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-%.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-.2",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_neut_hi %.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_hi.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_low%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_low.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_hi%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_hi.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_low%.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_low.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tсп Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iсп Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sсп Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tинд Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iинд Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sинд Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "ИА Люм.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tсп Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iсп Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sсп Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tинд Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iинд Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sинд Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "ИА Люц.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Точка исследования.3",
+      "drop_reason": "const;"
+    },
+    {
+      "feature": "Лейкоциты.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "СОЭ.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "юные %.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "юные.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "пал/яд %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "пал/яд.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "сегм/ яд %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "сегм/ яд.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neutrophil_abs.1",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "баз. %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "баз..3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "эоз. %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "эоз..3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "мон. %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "мон..3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "лимф. %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "лимф..3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IgA.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IgG.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IgM.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IgE.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "IL-1B.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IL-2.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IL-4.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "INF-G.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "FNO.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Hu IL-8.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Hu IL-10.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "4_CD3+CD4+abs",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "MonoCD62L+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD27+CD23+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD27-CD23+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD5+CD23+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD5-CD23+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD27+CD38+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+CD27-CD38+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+CD5+CD38+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+CD5-CD38+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+CD23+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD56+CD16+CD11b+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD56-CD16+CD11b+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD56+CD16-CD11b+.7",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD8+CD16+CD56+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD8+CD16+CD56-.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD8+CD16-CD56+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+CD8+CD11b+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "4_CD3+CD8+abs",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD3+CD8+CD16+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD14-CD64+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD3+_CD62L.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Treg_CD62L.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD4+CD62L.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD19+CD23.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Наивные В-лимфоциты_CD23.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "В-памяти_CD23.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "B2-клетки_CD23.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "B1-клетки_CD23.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+_CD57.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "NKT_CD57.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "NK_CD57.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+_CD28.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "NKT_CD28.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "NK_CD28.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "CD3+_CD38.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "CD19+_CD38.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NK_CD38.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "NKT_CD38.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neutrophil_CD62L+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neutrophil_CD62L+_abs",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neutrophil_CD23+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neutrophil_CD23+_abs4",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD11b+CD16Low, %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD11b+CD16Low.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD11b+CD16High, %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD11b+CD16High.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD57+, %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD57+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD28+, %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_CD28+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_HLA-DR+, %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_HLA-DR+, abs.2",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Neu_HLA-DR+.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Лимф=CD64+,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Лимф=CD64+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+,abs4",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=HLA-DR+CD64+,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+CD16Low,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Neu=CD64+CD16High,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mon=CD64+,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mon=CD64+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mon=HLA-DR+CD64+,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mon=CD14Low+CD16+CD64+,%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Zr_neutr%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "IG%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Eo%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14lowCD16+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "Mo_CD14hiCD16-.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_neutr%.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neutr.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mo%.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mo.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_IG%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_IG.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Eo.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14lowCD16+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16+.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-%.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_Mo_CD14hiCD16-.3",
+      "drop_reason": "sparse;const;"
+    },
+    {
+      "feature": "fag_neut_hi %.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_hi.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_low%.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_neut_low.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_hi%.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_hi.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_low%.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "fag_mon_low.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tсп Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iсп Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sсп Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tинд Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iинд Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sинд Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "ИА Люм.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tсп Люц.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iсп Люц.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sсп Люц.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Tинд Люц.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Iинд Люц.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "Sинд Люц.3",
+      "drop_reason": "sparse;"
+    },
+    {
+      "feature": "ИА Люц.3",
+      "drop_reason": "sparse;"
+    }
+  ],
   "mae": 3.394761168719435,
   "rmse": 4.3461524565048455,
   "r2": 0.35773406408761976

@@ -11,6 +11,8 @@
 Новая версия пайплайна пишет `schema_version: 2`, а также:
 
 - `display_name`, `trained_at`, `seed`, размеры split и `best_iteration`;
+- `data_source` с SHA-256 и размером обучающего Parquet;
+- `runtime` и `training_parameters` с версиями библиотек и параметрами CatBoost;
 - `input_contract` с политикой отсутствующих и лишних колонок;
 - `feature_policy` и `dropped_features` с причинами фильтрации;
 - `class_labels` для классификации.

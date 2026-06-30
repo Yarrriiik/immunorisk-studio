@@ -39,7 +39,7 @@ Immunorisk Studio — учебная система для обучения мо
 - `src/predict_cli.py` — CLI для прогона инференса без UI.
 - `scripts/make_templates.py` — генерация шаблонов входов и подсказок (help) для каждой когорты.
 - `artifacts/<cohort>/` — выход обучения: `model.cbm`, `meta.json`, `metrics.json`.
-- `reports/` — отчёты `train_summary.csv` и `features_<cohort>.csv`.
+- `reports/` — `train_summary.csv`, `cohort_status.csv`, `features_<cohort>.csv` и результаты smoke/retraining-проверок.
 - `drafts/` — локальные ручные черновики и автосохранения Streamlit-приложения. Каталог не должен коммититься.
 
 > Примечание: `main.py` сейчас является заглушкой/тестовым файлом и не участвует в пайплайне.
@@ -104,6 +104,15 @@ python -m src.pipeline.train_all
 После выполнения появятся:
 - `artifacts/<cohort>/model.cbm`, `meta.json`, `metrics.json`.
 - `reports/train_summary.csv` (сводка обучения) и `reports/features_<cohort>.csv` (отчёт по фичам).
+
+Для безопасного переобучения без немедленной замены рабочих моделей используйте кандидатный контур:
+
+```bash
+python -m scripts.retrain_models --candidate-root drafts/retrain_candidate
+python -m scripts.retrain_models --candidate-root drafts/retrain_candidate --reuse-candidate --promote
+```
+
+Вторая команда доступна только после прохождения metric gate. Перед продвижением создаётся резервная копия действующих артефактов. Изменение feature-контракта требует отдельного флага `--allow-feature-contract-change <cohort>`.
 
 ## Шаблоны входных данных (для демо и Streamlit)
 

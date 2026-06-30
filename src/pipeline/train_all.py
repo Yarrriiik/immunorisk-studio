@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
+import platform
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import sklearn
+from catboost import __version__ as catboost_version
 from catboost import CatBoostClassifier, CatBoostRegressor
 from sklearn.metrics import (
     accuracy_score,
@@ -31,6 +36,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_PARQUET = PROJECT_ROOT / "data_parquet"
 ARTIFACTS = PROJECT_ROOT / "artifacts"
 REPORTS = PROJECT_ROOT / "reports"
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 #  helpers 
@@ -100,7 +113,7 @@ def _clean_multiclass_target(s: pd.Series) -> pd.Series:
 
 
 def _select_features(
-    df: pd.DataFrame, cfg: CohortTarget
+    df: pd.DataFrame, cfg: CohortTarget, reports_dir: Path
 ) -> tuple[pd.DataFrame, list[str], pd.DataFrame]:
     # 1) Удаляем мусорные имена колонок
     policy = FeaturePolicy(min_nonnull_frac=0.20, min_nonnull_count=10, drop_constant=True)
@@ -121,8 +134,8 @@ def _select_features(
     X, cat_cols, stats = apply_feature_policy(X, cat_cols, policy)
 
     # 4) отчёт по фичам
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    stats.to_csv(REPORTS / f"features_{cfg.cohort}.csv", index=False, encoding="utf-8-sig")
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    stats.to_csv(reports_dir / f"features_{cfg.cohort}.csv", index=False, encoding="utf-8-sig")
 
     return X, cat_cols, stats
 
@@ -135,6 +148,9 @@ def train_one(
     test_size: float = 0.2,
     val_size: float = 0.2,
     early_stopping_rounds: int = 200,
+    iterations: int = 5000,
+    artifacts_dir: Path = ARTIFACTS,
+    reports_dir: Path = REPORTS,
 ) -> dict[str, Any]:
     if not cfg.enabled or cfg.task is None or cfg.target_col is None:
         return {
@@ -186,7 +202,7 @@ def train_one(
             "target_col": cfg.target_col,
         }
 
-    X, cat_cols, feature_report = _select_features(df, cfg)
+    X, cat_cols, feature_report = _select_features(df, cfg, reports_dir)
     if X.shape[1] == 0:
         return {
             "cohort": cfg.cohort,
@@ -212,7 +228,7 @@ def train_one(
     #  models 
     if cfg.task == "regression":
         model = CatBoostRegressor(
-            iterations=5000,
+            iterations=iterations,
             learning_rate=0.05,
             depth=6,
             loss_function="MAE",
@@ -239,7 +255,7 @@ def train_one(
 
     elif cfg.task == "classification":
         model = CatBoostClassifier(
-            iterations=5000,
+            iterations=iterations,
             learning_rate=0.05,
             depth=6,
             loss_function="Logloss",
@@ -313,7 +329,7 @@ def train_one(
 
     else:  # multiclass
         model = CatBoostClassifier(
-            iterations=5000,
+            iterations=iterations,
             learning_rate=0.05,
             depth=6,
             loss_function="MultiClass",
@@ -340,7 +356,7 @@ def train_one(
         }
 
     #  artifacts
-    art_dir = ARTIFACTS / cfg.cohort
+    art_dir = artifacts_dir / cfg.cohort
     art_dir.mkdir(parents=True, exist_ok=True)
 
     model_path = art_dir / "model.cbm"
@@ -362,6 +378,23 @@ def train_one(
         "seed": int(seed),
         "best_iteration": None if best_iteration is None else int(best_iteration),
         "trained_at": datetime.now(timezone.utc).isoformat(),
+        "data_source": {
+            "path": str(pq_path.relative_to(PROJECT_ROOT)),
+            "sha256": _sha256(pq_path),
+            "size_bytes": pq_path.stat().st_size,
+        },
+        "runtime": {
+            "python": platform.python_version(),
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn.__version__,
+            "catboost": catboost_version,
+        },
+        "training_parameters": {
+            "iterations": int(iterations),
+            "learning_rate": 0.05,
+            "depth": 6,
+            "early_stopping_rounds": int(early_stopping_rounds),
+        },
         "input_contract": {
             "min_present_features": int(cfg.min_present_features),
             "missing_columns_policy": "fill_nan",
@@ -391,16 +424,19 @@ def train_one(
     return out
 
 
-def main() -> None:
-    REPORTS.mkdir(parents=True, exist_ok=True)
+SUMMARY_COLUMNS = (
+    "cohort", "status", "schema_version", "task", "target_col", "n_rows",
+    "n_features", "best_iteration", "mae", "rmse", "r2", "accuracy", "f1",
+    "f1_macro", "best_thr", "seed", "trained_at",
+)
 
-    results: list[dict[str, Any]] = []
-    for cohort, cfg in COHORT_TARGETS.items():
-        res = train_one(cfg)
-        results.append(res)
-        print(f"[{cohort}] {res['status']}")
 
-    pd.DataFrame(results).to_csv(REPORTS / "train_summary.csv", index=False, encoding="utf-8-sig")
+def write_training_reports(results: list[dict[str, Any]], reports_dir: Path) -> None:
+    """Write compact human-readable summaries; detailed feature data stays separate."""
+    summary = pd.DataFrame(
+        [{key: result.get(key) for key in SUMMARY_COLUMNS} for result in results]
+    )
+    summary.to_csv(reports_dir / "train_summary.csv", index=False, encoding="utf-8-sig")
     cohort_status = [
         {
             "cohort": cfg.cohort,
@@ -414,9 +450,52 @@ def main() -> None:
         for cfg in COHORTS.values()
     ]
     pd.DataFrame(cohort_status).to_csv(
-        REPORTS / "cohort_status.csv", index=False, encoding="utf-8-sig"
+        reports_dir / "cohort_status.csv", index=False, encoding="utf-8-sig"
     )
-    print("Wrote reports/train_summary.csv")
+
+
+def train_many(
+    cohort_names: list[str] | None = None,
+    *,
+    artifacts_dir: Path = ARTIFACTS,
+    reports_dir: Path = REPORTS,
+    iterations: int = 5000,
+) -> list[dict[str, Any]]:
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    selected = cohort_names or list(COHORT_TARGETS)
+    results: list[dict[str, Any]] = []
+    for cohort in selected:
+        if cohort not in COHORT_TARGETS:
+            raise ValueError(f"Когорта не активна или не существует: {cohort}")
+        res = train_one(
+            COHORT_TARGETS[cohort],
+            iterations=iterations,
+            artifacts_dir=artifacts_dir,
+            reports_dir=reports_dir,
+        )
+        results.append(res)
+        print(f"[{cohort}] {res['status']}")
+
+    write_training_reports(results, reports_dir)
+    print(f"Wrote {reports_dir / 'train_summary.csv'}")
+    return results
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Обучение моделей Immunorisk Studio")
+    parser.add_argument("--cohort", action="append", choices=sorted(COHORT_TARGETS))
+    parser.add_argument("--iterations", type=int, default=5000)
+    parser.add_argument("--artifacts-dir", type=Path, default=ARTIFACTS)
+    parser.add_argument("--reports-dir", type=Path, default=REPORTS)
+    args = parser.parse_args()
+    if args.iterations < 1:
+        parser.error("--iterations должен быть положительным")
+    train_many(
+        args.cohort,
+        artifacts_dir=args.artifacts_dir,
+        reports_dir=args.reports_dir,
+        iterations=args.iterations,
+    )
 
 
 if __name__ == "__main__":

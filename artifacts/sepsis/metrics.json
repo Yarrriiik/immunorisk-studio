@@ -1,6 +1,8 @@
 {
   "status": "ok",
+  "schema_version": 2,
   "cohort": "sepsis",
+  "display_name": "Сепсис",
   "task": "regression",
   "target_col": "Шкала SOFA",
   "features": [
@@ -90,6 +92,35 @@
   "val_size": 0.2,
   "seed": 42,
   "best_iteration": 357,
+  "trained_at": "2026-06-30T16:49:43.451773+00:00",
+  "data_source": {
+    "path": "data_parquet\\sepsis.parquet",
+    "sha256": "7ec3547585e1be5b4300150780f1031a43e3ed04cfe2cf15b2259957b917765c",
+    "size_bytes": 118159
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.8.0",
+    "catboost": "1.2.10"
+  },
+  "training_parameters": {
+    "iterations": 5000,
+    "learning_rate": 0.05,
+    "depth": 6,
+    "early_stopping_rounds": 200
+  },
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "feature_policy": {
+    "min_nonnull_frac": 0.2,
+    "min_nonnull_count": 10,
+    "drop_constant": true
+  },
+  "dropped_features": [],
   "mae": 3.7636709181650017,
   "rmse": 4.622495979109947,
   "r2": 0.35363406042414924

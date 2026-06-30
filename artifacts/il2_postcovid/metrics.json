@@ -1,11 +1,12 @@
 {
   "status": "ok",
+  "schema_version": 2,
   "cohort": "il2_postcovid",
+  "display_name": "IL-2 и постковид",
   "task": "multiclass",
   "target_col": "Постковид",
   "features": [
     "лет",
-    "пол",
     "Общие лейкоциты",
     "Гранулоциты",
     "Гранулоциты абс.",
@@ -764,17 +765,59 @@
     "Ne CD62L-_2",
     "Ne CD62L+_2",
     "Expres Ne CD62L+_2",
-    "sex"
+    "sex",
+    "пол"
   ],
   "cat_features": [
-    "sex"
+    "sex",
+    "пол"
   ],
   "n_rows": 59,
   "n_features": 761,
   "test_size": 0.2,
   "val_size": 0.2,
   "seed": 42,
-  "best_iteration": 270,
-  "accuracy": 0.5,
-  "f1_macro": 0.21428571428571427
+  "best_iteration": 290,
+  "trained_at": "2026-06-30T16:50:34.187497+00:00",
+  "data_source": {
+    "path": "data_parquet\\il2_postcovid.parquet",
+    "sha256": "a8780c0f730fafc165a8039de7475d1769093782b1f07f3a772b7acec1938781",
+    "size_bytes": 766859
+  },
+  "runtime": {
+    "python": "3.11.9",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.8.0",
+    "catboost": "1.2.10"
+  },
+  "training_parameters": {
+    "iterations": 5000,
+    "learning_rate": 0.05,
+    "depth": 6,
+    "early_stopping_rounds": 200
+  },
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "feature_policy": {
+    "min_nonnull_frac": 0.2,
+    "min_nonnull_count": 10,
+    "drop_constant": true
+  },
+  "dropped_features": [
+    {
+      "feature": "Точка",
+      "drop_reason": "const;"
+    }
+  ],
+  "class_labels": [
+    "ПостКовид_0",
+    "ПостКовид_1",
+    "ПостКовид_2",
+    "ПостКовид_3"
+  ],
+  "accuracy": 0.5833333333333334,
+  "f1_macro": 0.30000000000000004
 }

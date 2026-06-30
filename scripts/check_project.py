@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +16,14 @@ from src.predict import ARTIFACTS_DIR, ArtifactError, load_artifacts, predict_df
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def check_project(*, run_predictions: bool = False) -> dict[str, Any]:
@@ -35,6 +44,15 @@ def check_project(*, run_predictions: bool = False) -> dict[str, Any]:
             artifacts = load_artifacts(cohort)
             if artifacts.task != config.task or artifacts.target_col != config.target_col:
                 raise ArtifactError("task/target в meta.json расходятся с реестром когорт")
+            if artifacts.schema_version >= 2:
+                data_source = artifacts.meta.get("data_source", {})
+                parquet_path = PROJECT_ROOT / str(data_source.get("path", ""))
+                if not parquet_path.is_file():
+                    raise ArtifactError("meta.data_source указывает на отсутствующий Parquet")
+                if file_sha256(parquet_path) != data_source.get("sha256"):
+                    raise ArtifactError("SHA-256 обучающего Parquet не совпадает с meta.json")
+                if not artifacts.meta.get("runtime") or not artifacts.meta.get("training_parameters"):
+                    raise ArtifactError("в meta.json отсутствуют runtime/training_parameters")
 
             template_path = PROJECT_ROOT / "templates" / f"{cohort}_template.csv"
             if not template_path.exists():

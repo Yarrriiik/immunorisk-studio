@@ -1,6 +1,6 @@
 # ihd
 
-Топ-20 самых заполненных признаков (nonnull_ratio).
+20 наиболее заполненных признаков обучающей выборки.
 
 - возраст — dtype=int64, nonnull_ratio=1.000, nonnull_count=101
 - Агр. Чувствит Арах. (0.5 мМ) — dtype=float64, nonnull_ratio=1.000, nonnull_count=101

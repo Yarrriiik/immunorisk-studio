@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-06-30T16:48:37.669809+00:00",
+  "promoted": true,
+  "passed": true,
+  "cohorts": [
+    {
+      "cohort": "sepsis",
+      "task": "regression",
+      "feature_contract_equal": true,
+      "metrics": {
+        "mae": {"baseline": 3.7636709181650017, "candidate": 3.7636709181650017},
+        "rmse": {"baseline": 4.622495979109947, "candidate": 4.622495979109947}
+      }
+    },
+    {
+      "cohort": "peritonitis",
+      "task": "regression",
+      "feature_contract_equal": true,
+      "metrics": {
+        "mae": {"baseline": 3.394761168719435, "candidate": 3.394761168719435},
+        "rmse": {"baseline": 4.3461524565048455, "candidate": 4.3461524565048455}
+      }
+    },
+    {
+      "cohort": "ihd",
+      "task": "classification",
+      "feature_contract_equal": true,
+      "metrics": {
+        "f1": {"baseline": 0.8571428571428571, "candidate": 0.8571428571428571},
+        "accuracy": {"baseline": 0.9523809523809523, "candidate": 0.9523809523809523}
+      }
+    },
+    {
+      "cohort": "il2_postcovid",
+      "task": "multiclass",
+      "feature_contract_equal": false,
+      "feature_contract_change": "Поле `пол` переведено из числового в категориальное; состав признаков не изменился.",
+      "metrics": {
+        "f1_macro": {"baseline": 0.21428571428571427, "candidate": 0.30000000000000004},
+        "accuracy": {"baseline": 0.5, "candidate": 0.5833333333333334}
+      }
+    }
+  ]
+}

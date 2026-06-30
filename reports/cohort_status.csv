@@ -1,0 +1,8 @@
+﻿cohort,display_name,enabled,task,target_col,min_rows,disabled_reason
+sepsis,Сепсис,True,regression,Шкала SOFA,30,
+peritonitis,Перитонит,True,regression,SOFA,30,
+ihd,Ишемическая болезнь сердца,True,classification,"2 точка (резистентность 0-нет, 1-да)",50,
+il2_postcovid,IL-2 и постковид,True,multiclass,Постковид,30,
+hepatitis_c,Гепатит C,False,,,30,Целевая переменная и клиническая постановка задачи не согласованы.
+graves,Болезнь Грейвса,False,,,30,Целевая переменная и клиническая постановка задачи не согласованы.
+peritonitis_legend,Легенда признаков перитонита,False,,,30,"Справочная таблица, не является обучающей когортой."

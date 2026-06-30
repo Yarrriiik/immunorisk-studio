@@ -1,6 +1,6 @@
 # il2_postcovid
 
-Топ-20 самых заполненных признаков (nonnull_ratio).
+20 наиболее заполненных признаков обучающей выборки.
 
 - CD3+ — dtype=float64, nonnull_ratio=1.000, nonnull_count=59
 - Th — dtype=float64, nonnull_ratio=1.000, nonnull_count=59
