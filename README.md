@@ -46,7 +46,7 @@ Immunorisk Studio — учебная система для обучения мо
 
 ## Установка окружения
 
-Рекомендуем Python 3.10+.
+Проверенная среда: Python 3.11.9. Версии прямых зависимостей зафиксированы в `requirements.txt`.
 
 В проекте есть минимальный `requirements.txt` для локального запуска.
 
@@ -179,6 +179,8 @@ python -m src.predict_cli --cohort sepsis --input demo_cases/sepsis_minimal.json
 ## Как добавить новую когорту
 
 Подробный безопасный порядок описан в [`docs/COHORTS.md`](docs/COHORTS.md). Формат артефактов и совместимость версий — в [`docs/ARTIFACT_CONTRACT.md`](docs/ARTIFACT_CONTRACT.md).
+
+Предметные основания, методические ориентиры и ограничения клинического применения описаны в [`docs/DOMAIN_REVIEW.md`](docs/DOMAIN_REVIEW.md).
 
 ## Автоматические проверки
 
