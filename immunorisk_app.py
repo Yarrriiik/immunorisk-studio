@@ -639,6 +639,16 @@ def parse_history_datetime(record: dict[str, object]) -> datetime | None:
         return None
 
 
+def analysis_display_date(record: dict[str, object] | None) -> str:
+    if record:
+        if record.get("date"):
+            return str(record["date"])
+        parsed_date = parse_history_datetime(record)
+        if parsed_date:
+            return parsed_date.strftime("%d.%m.%Y %H:%M")
+    return datetime.now().strftime("%d.%m.%Y %H:%M")
+
+
 def autosave_draft_if_needed(cohort: str, patient_data: dict[str, object]) -> tuple[bool, Path | None]:
     if not patient_data:
         return False, None
@@ -1959,10 +1969,10 @@ elif not st.session_state.prediction_made:
                             doctor_name=user["full_name"],
                         )
                         prediction_result = analysis_record["prediction"]
-                        st.session_state.current_analysis_record = analysis_record
                         st.session_state.prediction_result = prediction_result
                         st.session_state.prediction_made = True
-                        add_to_user_history(user["username"], analysis_record)
+                        stored_analysis_record = add_to_user_history(user["username"], analysis_record)
+                        st.session_state.current_analysis_record = stored_analysis_record
                         update_user_stats(user["username"], increment_patients=1, increment_analyses=1)
                         
                         # Refresh user data in session
@@ -1995,6 +2005,8 @@ else:
     
     pred_result = st.session_state.prediction_result
     patient_data = st.session_state.patient_data
+    current_analysis_record = st.session_state.get("current_analysis_record")
+    display_analysis_date = analysis_display_date(current_analysis_record)
     
     selected_cohort = st.session_state.selected_cohort
     target_label = cohorts[selected_cohort]["target"]
@@ -2042,7 +2054,7 @@ else:
         </div>
         <div class="patient-info-item">
             <div class="patient-info-label">Дата анализа</div>
-            <div class="patient-info-value">{datetime.now().strftime('%d.%m.%Y %H:%M')}</div>
+            <div class="patient-info-value">{html.escape(display_analysis_date)}</div>
         </div>
         <div class="patient-info-item">
             <div class="patient-info-label">Когорта</div>
@@ -2461,7 +2473,8 @@ else:
                 st.session_state.prediction_result,
                 st.session_state.selected_cohort,
                 cohorts[st.session_state.selected_cohort],
-                st.session_state.current_user.get("full_name", "Врач") if st.session_state.current_user else "Врач"
+                st.session_state.current_user.get("full_name", "Врач") if st.session_state.current_user else "Врач",
+                analysis_date=display_analysis_date,
             )
             
             if pdf_buffer:

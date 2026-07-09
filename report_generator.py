@@ -57,7 +57,8 @@ def generate_pdf_report(
     prediction_result: Dict[str, Any],
     cohort: str,
     cohort_info: Dict[str, Any],
-    doctor_name: str
+    doctor_name: str,
+    analysis_date: str | None = None,
 ) -> Optional[BytesIO]:
     """
     Generate PDF report for patient analysis
@@ -120,7 +121,7 @@ def generate_pdf_report(
     patient_info_data = [
         ["Parameter", "Value"],
         ["Patient ID", patient_data.get("patient_id", "N/A")],
-        ["Analysis date", datetime.now().strftime("%d.%m.%Y %H:%M")],
+        ["Analysis date", analysis_date or datetime.now().strftime("%d.%m.%Y %H:%M")],
         ["Cohort", cohort],
         ["Doctor", doctor_name],
     ]
