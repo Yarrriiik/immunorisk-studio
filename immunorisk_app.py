@@ -3,9 +3,11 @@ import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
 from datetime import datetime, timedelta
+import html
 import json
 import traceback
 from pathlib import Path
+from typing import Any
 
 from ml_service import (
     predict_patient,
@@ -33,7 +35,7 @@ from report_generator import (
     REPORTLAB_AVAILABLE,
 )
 from analysis_service import run_analysis
-from src.predict import PredictionError
+from src.predict import PredictionError, load_artifacts
 
 # ===================== КОНФИГУРАЦИЯ СТРАНИЦЫ =====================
 st.set_page_config(
@@ -524,6 +526,65 @@ def history_record_label(record: dict[str, object]) -> str:
     return f"{analysis_id} | {patient_id}"
 
 
+def resolve_history_record_cohort(record: dict[str, object], available_cohort_names: list[str]) -> str | None:
+    display_name = str(record.get("cohort") or "").strip()
+    if display_name in available_cohort_names:
+        return display_name
+
+    model_slug = str(record.get("model_cohort") or "").strip()
+    for cohort_name in available_cohort_names:
+        if get_model_cohort_name(cohort_name) == model_slug:
+            return cohort_name
+
+    return None
+
+
+def restore_history_record_to_session(record: dict[str, object], available_cohort_names: list[str]) -> tuple[bool, str]:
+    cohort_name = resolve_history_record_cohort(record, available_cohort_names)
+    if not cohort_name:
+        return False, "Не удалось определить доступную когорту для выбранной записи."
+
+    input_data = record.get("input_data")
+    prediction = record.get("prediction")
+
+    if isinstance(input_data, str):
+        try:
+            input_data = json.loads(input_data)
+        except json.JSONDecodeError:
+            input_data = None
+
+    if isinstance(prediction, str):
+        try:
+            prediction = json.loads(prediction)
+        except json.JSONDecodeError:
+            prediction = None
+
+    if not isinstance(input_data, dict) or not input_data:
+        return False, "В выбранной записи нет сохраненных входных данных, поэтому её нельзя открыть для повторной работы."
+    if not isinstance(prediction, dict) or not prediction:
+        return False, "В выбранной записи нет сохраненного результата модели, поэтому её нельзя открыть как анализ."
+
+    patient_id = str(record.get("patient_id") or input_data.get("patient_id") or "P-UNKNOWN")
+    restored_record = dict(record)
+    restored_record["cohort"] = cohort_name
+    restored_record["patient_id"] = patient_id
+    restored_record["input_data"] = dict(input_data)
+    restored_record["prediction"] = dict(prediction)
+
+    st.session_state.selected_cohort = cohort_name
+    st.session_state.patient_data = dict(input_data)
+    st.session_state.patient_id = patient_id
+    st.session_state.prediction_result = dict(prediction)
+    st.session_state.current_analysis_record = restored_record
+    st.session_state.prediction_made = True
+    st.session_state.show_history = False
+    st.session_state.show_examples = False
+    st.session_state.input_buffer_profile_key = f"{cohort_name}:history:{record.get('analysis_id') or record.get('id') or patient_id}"
+    set_input_buffers(st.session_state.patient_data)
+    reset_input_widgets()
+    return True, f"Открыт анализ {record.get('analysis_id') or record.get('id') or ''} для пациента {patient_id}."
+
+
 def matches_history_id(record_value: object, query: str) -> bool:
     value = str(record_value or "").strip().lower()
     query = query.strip().lower()
@@ -661,7 +722,7 @@ cohorts = {
         "available": True
     },
     "Перитонит": {
-        "target": "Шкала SOFA",
+        "target": "SOFA",
         "patients": 187,
         "features": 38,
         "type": "Регрессия",
@@ -724,6 +785,320 @@ for cohort_name in available_cohorts:
                 "multiclass": "Многоклассовая"
             }
             cohorts[cohort_name]["type"] = task_type_map.get(model_info["task"], cohorts[cohort_name]["type"])
+
+
+def _cohort_feature_set(cohort_name: str) -> set[str]:
+    model_cohort = get_model_cohort_name(cohort_name)
+    if not model_cohort:
+        return set()
+    try:
+        return set(load_artifacts(model_cohort).features)
+    except Exception:
+        return set()
+
+
+def _has_value(value: Any) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, float) and np.isnan(value):
+        return False
+    if isinstance(value, str) and not value.strip():
+        return False
+    return True
+
+
+def _to_float(value: Any) -> float | None:
+    if not _has_value(value):
+        return None
+    try:
+        return float(str(value).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+
+
+def _first_value(data: dict[str, Any], keys: list[str]) -> Any:
+    for key in keys:
+        if key in data and _has_value(data[key]):
+            return data[key]
+    return None
+
+
+def _first_float(data: dict[str, Any], keys: list[str]) -> float | None:
+    return _to_float(_first_value(data, keys))
+
+
+def _impact_level(impact: str) -> str:
+    return "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
+
+
+def _regression_baseline(cohort_name: str, patient_data: dict[str, Any], target_label: str) -> float | None:
+    target_lower = target_label.lower()
+    if "sofa" in target_lower or "софа" in target_lower:
+        return _first_float(patient_data, ["sofa", "SOFA", "Шкала SOFA", "Шкала SOFA.1"])
+    return _first_float(patient_data, [target_label])
+
+
+def _classification_result_category(prediction: dict[str, Any]) -> tuple[str, str, str]:
+    proba = float((prediction.get("proba") or [0])[0])
+    threshold = float(prediction.get("best_thr", 0.5))
+    pred_binary = int((prediction.get("pred") or [int(proba >= threshold)])[0])
+    if pred_binary == 1:
+        return "Положительный класс", "risk-medium", f"выше/на пороге {threshold * 100:.0f}%"
+    return "Отрицательный класс", "risk-low", f"ниже порога {threshold * 100:.0f}%"
+
+
+WHATIF_SPECS: dict[str, list[dict[str, Any]]] = {
+    "Сепсис": [
+        {"label": "Уровень СРБ", "key": "crp", "features": ["С-реактивный белок (СРБ)", "С-реактивный белок (СРБ).1"], "min": 0.0, "max": 500.0, "step": 1.0, "default": 50.0},
+        {"label": "Лейкоциты", "key": "leukocytes", "features": ["WBC Лейкоциты", "Лейкоциты"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 10.0},
+        {"label": "Нейтрофилы", "key": "neutrophils", "features": ["Нейтрофилы", "Нейтрофилы.1"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 70.0},
+        {"label": "Лимфоциты", "key": "lymphocytes", "features": ["Лимфоциты", "Лимфоциты.1"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 20.0},
+    ],
+    "Перитонит": [
+        {"label": "Лейкоциты", "key": "Лейкоциты", "features": ["Лейкоциты"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 10.0},
+        {"label": "СОЭ", "key": "СОЭ", "features": ["СОЭ"], "min": 0.0, "max": 120.0, "step": 1.0, "default": 20.0},
+        {"label": "SIRS", "key": "SIRS", "features": ["SIRS"], "min": 0.0, "max": 4.0, "step": 1.0, "default": 1.0},
+        {"label": "MIP", "key": "MIP", "features": ["MIP"], "min": 0.0, "max": 10.0, "step": 1.0, "default": 1.0},
+        {"label": "Количество операций", "key": "Количество операций", "features": ["Количество операций"], "min": 0.0, "max": 10.0, "step": 1.0, "default": 1.0},
+        {"label": "Дней в реанимации", "key": "Продолжительность пребывания в РО (сут.)", "features": ["Продолжительность пребывания в РО (сут.)"], "min": 0.0, "max": 60.0, "step": 1.0, "default": 3.0},
+    ],
+    "ИБС": [
+        {"label": "ФВ до операции", "key": "ФВ до операции", "features": ["ФВ до операции"], "min": 10.0, "max": 80.0, "step": 1.0, "default": 55.0},
+        {"label": "ЧСС", "key": "ЧСС уд./мин", "features": ["ЧСС уд./мин"], "min": 30.0, "max": 160.0, "step": 1.0, "default": 75.0},
+        {"label": "Глюкоза", "key": "глюкоза", "features": ["глюкоза"], "min": 2.0, "max": 25.0, "step": 0.1, "default": 5.5},
+        {"label": "Общий холестерин", "key": "ХС общий", "features": ["ХС общий"], "min": 1.0, "max": 12.0, "step": 0.1, "default": 5.0},
+        {"label": "Тромбоциты", "key": "тромбоциты", "features": ["тромбоциты"], "min": 50.0, "max": 800.0, "step": 1.0, "default": 250.0},
+    ],
+    "IL-2 постковид": [
+        {"label": "Общие лейкоциты", "key": "Общие лейкоциты", "features": ["Общие лейкоциты"], "min": 0.0, "max": 40.0, "step": 0.1, "default": 6.0},
+        {"label": "Лимфоциты, %", "key": "Лимфоциты, %", "features": ["Лимфоциты, %"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 30.0},
+        {"label": "ЛИИ", "key": "ЛИИ", "features": ["ЛИИ"], "min": 0.0, "max": 20.0, "step": 0.1, "default": 1.0},
+        {"label": "CD3+", "key": "CD3+", "features": ["CD3+"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 60.0},
+        {"label": "T-reg", "key": "T-reg", "features": ["T-reg"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 5.0},
+        {"label": "B-cells", "key": "B-cells", "features": ["B-cells"], "min": 0.0, "max": 100.0, "step": 0.1, "default": 10.0},
+    ],
+}
+
+
+def _available_whatif_specs(cohort_name: str) -> list[dict[str, Any]]:
+    features = _cohort_feature_set(cohort_name)
+    specs = []
+    for spec in WHATIF_SPECS.get(cohort_name, []):
+        if any(feature in features for feature in spec["features"]):
+            specs.append(spec)
+    return specs
+
+
+def _bounded(value: Any, min_value: float, max_value: float) -> float:
+    numeric = _to_float(value)
+    if numeric is None:
+        numeric = min_value
+    return max(min_value, min(max_value, numeric))
+
+
+def _build_clinical_factors(cohort_name: str, patient_data: dict[str, Any]) -> list[dict[str, str]]:
+    factors: list[dict[str, str]] = []
+
+    def add(name: str, value: str, impact: str, hint: str) -> None:
+        factors.append({
+            "name": name,
+            "value": value,
+            "impact": impact,
+            "level": _impact_level(impact),
+            "hint": hint,
+        })
+
+    age = _first_float(patient_data, ["age", "Возраст", "возраст"])
+    if age is not None:
+        impact = "high" if age > 70 else "medium" if age > 50 else "low"
+        add("Возраст пациента", f"{age:.0f} лет", impact, "Немодифицируемый фактор; используется как клинический контекст прогноза.")
+
+    if cohort_name == "Сепсис":
+        crp = _first_float(patient_data, ["crp", "С-реактивный белок (СРБ)", "С-реактивный белок (СРБ).1"])
+        if crp is not None:
+            impact = "high" if crp > 100 else "medium" if crp > 50 else "low"
+            add("Уровень СРБ", f"{crp:.0f} мг/л", impact, "Высокий СРБ отражает выраженность воспаления; важен тренд повторных измерений.")
+        leukocytes = _first_float(patient_data, ["leukocytes", "WBC Лейкоциты", "Лейкоциты"])
+        if leukocytes is not None:
+            impact = "high" if leukocytes > 20 or leukocytes < 3 else "medium" if leukocytes > 10 else "low"
+            add("Лейкоциты", f"{leukocytes:.1f}", impact, "Отклонение лейкоцитов может отражать воспалительный ответ.")
+        neut = _first_float(patient_data, ["neutrophils", "Нейтрофилы", "Нейтрофилы.1"])
+        lymph = _first_float(patient_data, ["lymphocytes", "Лимфоциты", "Лимфоциты.1"])
+        if neut is not None and lymph is not None:
+            nlr = neut / max(lymph, 1.0)
+            impact = "high" if nlr > 10 else "medium" if nlr > 5 else "low"
+            add("Соотношение нейтрофилы/лимфоциты", f"{nlr:.2f}", impact, "Показатель интерпретируется вместе с клиникой и ОАК.")
+        sofa = _regression_baseline(cohort_name, patient_data, "Шкала SOFA")
+        if sofa is not None:
+            impact = "high" if sofa >= 8 else "medium" if sofa >= 5 else "low"
+            add("Исходная шкала SOFA", f"{sofa:.1f}", impact, "Это введенное клиническое значение, а не выход модели.")
+
+    elif cohort_name == "Перитонит":
+        for label, keys, high, medium, hint in [
+            ("Лейкоциты", ["Лейкоциты"], 16, 10, "Оценка выраженности воспалительного ответа."),
+            ("СОЭ", ["СОЭ"], 40, 20, "Неспецифический маркер воспаления; важна динамика."),
+            ("SIRS", ["SIRS"], 3, 2, "Системная воспалительная реакция в хирургическом контексте."),
+            ("Количество операций", ["Количество операций"], 3, 1, "Повторные вмешательства повышают сложность клинического течения."),
+            ("Дней в реанимации", ["Продолжительность пребывания в РО (сут.)"], 7, 3, "Длительное пребывание в РО отражает тяжесть состояния."),
+        ]:
+            value = _first_float(patient_data, keys)
+            if value is not None:
+                impact = "high" if value >= high else "medium" if value >= medium else "low"
+                add(label, f"{value:.1f}", impact, hint)
+
+    elif cohort_name == "ИБС":
+        for label, keys, high_rule, medium_rule, hint in [
+            ("ФВ до операции", ["ФВ до операции"], lambda v: v < 40, lambda v: v < 50, "Сниженная фракция выброса важна для оценки операционного риска."),
+            ("ЧСС", ["ЧСС уд./мин"], lambda v: v > 110, lambda v: v > 90 or v < 50, "Отклонение ЧСС учитывается как гемодинамический фактор."),
+            ("Глюкоза", ["глюкоза"], lambda v: v > 7.0, lambda v: v > 5.6, "Повышенная глюкоза отражает метаболический риск."),
+            ("Общий холестерин", ["ХС общий"], lambda v: v > 6.2, lambda v: v > 5.0, "Липидный профиль важен для сердечно-сосудистого риска."),
+            ("Сахарный диабет", ["СД"], lambda v: v >= 1, lambda v: False, "Коморбидность, влияющая на сердечно-сосудистый прогноз."),
+            ("Курение", ["Курение"], lambda v: v >= 1, lambda v: False, "Поведенческий фактор сердечно-сосудистого риска."),
+        ]:
+            value = _first_float(patient_data, keys)
+            if value is not None:
+                impact = "high" if high_rule(value) else "medium" if medium_rule(value) else "low"
+                add(label, f"{value:.1f}", impact, hint)
+
+    elif cohort_name == "IL-2 постковид":
+        for label, keys, high_rule, medium_rule, hint in [
+            ("Общие лейкоциты", ["Общие лейкоциты"], lambda v: v < 3 or v > 12, lambda v: v < 4 or v > 10, "Общий маркер состояния лейкоцитарного звена."),
+            ("Лимфоциты, %", ["Лимфоциты, %"], lambda v: v < 15 or v > 55, lambda v: v < 20 or v > 45, "Отражает относительное состояние лимфоцитарного звена."),
+            ("ЛИИ", ["ЛИИ"], lambda v: v > 3, lambda v: v > 1.5, "Интегральный индекс воспалительной реакции."),
+            ("CD3+", ["CD3+"], lambda v: v < 45, lambda v: v < 55, "T-клеточное звено иммунного профиля."),
+            ("T-reg", ["T-reg"], lambda v: v < 2 or v > 12, lambda v: v < 4 or v > 10, "Регуляторное T-клеточное звено требует осторожной интерпретации."),
+            ("B-cells", ["B-cells"], lambda v: v < 5 or v > 25, lambda v: v < 8 or v > 20, "B-клеточное звено иммунного профиля."),
+        ]:
+            value = _first_float(patient_data, keys)
+            if value is not None:
+                impact = "high" if high_rule(value) else "medium" if medium_rule(value) else "low"
+                add(label, f"{value:.1f}", impact, hint)
+
+    return factors
+
+
+RECOMMENDATION_SETS: dict[str, dict[str, list[str]]] = {
+    "Сепсис": {
+        "Мониторинг и наблюдение": [
+            "Контроль витальных функций и динамики органной дисфункции",
+            "Повторная оценка SOFA при изменении состояния",
+            "Контроль лактата, диуреза и показателей функции почек",
+            "Сопоставление прогноза модели с клинической картиной",
+        ],
+        "Диагностические мероприятия": [
+            "Повторный общий анализ крови с лейкоцитарной формулой",
+            "Контроль CRP/прокальцитонина в динамике при наличии показаний",
+            "Поиск и верификация возможного источника инфекции",
+            "Оценка необходимости микробиологического исследования",
+        ],
+        "Тактика и консультации": [
+            "Рассмотреть раннюю консультацию реаниматолога при высокой SOFA",
+            "Оценить необходимость антибактериальной терапии по клиническим протоколам",
+            "Корректировать водно-электролитный баланс по состоянию пациента",
+            "Использовать вывод системы только как учебную поддержку решения",
+        ],
+        "Дальнейшие действия": [
+            "Сравнить прогноз с исходной шкалой и повторными измерениями",
+            "Проверить полноту введенных лабораторных данных",
+            "Повторить анализ при поступлении новых результатов",
+            "Зафиксировать результат в истории для последующего сравнения",
+        ],
+    },
+    "Перитонит": {
+        "Мониторинг и наблюдение": [
+            "Оценивать динамику SIRS, температуры и лейкоцитов",
+            "Контролировать признаки органной дисфункции и прогноз SOFA",
+            "Отслеживать длительность пребывания в реанимации и повторные операции",
+            "Сравнивать модельный прогноз с послеоперационной динамикой",
+        ],
+        "Диагностические мероприятия": [
+            "Контроль общего анализа крови и воспалительных маркеров",
+            "Оценка источника перитонита и послеоперационных осложнений",
+            "Инструментальная диагностика по клиническим показаниям",
+            "Проверка полноты хирургических и лабораторных признаков во входе",
+        ],
+        "Тактика и консультации": [
+            "Обсудить тактику с хирургической командой при росте прогнозной SOFA",
+            "Оценить необходимость интенсивного наблюдения",
+            "Корректировать терапию только по клиническим протоколам",
+            "Не трактовать прогноз как самостоятельное назначение",
+        ],
+        "Дальнейшие действия": [
+            "Повторить анализ после обновления лабораторных данных",
+            "Сравнить сценарии what-if для ключевых хирургических показателей",
+            "Сохранить результат в историю для контроля динамики",
+            "Отразить ограничения модели при демонстрации результата",
+        ],
+    },
+    "ИБС": {
+        "Мониторинг и наблюдение": [
+            "Контролировать гемодинамические показатели и ЧСС",
+            "Оценивать фракцию выброса и сопутствующие факторы риска",
+            "Следить за глюкозой и липидным профилем в динамике",
+            "Сопоставлять вероятность модели с клинической оценкой кардиолога",
+        ],
+        "Диагностические мероприятия": [
+            "Проверить полноту кардиологических признаков перед инференсом",
+            "Уточнить данные по диабету, курению и сопутствующим состояниям",
+            "Использовать результаты ЭхоКГ/лабораторных исследований при наличии",
+            "Повторить ввод при обновлении обследования",
+        ],
+        "Тактика и консультации": [
+            "Интерпретировать положительный класс как учебный прогноз резистентности",
+            "Не заменять моделью решение о терапии",
+            "При высоких клинических рисках рассмотреть консультацию профильного специалиста",
+            "Проверять порог модели и вероятность положительного класса вместе",
+        ],
+        "Дальнейшие действия": [
+            "Сравнить baseline и what-if по модифицируемым факторам",
+            "Сохранить анализ в историю пациента",
+            "Экспортировать JSON/CSV для повторной проверки",
+            "Использовать результат как демонстрационный ML-сценарий",
+        ],
+    },
+    "IL-2 постковид": {
+        "Мониторинг и наблюдение": [
+            "Оценивать иммунологический профиль в динамике",
+            "Контролировать лейкоцитарные и лимфоцитарные показатели",
+            "Сопоставлять предсказанный класс с клиническим состоянием",
+            "Проверять полноту иммунологических признаков во входных данных",
+        ],
+        "Диагностические мероприятия": [
+            "Повторить иммунологические показатели при изменении состояния",
+            "Оценить T-клеточное и B-клеточное звено при наличии данных",
+            "Уточнить лабораторные признаки, влияющие на классификацию",
+            "Сравнить top-3 вероятных класса, а не только первый класс",
+        ],
+        "Тактика и консультации": [
+            "Не интерпретировать класс как медицинское назначение",
+            "Использовать результат как учебную классификацию постковидного состояния",
+            "При выраженных отклонениях обсудить пациента с профильным специалистом",
+            "Учитывать ограничения малой учебной выборки",
+        ],
+        "Дальнейшие действия": [
+            "Проверить устойчивость результата через what-if параметры",
+            "Сохранить результат в историю для сравнения сценариев",
+            "Экспортировать JSON с вероятностями классов",
+            "Повторить анализ после появления новых лабораторных данных",
+        ],
+    },
+}
+
+
+def _render_recommendation_card(title: str, items: list[str]) -> None:
+    safe_title = html.escape(title)
+    safe_items = "".join(f"<li>{html.escape(item)}</li>" for item in items)
+    st.markdown(
+        f"""
+        <div class="recommendation-card">
+            <div class="recommendation-title">{safe_title}</div>
+            <ul style="margin: 0; padding-left: 1.2rem; color: inherit;">
+                {safe_items}
+            </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ===================== ЛЕВАЯ ПАНЕЛЬ =====================
 with st.sidebar:
@@ -889,6 +1264,7 @@ st.markdown("""
 # ===================== ИСТОРИЯ АНАЛИЗОВ =====================
 if st.session_state.show_history:
     st.markdown('<div class="section-title">История анализов</div>', unsafe_allow_html=True)
+    selected_record_for_open = None
 
     # Фильтры для истории
     col_filter1, col_filter2, col_filter3, col_filter4, col_filter5 = st.columns(5)
@@ -907,9 +1283,10 @@ if st.session_state.show_history:
         )
 
     with col_filter4:
+        category_options = sorted({str(h.get("risk", "")) for h in history_data if h.get("risk")})
         risk_filter = st.multiselect(
-            "Фильтр по риску",
-            ["Все", "Высокий", "Средний", "Низкий"],
+            "Фильтр по категории",
+            ["Все", *category_options],
             default=["Все"]
         )
 
@@ -935,10 +1312,10 @@ if st.session_state.show_history:
         ]
 
     if "Все" not in cohort_filter:
-        filtered_history = [h for h in filtered_history if h["cohort"] in cohort_filter]
+        filtered_history = [h for h in filtered_history if h.get("cohort") in cohort_filter]
 
     if "Все" not in risk_filter:
-        filtered_history = [h for h in filtered_history if h["risk"] in risk_filter]
+        filtered_history = [h for h in filtered_history if h.get("risk") in risk_filter]
 
     if len(date_range) == 2:
         start_date, end_date = date_range
@@ -948,17 +1325,24 @@ if st.session_state.show_history:
         ]
 
     # Сортировка
-    sort_option = st.selectbox("Сортировка", ["Дата (новые сначала)", "Дата (старые сначала)", "Риск", "SOFA"])
+    sort_option = st.selectbox("Сортировка", ["Дата (новые сначала)", "Дата (старые сначала)", "Категория", "SOFA"])
 
     if sort_option == "Дата (новые сначала)":
         filtered_history.sort(key=lambda x: datetime.strptime(x["date"], "%d.%m.%Y %H:%M"), reverse=True)
     elif sort_option == "Дата (старые сначала)":
         filtered_history.sort(key=lambda x: datetime.strptime(x["date"], "%d.%m.%Y %H:%M"))
-    elif sort_option == "Риск":
+    elif sort_option == "Категория":
         risk_order = {"Высокий": 0, "Средний": 1, "Низкий": 2}
-        filtered_history.sort(key=lambda x: risk_order.get(x["risk"], 3))
+        filtered_history.sort(key=lambda x: risk_order.get(x.get("risk"), 3))
     elif sort_option == "SOFA":
-        filtered_history.sort(key=lambda x: x["sofa"], reverse=True)
+        def sofa_sort_value(record: dict[str, object]) -> float:
+            try:
+                value = record.get("sofa")
+                return float(value) if value is not None else float("-inf")
+            except (TypeError, ValueError):
+                return float("-inf")
+
+        filtered_history.sort(key=sofa_sort_value, reverse=True)
 
     # Отображение таблицы через st.dataframe
     if filtered_history:
@@ -988,8 +1372,8 @@ if st.session_state.show_history:
                 "date": st.column_config.TextColumn("Дата анализа", width="medium"),
                 "cohort": st.column_config.TextColumn("Когорта", width="small"),
                 "risk": st.column_config.TextColumn(
-                    "Риск",
-                    help="Уровень риска",
+                    "Категория",
+                    help="Категория результата: риск, уровень SOFA или класс в зависимости от типа задачи",
                     width="small"
                 ),
                 "sofa": st.column_config.NumberColumn(
@@ -1023,7 +1407,8 @@ if st.session_state.show_history:
                     None,
                 )
                 if selected_record:
-                    # Определяем цвет для риска
+                    selected_record_for_open = selected_record
+                    # Определяем цвет для категории
                     risk_color = ""
                     if selected_record["risk"] == "Высокий":
                         risk_color = "#e63946"
@@ -1053,7 +1438,7 @@ if st.session_state.show_history:
                                 <div class="history-detail-value">{selected_record['cohort']}</div>
                             </div>
                             <div>
-                                <div class="history-detail-label">Риск</div>
+                                <div class="history-detail-label">Категория</div>
                                 <div class="history-detail-value" style="color: {risk_color};">{selected_record['risk']}</div>
                             </div>
                             <div>
@@ -1128,10 +1513,19 @@ if st.session_state.show_history:
             else:
                 st.error(message)
 
-    # Кнопка возврата
-    if st.button("Вернуться к анализу", width="stretch"):
-        st.session_state.show_history = False
-        st.rerun()
+    # Кнопка возврата / открытия выбранной записи
+    open_label = "Открыть выбранный анализ" if selected_record_for_open else "Вернуться к текущему анализу"
+    if st.button(open_label, width="stretch"):
+        if selected_record_for_open:
+            success, message = restore_history_record_to_session(selected_record_for_open, available_cohort_list)
+            if not success:
+                st.error(message)
+            else:
+                st.success(message)
+                st.rerun()
+        else:
+            st.session_state.show_history = False
+            st.rerun()
 
 # ===================== БИБЛИОТЕКА ПРИМЕРОВ =====================
 elif st.session_state.show_examples:
@@ -1502,11 +1896,16 @@ else:
     pred_result = st.session_state.prediction_result
     patient_data = st.session_state.patient_data
     
-    # Calculate risk level
+    selected_cohort = st.session_state.selected_cohort
+    target_label = cohorts[selected_cohort]["target"]
+
+    # Calculate result category. Regression cohorts use target-specific severity
+    # bands, binary classification uses the saved model threshold, multiclass
+    # reports the predicted class directly.
     risk_level = "Низкий"
     risk_class = "risk-low"
     if pred_result["task"] == "regression":
-        pred_value = pred_result["pred"][0] if pred_result["pred"] else 0
+        pred_value = float((pred_result.get("pred") or [0])[0])
         if pred_value >= 8:
             risk_level = "Высокий"
             risk_class = "risk-high"
@@ -1514,13 +1913,25 @@ else:
             risk_level = "Средний"
             risk_class = "risk-medium"
     elif pred_result["task"] == "classification":
-        proba = pred_result.get("proba", [0])[0] if pred_result.get("proba") else 0
-        if proba >= 0.7:
-            risk_level = "Высокий"
-            risk_class = "risk-high"
-        elif proba >= 0.4:
-            risk_level = "Средний"
-            risk_class = "risk-medium"
+        result_badge_text, risk_class, threshold_label = _classification_result_category(pred_result)
+        risk_level = result_badge_text
+
+    if pred_result["task"] == "regression":
+        result_badge_text = f"{risk_level} уровень {target_label}"
+        result_explanation = (
+            "Для выбранной когорты модель не определяет факт заболевания и не считает вероятность диагноза. "
+            f"Она прогнозирует числовое значение целевой шкалы «{target_label}» по введенным клинико-лабораторным данным."
+        )
+    elif pred_result["task"] == "classification":
+        result_explanation = f"Для бинарной модели категория определяется по вероятности положительного класса и порогу модели: {threshold_label}."
+    elif pred_result["task"] == "multiclass":
+        top_pred = pred_result.get("top3", [[("", 0)]])[0][0] if pred_result.get("top3") else ("", 0)
+        result_badge_text = f"Класс: {top_pred[0]}"
+        risk_class = "risk-medium"
+        result_explanation = "Для многоклассовой модели результатом является наиболее вероятный класс, а не уровень риска."
+    else:
+        result_badge_text = f"{risk_level} риск"
+        result_explanation = ""
 
     # Информация о пациенте в красивом контейнере
     st.markdown(f"""
@@ -1538,10 +1949,12 @@ else:
             <div class="patient-info-value">{st.session_state.selected_cohort}</div>
         </div>
         <div style="margin-left: auto;">
-            <div class="{risk_class} risk-badge">{risk_level} риск</div>
+            <div class="{risk_class} risk-badge">{result_badge_text}</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
+    if result_explanation:
+        st.info(result_explanation)
 
     # ===================== БЛОК: ОСНОВНЫЕ ПОКАЗАТЕЛИ =====================
     st.markdown('<div class="subsection-title">Основные показатели прогноза</div>', unsafe_allow_html=True)
@@ -1554,18 +1967,23 @@ else:
     
     # Metric 1: Prediction value
     if pred_result["task"] == "regression":
-        pred_value = pred_result["pred"][0] if pred_result["pred"] else 0
-        current_sofa = patient_data.get("sofa", 0)
-        delta = pred_value - current_sofa
-        delta_class = "delta-negative" if delta > 0 else "delta-positive"
-        delta_sign = "+" if delta > 0 else ""
+        pred_value = float((pred_result.get("pred") or [0])[0])
+        baseline_value = _regression_baseline(selected_cohort, patient_data, target_label)
+        if baseline_value is None:
+            delta_text = "исходное значение не задано"
+            delta_class = "delta-positive"
+        else:
+            delta = pred_value - baseline_value
+            delta_class = "delta-negative" if delta > 0 else "delta-positive"
+            delta_sign = "+" if delta > 0 else ""
+            delta_text = f"{delta_sign}{delta:.1f} от исходного"
         
         with col_metrics1:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-label">Прогноз {cohorts[st.session_state.selected_cohort]['target']}</div>
+                <div class="metric-label">Прогноз {target_label}</div>
                 <div class="metric-value">{pred_value:.1f}</div>
-                <div class="metric-delta {delta_class}">{delta_sign}{delta:.1f} от исходного</div>
+                <div class="metric-delta {delta_class}">{delta_text}</div>
             </div>
             """, unsafe_allow_html=True)
     elif pred_result["task"] == "classification":
@@ -1600,13 +2018,27 @@ else:
         threshold = pred_result.get("best_thr", 0.5)
         
         with col_metrics2:
+            delta_class = "delta-negative" if proba >= threshold else "delta-positive"
+            threshold_position = "выше" if proba >= threshold else "ниже"
             st.markdown(f"""
             <div class="metric-card">
                 <div class="metric-label">Вероятность осложнений</div>
                 <div class="metric-value">{proba*100:.1f}%</div>
-                <div class="metric-delta {'delta-negative' if proba >= threshold else 'delta-positive'}>
-                    {'выше' if proba >= threshold else 'ниже'} порога ({threshold*100:.0f}%)
+                <div class="metric-delta {delta_class}">
+                    {threshold_position} порога ({threshold*100:.0f}%)
                 </div>
+            </div>
+            """, unsafe_allow_html=True)
+    elif pred_result["task"] == "regression":
+        current_target_value = _regression_baseline(selected_cohort, patient_data, target_label)
+        metric_value = f"{current_target_value:.1f}" if current_target_value is not None else "—"
+        metric_hint = "введено пользователем" if current_target_value is not None else "не задано во входе"
+        with col_metrics2:
+            st.markdown(f"""
+            <div class="metric-card">
+                <div class="metric-label">Исходное значение</div>
+                <div class="metric-value">{metric_value}</div>
+                <div class="metric-delta delta-positive">{metric_hint}</div>
             </div>
             """, unsafe_allow_html=True)
     else:
@@ -1639,13 +2071,13 @@ else:
             pred_value = pred_result["pred"][0] if pred_result["pred"] else 0
             if pred_value >= 8:
                 interpretation_value = "Высокий"
-                interpretation_label = "условная категория по прогнозу SOFA"
+                interpretation_label = f"условная категория по прогнозу {target_label}"
             elif pred_value >= 5:
                 interpretation_value = "Средний"
-                interpretation_label = "условная категория по прогнозу SOFA"
+                interpretation_label = f"условная категория по прогнозу {target_label}"
             else:
                 interpretation_value = "Низкий"
-                interpretation_label = "условная категория по прогнозу SOFA"
+                interpretation_label = f"условная категория по прогнозу {target_label}"
             
             st.markdown(f"""
             <div class="metric-card">
@@ -1654,10 +2086,22 @@ else:
                 <div class="metric-delta delta-positive">{interpretation_label}</div>
             </div>
             """, unsafe_allow_html=True)
+        elif pred_result["task"] == "classification":
+            threshold = float(pred_result.get("best_thr", 0.5))
+            pred_binary = int((pred_result.get("pred") or [0])[0])
+            st.markdown(f"""
+            <div class="metric-card">
+                <div class="metric-label">Порог модели</div>
+                <div class="metric-value">{threshold*100:.0f}%</div>
+                <div class="metric-delta {'delta-negative' if pred_binary == 1 else 'delta-positive'}">
+                    {'положительный класс' if pred_binary == 1 else 'отрицательный класс'}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
         else:
             st.markdown(f"""
             <div class="metric-card">
-                <div class="metric-label">Классов</div>
+                <div class="metric-label">Топ классов</div>
                 <div class="metric-value">{len(pred_result.get('top3', [[('', 0)]])[0]) if pred_result.get('top3') else 1}</div>
                 <div class="metric-delta delta-positive">Топ предсказаний</div>
             </div>
@@ -1665,45 +2109,51 @@ else:
 
     # ===================== БЛОК: ПРОГНОЗ ДИНАМИКИ =====================
     st.markdown('<div class="subsection-title">Визуализация прогноза</div>', unsafe_allow_html=True)
-    st.caption("Для регрессии ниже показана учебная визуализация между текущим значением и прогнозом модели, а не отдельная временная модель на 72 часа.")
 
     # Создаем график прогноза (только для регрессии)
     if pred_result["task"] == "regression":
         fig = go.Figure()
         
-        current_sofa = patient_data.get("sofa", 0)
-        pred_value = pred_result["pred"][0] if pred_result["pred"] else current_sofa
-        
-        # Create a simple projection (linear interpolation for visualization)
-        hours = [0, 24, 48, 72]
-        # Simple linear projection from current to predicted
-        sofa_values = [
-            current_sofa,
-            current_sofa + (pred_value - current_sofa) * 0.33,
-            current_sofa + (pred_value - current_sofa) * 0.67,
-            pred_value
-        ]
+        baseline_value = _regression_baseline(selected_cohort, patient_data, target_label)
+        pred_value = float((pred_result.get("pred") or [baseline_value or 0])[0])
+        if baseline_value is None:
+            st.caption("Исходное значение целевой шкалы не задано, поэтому ниже показан только прогноз модели.")
+            fig.add_trace(go.Bar(
+                x=[f"Прогноз {target_label}"],
+                y=[pred_value],
+                marker_color='#2a5c8a',
+                text=[f"{pred_value:.1f}"],
+                textposition='outside',
+            ))
+        else:
+            st.caption("Ниже показана учебная визуализация между введенным исходным значением и прогнозом модели. Это не отдельная временная модель.")
+            points = ["Исходное", "Промежуточно", "Прогноз"]
+            target_values = [
+                baseline_value,
+                baseline_value + (pred_value - baseline_value) * 0.5,
+                pred_value
+            ]
 
-        fig.add_trace(go.Scatter(
-            x=hours,
-            y=sofa_values,
-            mode='lines+markers',
-            name=f'Прогноз {cohorts[st.session_state.selected_cohort]["target"]}',
-            line=dict(color='#2a5c8a', width=4),
-            marker=dict(size=10, color='#4a8bc5')
-        ))
+            fig.add_trace(go.Scatter(
+                x=points,
+                y=target_values,
+                mode='lines+markers',
+                name=f'Прогноз {target_label}',
+                line=dict(color='#2a5c8a', width=4),
+                marker=dict(size=10, color='#4a8bc5')
+            ))
 
-        # Add current value marker
-        fig.add_trace(go.Scatter(
-            x=[0],
-            y=[current_sofa],
-            mode='markers',
-            name='Текущее значение',
-            marker=dict(size=15, color='#e63946', symbol='circle')
-        ))
+            fig.add_trace(go.Scatter(
+                x=["Исходное"],
+                y=[baseline_value],
+                mode='markers',
+                name='Исходное значение',
+                marker=dict(size=15, color='#e63946', symbol='circle')
+            ))
 
         # Add threshold line if applicable
-        if pred_value > 6 or current_sofa > 6:
+        threshold_source = baseline_value if baseline_value is not None else pred_value
+        if pred_value > 6 or threshold_source > 6:
             fig.add_hline(
                 y=6,
                 line_dash="dash",
@@ -1713,9 +2163,9 @@ else:
             )
 
         fig.update_layout(
-            title=f"Иллюстрация перехода к прогнозу {cohorts[st.session_state.selected_cohort]['target']}",
+            title=f"Иллюстрация прогноза {target_label}",
             xaxis_title="Условная шкала визуализации",
-            yaxis_title=cohorts[st.session_state.selected_cohort]['target'],
+            yaxis_title=target_label,
             template="plotly_white",
             height=400,
             font=dict(size=12),
@@ -1725,6 +2175,7 @@ else:
 
         st.plotly_chart(fig, width="stretch", config={'displayModeBar': True})
     elif pred_result["task"] == "classification":
+        st.caption("Для бинарной классификации ниже показана вероятность положительного класса и рабочий порог модели.")
         # Show probability bar chart
         proba = pred_result.get("proba", [0])[0] if pred_result.get("proba") else 0
         threshold = pred_result.get("best_thr", 0.5)
@@ -1753,6 +2204,7 @@ else:
         )
         st.plotly_chart(fig, width="stretch", config={'displayModeBar': True})
     else:  # multiclass
+        st.caption("Для многоклассовой модели ниже показаны наиболее вероятные классы.")
         # Show top-3 predictions
         top3 = pred_result.get("top3", [[("", 0)]])[0] if pred_result.get("top3") else [("", 0)]
         
@@ -1783,74 +2235,59 @@ else:
     st.markdown("""
     <div class="recommendation-card">
         <div class="recommendation-title">Проверьте, как изменение параметров повлияет на прогноз</div>
+        <div class="factor-value">
+            В этом блоке изменяются входные признаки пациента и заново запускается ML-модель.
+            Исходные клинические шкалы остаются введенными значениями, а итоговый прогноз смотрите в блоке
+            «Основные показатели прогноза».
+        </div>
     """, unsafe_allow_html=True)
 
-    # Создаем три колонки
-    col_whatif1, col_whatif2, col_whatif3 = st.columns([2, 2, 1])
+    whatif_specs = _available_whatif_specs(selected_cohort)
+    if not whatif_specs:
+        st.info("Для выбранной когорты нет подготовленных числовых what-if параметров, согласованных с контрактом модели.")
+    else:
+        # Создаем три колонки
+        col_whatif1, col_whatif2, col_whatif3 = st.columns([2, 2, 1])
+        label_to_spec = {spec["label"]: spec for spec in whatif_specs}
 
-    with col_whatif1:
-        whatif_param = st.selectbox(
-            "Параметр для изменения",
-            ["Прокальцитонин", "Уровень СРБ", "Лейкоциты", "Температура"],
-            label_visibility="collapsed"
-        )
+        with col_whatif1:
+            whatif_label = st.selectbox(
+                "Параметр для изменения",
+                list(label_to_spec),
+                label_visibility="collapsed"
+            )
+            whatif_spec = label_to_spec[whatif_label]
 
-    with col_whatif2:
-        current_value = patient_data.get("pct", 2.4) if whatif_param == "Прокальцитонин" else \
-                       patient_data.get("crp", 124.0) if whatif_param == "Уровень СРБ" else \
-                       patient_data.get("leukocytes", 14.2) if whatif_param == "Лейкоциты" else \
-                       patient_data.get("temperature", 38.5)
-        
-        if whatif_param == "Температура":
+        with col_whatif2:
+            current_value = _first_value(patient_data, [whatif_spec["key"], *whatif_spec["features"]])
+            if current_value is None:
+                current_value = whatif_spec["default"]
             whatif_value = st.slider(
                 "Новое значение",
-                35.0, 42.0, float(current_value), 0.1,
-                label_visibility="collapsed"
-            )
-        elif whatif_param == "Уровень СРБ":
-            whatif_value = st.slider(
-                "Новое значение",
-                0.0, 500.0, float(current_value), 1.0,
-                label_visibility="collapsed"
-            )
-        elif whatif_param == "Лейкоциты":
-            whatif_value = st.slider(
-                "Новое значение",
-                0.0, 100.0, float(current_value), 0.1,
-                label_visibility="collapsed"
-            )
-        else:  # Прокальцитонин
-            whatif_value = st.slider(
-                "Новое значение",
-                0.0, 50.0, float(current_value), 0.1,
+                float(whatif_spec["min"]),
+                float(whatif_spec["max"]),
+                _bounded(current_value, float(whatif_spec["min"]), float(whatif_spec["max"])),
+                float(whatif_spec["step"]),
                 label_visibility="collapsed"
             )
 
-    with col_whatif3:
-        st.markdown("###")
-        if st.button("Пересчитать", width="stretch"):
-            # Create modified patient data
-            modified_data = patient_data.copy()
-            if whatif_param == "Прокальцитонин":
-                modified_data["pct"] = whatif_value
-            elif whatif_param == "Уровень СРБ":
-                modified_data["crp"] = whatif_value
-            elif whatif_param == "Лейкоциты":
-                modified_data["leukocytes"] = whatif_value
-            elif whatif_param == "Температура":
-                modified_data["temperature"] = whatif_value
-            
-            try:
-                with st.spinner("Пересчет..."):
-                    new_prediction = predict_patient(modified_data, st.session_state.selected_cohort)
-                    st.session_state.patient_data = modified_data
-                    set_input_buffers(modified_data)
-                    reset_input_widgets()
-                    st.session_state.prediction_result = new_prediction
-                    st.success("Прогноз пересчитан!")
-                    st.rerun()
-            except Exception as e:
-                st.error(f"Ошибка при пересчете: {str(e)}")
+        with col_whatif3:
+            st.markdown("###")
+            if st.button("Пересчитать", width="stretch"):
+                modified_data = patient_data.copy()
+                modified_data[whatif_spec["key"]] = whatif_value
+                
+                try:
+                    with st.spinner("Пересчет..."):
+                        new_prediction = predict_patient(modified_data, selected_cohort)
+                        st.session_state.patient_data = modified_data
+                        set_input_buffers(modified_data)
+                        reset_input_widgets()
+                        st.session_state.prediction_result = new_prediction
+                        st.success("Прогноз пересчитан!")
+                        st.rerun()
+                except Exception as e:
+                    st.error(f"Ошибка при пересчете: {str(e)}")
 
     st.markdown('</div>', unsafe_allow_html=True)
 
@@ -1858,73 +2295,16 @@ else:
     st.markdown('<div class="subsection-title">Клиническое заключение</div>', unsafe_allow_html=True)
 
     # Факторы риска в плитках (на основе введенных данных)
-    st.markdown('<div class="small-title">Основные факторы риска</div>', unsafe_allow_html=True)
+    st.markdown('<div class="small-title">Клинические факторы внимания</div>', unsafe_allow_html=True)
+    st.caption(
+        "Карточки ниже являются эвристической клинической подсказкой по введенным показателям. "
+        "Это не SHAP/feature importance и не прямое объяснение вклада признаков в CatBoost-модель."
+    )
 
-    factors = []
-    
-    # Add factors based on patient data
-    if patient_data.get("pct"):
-        pct_val = patient_data["pct"]
-        impact = "high" if pct_val > 2.0 else "medium" if pct_val > 0.5 else "low"
-        factors.append({
-            "name": "Прокальцитонин",
-            "value": f"{pct_val:.1f} нг/мл",
-            "impact": impact,
-            "level": "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
-        })
-    
-    if patient_data.get("neutrophils") and patient_data.get("lymphocytes"):
-        nlr = patient_data["neutrophils"] / max(patient_data["lymphocytes"], 1)
-        impact = "high" if nlr > 10 else "medium" if nlr > 5 else "low"
-        factors.append({
-            "name": "Соотношение нейтрофилы/лимфоциты",
-            "value": f"{nlr:.2f}",
-            "impact": impact,
-            "level": "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
-        })
-    
-    if patient_data.get("age"):
-        age_val = patient_data["age"]
-        impact = "high" if age_val > 70 else "medium" if age_val > 50 else "low"
-        factors.append({
-            "name": "Возраст пациента",
-            "value": f"{age_val} лет",
-            "impact": impact,
-            "level": "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
-        })
-    
-    if patient_data.get("crp"):
-        crp_val = patient_data["crp"]
-        impact = "high" if crp_val > 100 else "medium" if crp_val > 50 else "low"
-        factors.append({
-            "name": "Уровень СРБ",
-            "value": f"{crp_val:.0f} мг/л",
-            "impact": impact,
-            "level": "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
-        })
-    
-    if patient_data.get("lymphocytes"):
-        lymph_val = patient_data["lymphocytes"]
-        impact = "high" if lymph_val < 10 else "medium" if lymph_val < 20 else "low"
-        factors.append({
-            "name": "Количество лимфоцитов",
-            "value": f"{lymph_val}%",
-            "impact": impact,
-            "level": "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
-        })
-    
-    if patient_data.get("sofa"):
-        sofa_val = patient_data["sofa"]
-        impact = "high" if sofa_val >= 8 else "medium" if sofa_val >= 5 else "low"
-        factors.append({
-            "name": "Текущая шкала SOFA",
-            "value": f"{sofa_val}",
-            "impact": impact,
-            "level": "ВЫСОКИЙ" if impact == "high" else "СРЕДНИЙ" if impact == "medium" else "НИЗКИЙ"
-        })
+    factors = _build_clinical_factors(selected_cohort, patient_data)
 
     if not factors:
-        st.info("Введите данные пациента для анализа факторов риска")
+        st.info("Для выбранной когорты заполните минимальный или расширенный профиль, чтобы показать клинические факторы внимания.")
     else:
         for factor in factors:
             impact_class = f"impact-{factor['impact']}"
@@ -1934,61 +2314,27 @@ else:
             <div class="{tile_class}">
                 <div class="factor-name">{factor['name']}</div>
                 <div class="factor-value">Значение: {factor['value']}</div>
-                <div class="factor-impact {impact_class}">Уровень влияния: {factor['level']}</div>
+                <div class="factor-impact {impact_class}">Клинический уровень внимания: {factor['level']}</div>
+                <div class="factor-value">Интерпретация: {factor['hint']}</div>
             </div>
             """, unsafe_allow_html=True)
 
     # Рекомендации
     st.markdown('<div class="subsection-title" style="margin-top: 2.5rem;">Учебные рекомендации</div>', unsafe_allow_html=True)
-    st.warning("Ниже приведен общий учебный шаблон рекомендаций. Это не персонализированное медицинское назначение и не заменяет решение врача.")
+    st.warning(
+        "Ниже приведен когорто-зависимый учебный шаблон рекомендаций. "
+        "Это не персонализированное медицинское назначение и не заменяет решение врача."
+    )
 
     col_rec1, col_rec2 = st.columns(2)
+    recommendation_items = list(RECOMMENDATION_SETS.get(selected_cohort, {}).items())
 
-    with col_rec1:
-        st.markdown("""
-        <div class="recommendation-card">
-            <div class="recommendation-title">Мониторинг и наблюдение</div>
-            <ul style="margin: 0; padding-left: 1.2rem; color: inherit;">
-                <li>Усилить мониторинг витальных функций (каждые 6 часов)</li>
-                <li>Контроль газового состава крови каждые 12 часов</li>
-                <li>Ежедневный контроль показателей функции почек</li>
-                <li>Мониторинг уровня лактата каждые 8 часов</li>
-            </ul>
-        </div>
-
-        <div class="recommendation-card">
-            <div class="recommendation-title">Диагностические мероприятия</div>
-            <ul style="margin: 0; padding-left: 1.2rem; color: inherit;">
-                <li>Повторный анализ крови с лейкоцитарной формулой через 24 часа</li>
-                <li>Контрольный анализ на прокальцитонин через 48 часов</li>
-                <li>УЗИ брюшной полости при сохранении симптоматики</li>
-                <li>Рентгенография органов грудной клетки</li>
-            </ul>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with col_rec2:
-        st.markdown("""
-        <div class="recommendation-card">
-            <div class="recommendation-title">Терапевтические рекомендации</div>
-            <ul style="margin: 0; padding-left: 1.2rem; color: inherit;">
-                <li>Рассмотреть раннее начало антибиотикотерапии широкого спектра</li>
-                <li>Провести цитокиновый профиль для оценки риска цитокинового шторма</li>
-                <li>Консультация реаниматолога для решения вопроса о переводе в ОРИТ</li>
-                <li>Коррекция водно-электролитного баланса</li>
-            </ul>
-        </div>
-
-        <div class="recommendation-card">
-            <div class="recommendation-title">Прогноз и дальнейшие действия</div>
-            <ul style="margin: 0; padding-left: 1.2rem; color: inherit;">
-                <li>Критический период: следующие 24-48 часов</li>
-                <li>Ожидаемое время улучшения: 72-96 часов при адекватной терапии</li>
-                <li>Плановый осмотр через 24 часа</li>
-                <li>Повторный анализ через 48 часов</li>
-            </ul>
-        </div>
-        """, unsafe_allow_html=True)
+    if not recommendation_items:
+        st.info("Для выбранной когорты пока нет отдельного учебного шаблона рекомендаций.")
+    else:
+        for index, (title, items) in enumerate(recommendation_items):
+            with col_rec1 if index % 2 == 0 else col_rec2:
+                _render_recommendation_card(title, items)
 
     # Действия с отчетом
     st.markdown("### Действия с отчетом")

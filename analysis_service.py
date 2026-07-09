@@ -15,13 +15,27 @@ from ml_service import get_model_cohort_name, predict_patient
 
 
 def calculate_risk(prediction: dict[str, Any]) -> str:
+    """Return a compact result category for legacy history field ``risk``.
+
+    The field name is kept for backward compatibility with existing local
+    history records, but the value is task-aware: SOFA band for regression,
+    threshold-based class for binary classification, and top class for
+    multiclass classification.
+    """
     task = prediction.get("task")
     if task == "regression":
         value = float((prediction.get("pred") or [0])[0])
         return "Высокий" if value >= 8 else "Средний" if value >= 5 else "Низкий"
     if task == "classification":
         probability = float((prediction.get("proba") or [0])[0])
-        return "Высокий" if probability >= 0.7 else "Средний" if probability >= 0.4 else "Низкий"
+        threshold = float(prediction.get("best_thr", 0.5))
+        pred = int((prediction.get("pred") or [int(probability >= threshold)])[0])
+        return "Положительный класс" if pred == 1 else "Отрицательный класс"
+    if task == "multiclass":
+        if prediction.get("pred"):
+            return str(prediction["pred"][0])
+        if prediction.get("top3"):
+            return str(prediction["top3"][0][0][0])
     return "Не применимо"
 
 

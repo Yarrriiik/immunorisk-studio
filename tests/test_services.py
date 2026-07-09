@@ -9,7 +9,7 @@ from report_generator import generate_csv_history, generate_json_analysis
 
 
 def test_analysis_record_contains_input_prediction_and_actor():
-    prediction = {"cohort": "ihd", "task": "classification", "proba": [0.8], "pred": [1]}
+    prediction = {"cohort": "ihd", "task": "classification", "proba": [0.8], "pred": [1], "best_thr": 0.2}
     record = build_analysis_record(
         {"patient_id": "P-7", "age": 60},
         "ИБС",
@@ -20,12 +20,17 @@ def test_analysis_record_contains_input_prediction_and_actor():
     assert record["schema_version"] == 2
     assert record["input_data"]["age"] == 60
     assert record["prediction"] == prediction
-    assert record["risk"] == "Высокий"
+    assert record["risk"] == "Положительный класс"
     assert record["model_cohort"] == "ihd"
 
 
-def test_multiclass_does_not_claim_numeric_risk():
-    assert calculate_risk({"task": "multiclass", "pred": ["class-a"]}) == "Не применимо"
+def test_classification_category_uses_model_threshold():
+    assert calculate_risk({"task": "classification", "proba": [0.3], "best_thr": 0.2}) == "Положительный класс"
+    assert calculate_risk({"task": "classification", "proba": [0.3], "best_thr": 0.5}) == "Отрицательный класс"
+
+
+def test_multiclass_history_category_uses_predicted_class():
+    assert calculate_risk({"task": "multiclass", "pred": ["class-a"]}) == "class-a"
 
 
 def test_history_write_is_atomic_and_does_not_mutate_caller(tmp_path, monkeypatch):

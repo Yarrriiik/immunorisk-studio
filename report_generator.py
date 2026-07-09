@@ -5,6 +5,7 @@ from io import BytesIO
 from datetime import datetime
 from typing import Dict, Any, Optional
 import json
+from pathlib import Path
 import pandas as pd
 
 try:
@@ -14,9 +15,41 @@ try:
     from reportlab.lib import colors
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
     from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
     REPORTLAB_AVAILABLE = True
 except ImportError:
     REPORTLAB_AVAILABLE = False
+
+
+def _register_cyrillic_fonts() -> tuple[str, str]:
+    """Register a Unicode font family for PDFs and return normal/bold names."""
+    if not REPORTLAB_AVAILABLE:
+        return "Helvetica", "Helvetica-Bold"
+
+    normal_name = "ImmunoriskUnicode"
+    bold_name = "ImmunoriskUnicode-Bold"
+
+    if normal_name in pdfmetrics.getRegisteredFontNames() and bold_name in pdfmetrics.getRegisteredFontNames():
+        return normal_name, bold_name
+
+    font_candidates = [
+        (r"C:\Windows\Fonts\arial.ttf", r"C:\Windows\Fonts\arialbd.ttf"),
+        (r"C:\Windows\Fonts\calibri.ttf", r"C:\Windows\Fonts\calibrib.ttf"),
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/local/share/fonts/DejaVuSans.ttf", "/usr/local/share/fonts/DejaVuSans-Bold.ttf"),
+    ]
+
+    for normal_path, bold_path in font_candidates:
+        normal = Path(normal_path)
+        bold = Path(bold_path)
+        if normal.exists() and bold.exists():
+            pdfmetrics.registerFont(TTFont(normal_name, str(normal)))
+            pdfmetrics.registerFont(TTFont(bold_name, str(bold)))
+            return normal_name, bold_name
+
+    # Fallback keeps PDF generation available, but Cyrillic may not render.
+    return "Helvetica", "Helvetica-Bold"
 
 
 def generate_pdf_report(
@@ -36,33 +69,51 @@ def generate_pdf_report(
         return None
     
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        leftMargin=1.6 * cm,
+        rightMargin=1.6 * cm,
+        topMargin=1.2 * cm,
+        bottomMargin=1.2 * cm,
+    )
     story = []
     styles = getSampleStyleSheet()
+    normal_font, bold_font = _register_cyrillic_fonts()
     
     # Custom styles
+    normal_style = ParagraphStyle(
+        'CustomNormal',
+        parent=styles['Normal'],
+        fontName=normal_font,
+        fontSize=10,
+        leading=13
+    )
+
     title_style = ParagraphStyle(
         'CustomTitle',
         parent=styles['Heading1'],
+        fontName=bold_font,
         fontSize=20,
         textColor=colors.HexColor('#2a5c8a'),
-        spaceAfter=30,
+        spaceAfter=12,
         alignment=TA_CENTER
     )
     
     heading_style = ParagraphStyle(
         'CustomHeading',
         parent=styles['Heading2'],
+        fontName=bold_font,
         fontSize=14,
         textColor=colors.HexColor('#2a5c8a'),
-        spaceAfter=12,
-        spaceBefore=12
+        spaceAfter=8,
+        spaceBefore=8
     )
     
     # Title (English only to avoid font issues)
     story.append(Paragraph("Immunorisk Studio", title_style))
-    story.append(Paragraph("Patient Analysis Report", styles['Heading2']))
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Paragraph("Patient Analysis Report", heading_style))
+    story.append(Spacer(1, 0.2*cm))
     
     # Patient Information
     story.append(Paragraph("Patient Information", heading_style))
@@ -92,45 +143,62 @@ def generate_pdf_report(
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2a5c8a')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, -1), normal_font),
+        ('FONTNAME', (0, 0), (-1, 0), bold_font),
         ('FONTSIZE', (0, 0), (-1, 0), 12),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('FONTSIZE', (0, 1), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 3),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8f9fa')]),
     ]))
     story.append(patient_table)
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.25*cm))
     
     # Prediction Results
     story.append(Paragraph("Prediction Results", heading_style))
     
-    # Calculate risk level
-    risk_level = "Low"
-    if prediction_result["task"] == "regression":
+    # Calculate a task-aware result category. Regression cohorts return a
+    # clinical scale category, binary cohorts return the model decision, and
+    # multiclass cohorts return the predicted class. Do not call every output
+    # a "risk" because several cohorts do not solve a risk-probability task.
+    task_type = prediction_result["task"]
+    result_category = "N/A"
+    if task_type == "regression":
         pred_value = prediction_result["pred"][0] if prediction_result["pred"] else 0
         if pred_value >= 8:
-            risk_level = "High"
+            result_category = "High"
         elif pred_value >= 5:
-            risk_level = "Medium"
-    elif prediction_result["task"] == "classification":
+            result_category = "Medium"
+        else:
+            result_category = "Low"
+    elif task_type == "classification":
         proba = prediction_result.get("proba", [0])[0] if prediction_result.get("proba") else 0
-        if proba >= 0.7:
-            risk_level = "High"
-        elif proba >= 0.4:
-            risk_level = "Medium"
-    
+        threshold = prediction_result.get("best_thr", 0.5)
+        pred_binary = prediction_result.get("pred", [int(proba >= threshold)])[0]
+        result_category = "Positive" if int(pred_binary) == 1 else "Negative"
+    else:  # multiclass
+        top_pred = prediction_result.get("top3", [[("", 0)]])[0][0] if prediction_result.get("top3") else ("N/A", 0)
+        result_category = str(top_pred[0])
+
+    category_label = {
+        "regression": "SOFA category",
+        "classification": "Prediction category",
+        "multiclass": "Predicted class",
+    }.get(task_type, "Result category")
+
     results_data = [
         ["Parameter", "Value"],
-        ["Task type", prediction_result["task"]],
-        ["Risk level", risk_level],
+        ["Task type", task_type],
+        [category_label, result_category],
     ]
     
-    if prediction_result["task"] == "regression":
+    if task_type == "regression":
         pred_value = prediction_result["pred"][0] if prediction_result["pred"] else 0
         results_data.append(["Prediction", f"{pred_value:.2f}"])
         results_data.append(["Target metric", cohort_info.get("target", "N/A")])
-    elif prediction_result["task"] == "classification":
+    elif task_type == "classification":
         proba = prediction_result.get("proba", [0])[0] if prediction_result.get("proba") else 0
         pred_binary = prediction_result.get("pred", [0])[0] if prediction_result.get("pred") else 0
         results_data.append(["Probability", f"{proba*100:.1f}%"])
@@ -139,7 +207,6 @@ def generate_pdf_report(
         results_data.append(["Threshold", f"{threshold*100:.0f}%"])
     else:  # multiclass
         top_pred = prediction_result.get("top3", [[("", 0)]])[0][0] if prediction_result.get("top3") else ("", 0)
-        results_data.append(["Predicted class", top_pred[0]])
         results_data.append(["Probability", f"{top_pred[1]*100:.1f}%"])
     
     results_table = Table(results_data, colWidths=[6*cm, 10*cm])
@@ -147,15 +214,18 @@ def generate_pdf_report(
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3a9e7a')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, -1), normal_font),
+        ('FONTNAME', (0, 0), (-1, 0), bold_font),
         ('FONTSIZE', (0, 0), (-1, 0), 12),
-        ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+        ('FONTSIZE', (0, 1), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 3),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8f9fa')]),
     ]))
     story.append(results_table)
-    story.append(Spacer(1, 0.5*cm))
+    story.append(Spacer(1, 0.25*cm))
     
     # Key Patient Data
     story.append(Paragraph("Key patient metrics", heading_style))
@@ -187,25 +257,28 @@ def generate_pdf_report(
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#4a8bc5')),
             ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
             ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('FONTNAME', (0, 0), (-1, -1), normal_font),
+            ('FONTNAME', (0, 0), (-1, 0), bold_font),
             ('FONTSIZE', (0, 0), (-1, 0), 11),
-            ('BOTTOMPADDING', (0, 0), (-1, 0), 10),
+            ('FONTSIZE', (0, 1), (-1, -1), 10),
+            ('TOPPADDING', (0, 0), (-1, -1), 3),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
             ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
             ('GRID', (0, 0), (-1, -1), 1, colors.black),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8f9fa')]),
         ]))
         story.append(key_table)
-        story.append(Spacer(1, 0.5*cm))
+        story.append(Spacer(1, 0.2*cm))
     
     # Footer
-    story.append(Spacer(1, 1*cm))
+    story.append(Spacer(1, 0.2*cm))
     story.append(Paragraph(
         f"Report generated: {datetime.now().strftime('%d.%m.%Y %H:%M')}",
-        ParagraphStyle('Footer', parent=styles['Normal'], fontSize=9, alignment=TA_CENTER, textColor=colors.grey)
+        ParagraphStyle('Footer', parent=normal_style, fontName=normal_font, fontSize=9, alignment=TA_CENTER, textColor=colors.grey)
     ))
     story.append(Paragraph(
         "Immunorisk Studio v1.0 • Intelligent immune response modelling system",
-        ParagraphStyle('Footer', parent=styles['Normal'], fontSize=8, alignment=TA_CENTER, textColor=colors.grey)
+        ParagraphStyle('FooterSmall', parent=normal_style, fontName=normal_font, fontSize=8, alignment=TA_CENTER, textColor=colors.grey)
     ))
     
     # Build PDF
@@ -223,7 +296,7 @@ def generate_csv_history(history_data: list[Dict[str, Any]]) -> bytes:
     """
     if not history_data:
         # Return empty CSV with headers
-        headers = "ID анализа,ID пациента,Дата анализа,Когорта,Уровень риска,SOFA,Врач,Статус\n"
+        headers = "ID анализа,ID пациента,Дата анализа,Когорта,Категория результата,SOFA,Врач,Статус\n"
         return headers.encode('utf-8-sig')
     
     df = pd.DataFrame(history_data)
@@ -264,7 +337,7 @@ def generate_csv_history(history_data: list[Dict[str, Any]]) -> bytes:
         "cohort": "Когорта",
         "model_cohort": "Код модели",
         "username": "Пользователь",
-        "risk": "Уровень риска",
+        "risk": "Категория результата",
         "sofa": "SOFA",
         "doctor": "Врач",
         "status": "Статус",
