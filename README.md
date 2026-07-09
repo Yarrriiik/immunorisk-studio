@@ -13,7 +13,7 @@ Immunorisk Studio — учебная система для обучения мо
 
 Если нужно быстро показать проект на защите, оптимальный сценарий такой:
 
-1. Запустить Streamlit: `python -m streamlit run immunorisk_app.py`.
+1. Запустить Streamlit: `.\.venv\Scripts\python.exe -m streamlit run immunorisk_app.py`.
 2. Войти или зарегистрировать тестового пользователя.
 3. Выбрать когорту в sidebar.
 4. Открыть `Библиотека примеров` и загрузить `Минимальный` или `Расширенный` кейс.
@@ -42,7 +42,31 @@ Immunorisk Studio — учебная система для обучения мо
 - `reports/` — `train_summary.csv`, `cohort_status.csv`, `features_<cohort>.csv` и результаты smoke/retraining-проверок.
 - `drafts/` — локальные ручные черновики и автосохранения Streamlit-приложения. Каталог не должен коммититься.
 
-> Примечание: `main.py` сейчас является заглушкой/тестовым файлом и не участвует в пайплайне.
+## Получение проекта на новый компьютер
+
+Для запуска нужны Windows 10/11, 64-битный Python 3.11 и доступ к интернету
+на время скачивания проекта и зависимостей. Удобнее также установить Git.
+
+Репозиторий проекта:
+[`Yarrriiik/immunorisk-studio`](https://github.com/Yarrriiik/immunorisk-studio).
+
+Вариант с Git (PowerShell):
+
+```powershell
+git clone https://github.com/Yarrriiik/immunorisk-studio.git
+cd immunorisk-studio
+```
+
+Если Git не установлен, на странице репозитория выберите
+`Code -> Download ZIP`, распакуйте архив и откройте PowerShell в распакованной
+папке. Исходный код, готовые артефакты моделей, шаблоны, демонстрационные кейсы
+и используемые проектом наборы данных входят в репозиторий — скачивать их по
+отдельности не требуется.
+
+Локальная база пользователей, история и черновики в репозиторий не входят.
+Они создаются на компьютере пользователя при работе приложения. Перед
+публикацией новых медицинских данных необходимо убедиться, что они обезличены
+и разрешены к распространению.
 
 ## Установка окружения
 
@@ -50,25 +74,55 @@ Immunorisk Studio — учебная система для обучения мо
 
 В проекте есть минимальный `requirements.txt` для локального запуска.
 
-Пример установки через venv:
+Пример установки через venv.
+
+PowerShell (активация не требуется, поэтому команда работает и при запрете
+выполнения `Activate.ps1`):
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -U pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Command Prompt (`cmd.exe`):
+
+```cmd
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -U pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Linux/macOS:
 
 ```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-pip install -U pip
-pip install -r requirements.txt
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -U pip
+.venv/bin/python -m pip install -r requirements.txt
 ```
+
+Во всех командах запуска также можно явно использовать интерпретатор окружения
+вместо `python`. Это гарантирует, что зависимости и проверки выполняются именно
+в созданном venv.
 
 Если планируется чтение Excel и стабильная работа с Parquet, обычно также нужны `openpyxl` и `pyarrow` (или другой engine для `pandas.read_parquet`).
 
-## Быстрый запуск приложения
+## Проверка и запуск на Windows
 
-```bash
-python -m streamlit run immunorisk_app.py
+После установки зависимостей выполните из корня проекта:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scripts.check_project --predict
+```
+
+Ожидаемый результат для текущей версии: `20 passed`, статус системной проверки
+`ok`, четыре активные когорты без ошибок.
+
+Запуск приложения:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run immunorisk_app.py
 ```
 
 Если нужен администраторский сброс пароля, задайте секрет перед запуском.
@@ -77,7 +131,7 @@ PowerShell:
 
 ```powershell
 $env:IMMUNORISK_ADMIN_RESET_CODE="demo-reset-code"
-python -m streamlit run immunorisk_app.py
+.\.venv\Scripts\python.exe -m streamlit run immunorisk_app.py
 ```
 
 ## Локальные данные и безопасность
@@ -97,8 +151,8 @@ python -m streamlit run immunorisk_app.py
 
 2) Запустите обучение:
 
-```bash
-python -m src.pipeline.train_all
+```powershell
+.\.venv\Scripts\python.exe -m src.pipeline.train_all
 ```
 
 После выполнения появятся:
@@ -107,9 +161,9 @@ python -m src.pipeline.train_all
 
 Для безопасного переобучения без немедленной замены рабочих моделей используйте кандидатный контур:
 
-```bash
-python -m scripts.retrain_models --candidate-root drafts/retrain_candidate
-python -m scripts.retrain_models --candidate-root drafts/retrain_candidate --reuse-candidate --promote
+```powershell
+.\.venv\Scripts\python.exe -m scripts.retrain_models --candidate-root drafts/retrain_candidate
+.\.venv\Scripts\python.exe -m scripts.retrain_models --candidate-root drafts/retrain_candidate --reuse-candidate --promote
 ```
 
 Вторая команда доступна только после прохождения metric gate. Перед продвижением создаётся резервная копия действующих артефактов. Изменение feature-контракта требует отдельного флага `--allow-feature-contract-change <cohort>`.
@@ -118,8 +172,8 @@ python -m scripts.retrain_models --candidate-root drafts/retrain_candidate --reu
 
 Сгенерируйте шаблоны:
 
-```bash
-python -m scripts.make_templates
+```powershell
+.\.venv\Scripts\python.exe -m scripts.make_templates
 ```
 
 Скрипт создаст в `templates/`:
@@ -146,16 +200,16 @@ python -m scripts.make_templates
 
 Пример прогона для IHD:
 
-```bash
-python -m src.predict_cli --cohort ihd --input templates/ihd_example.csv
+```powershell
+.\.venv\Scripts\python.exe -m src.predict_cli --cohort ihd --input templates/ihd_example.csv
 ```
 
 CLI загружает артефакты из `artifacts/<cohort>/`, выравнивает вход под `meta.json["features"]` и печатает результат предсказания.
 
 Поддерживаются CSV, XLSX и JSON. Результат можно сохранить в файл:
 
-```bash
-python -m src.predict_cli --cohort sepsis --input demo_cases/sepsis_minimal.json --output result.json
+```powershell
+.\.venv\Scripts\python.exe -m src.predict_cli --cohort sepsis --input demo_cases/sepsis_minimal.json --output result.json
 ```
 
 Флаг `--strict-missing` завершает команду ошибкой, если отсутствует хотя бы одна колонка модели. Без флага пропущенные колонки заполняются `NaN`, а сведения о качестве входа возвращаются в `input_quality`.
@@ -184,9 +238,9 @@ python -m src.predict_cli --cohort sepsis --input demo_cases/sepsis_minimal.json
 
 ## Автоматические проверки
 
-```bash
-python -m pytest -q
-python -m scripts.check_project --predict
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scripts.check_project --predict
 ```
 
 Первая команда запускает модульные и интеграционные тесты контрактов. Вторая проверяет реестр, наличие и загрузку артефактов, совпадение шаблонов с `meta.features`, отчёты признаков и smoke-инференс. Машиночитаемый результат сохраняется в `reports/system_check.json`.
