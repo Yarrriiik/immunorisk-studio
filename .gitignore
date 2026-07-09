@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv*/
 .idea/
 .pytest_cache/
 .mypy_cache/
@@ -10,3 +11,6 @@ history_export.csv
 drafts/
 *.log
 ~$*.docx
+reports/*_render/
+reports/render_*/
+reports/design_report_assets/
