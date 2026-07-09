@@ -42,7 +42,6 @@
     "Пол.1",
     "Возраст.1",
     "Шкала Глазго.1",
-    "Шкала SOFA.1",
     "WBC Лейкоциты",
     "RBC Эритроциты",
     "HGB Гемоглобин.1",
@@ -86,12 +85,12 @@
     "Пол"
   ],
   "n_rows": 55,
-  "n_features": 75,
+  "n_features": 74,
   "test_size": 0.2,
   "val_size": 0.2,
   "seed": 42,
-  "best_iteration": 357,
-  "trained_at": "2026-06-30T16:49:43.451773+00:00",
+  "best_iteration": 133,
+  "trained_at": "2026-07-09T10:34:18.016492+00:00",
   "data_source": {
     "path": "data_parquet\\sepsis.parquet",
     "sha256": "7ec3547585e1be5b4300150780f1031a43e3ed04cfe2cf15b2259957b917765c",
@@ -104,7 +103,7 @@
     "catboost": "1.2.10"
   },
   "training_parameters": {
-    "iterations": 5000,
+    "iterations": 1500,
     "learning_rate": 0.05,
     "depth": 6,
     "early_stopping_rounds": 200

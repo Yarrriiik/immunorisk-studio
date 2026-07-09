@@ -63,6 +63,9 @@ COHORTS: dict[str, CohortTarget] = {
         drop_cols=(
             "patient_id", "visit_dt", "Дата анализа", "Дата анализа.1",
             "Диагноз", "Статус", "Шкала SAPSII", "Шкала SAPSII.1",
+            # Повторное/дублирующее SOFA-поле не должно попадать во вход
+            # модели, которая сама прогнозирует "Шкала SOFA".
+            "Шкала SOFA.1",
         ),
     ),
     "peritonitis": CohortTarget(

@@ -128,7 +128,9 @@ def prepare_patient_data(
         "leukocytes": ["WBC Лейкоциты", "Лейкоциты", "ОАК лейкоциты", "Общие лейкоциты"],
         "crp": ["С-реактивный белок (СРБ)", "С-реактивный белок (СРБ).1", "СРБ1, мг/л", "СРБ2"],
         "pct": ["Прокальцитонин"],  # May not be in all models
-        "sofa": ["Шкала SOFA", "Шкала SOFA.1", "SOFA"],
+        # SOFA is often the target itself. Do not map a GUI "sofa" field into
+        # model inputs unless a cohort explicitly uses SOFA as a non-target feature.
+        "sofa": [],
         "temperature": [],  # May not be directly in model
         
         # Blood counts
