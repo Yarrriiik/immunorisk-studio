@@ -559,10 +559,18 @@ def restore_history_record_to_session(record: dict[str, object], available_cohor
         except json.JSONDecodeError:
             prediction = None
 
-    if not isinstance(input_data, dict) or not input_data:
-        return False, "В выбранной записи нет сохраненных входных данных, поэтому её нельзя открыть для повторной работы."
     if not isinstance(prediction, dict) or not prediction:
         return False, "В выбранной записи нет сохраненного результата модели, поэтому её нельзя открыть как анализ."
+
+    restored_from_partial_history = False
+    if not isinstance(input_data, dict) or not input_data:
+        restored_from_partial_history = True
+        input_data = {
+            "patient_id": str(record.get("patient_id") or "P-UNKNOWN"),
+        }
+        if record.get("sofa") is not None:
+            input_data["sofa"] = record.get("sofa")
+            input_data["SOFA"] = record.get("sofa")
 
     patient_id = str(record.get("patient_id") or input_data.get("patient_id") or "P-UNKNOWN")
     restored_record = dict(record)
@@ -582,7 +590,27 @@ def restore_history_record_to_session(record: dict[str, object], available_cohor
     st.session_state.input_buffer_profile_key = f"{cohort_name}:history:{record.get('analysis_id') or record.get('id') or patient_id}"
     set_input_buffers(st.session_state.patient_data)
     reset_input_widgets()
-    return True, f"Открыт анализ {record.get('analysis_id') or record.get('id') or ''} для пациента {patient_id}."
+    analysis_id = record.get("analysis_id") or record.get("id") or ""
+    if restored_from_partial_history:
+        return True, (
+            f"Открыт старый анализ {analysis_id} для пациента {patient_id}. "
+            "В записи не было полного исходного ввода, поэтому восстановлены только доступные поля."
+        )
+    return True, f"Открыт анализ {analysis_id} для пациента {patient_id}."
+
+
+def reset_current_analysis_state(*, clear_inputs: bool = True) -> None:
+    st.session_state.prediction_made = False
+    st.session_state.prediction_result = None
+    st.session_state.current_analysis_record = None
+    st.session_state.show_history = False
+    st.session_state.show_examples = False
+    if clear_inputs:
+        st.session_state.patient_data = {}
+        st.session_state.patient_id = ""
+        st.session_state.input_buffer_profile_key = ""
+        set_input_buffers({})
+        reset_input_widgets()
 
 
 def matches_history_id(record_value: object, query: str) -> bool:
@@ -591,6 +619,24 @@ def matches_history_id(record_value: object, query: str) -> bool:
     if not query:
         return True
     return value.startswith(query) or value == query
+
+
+def parse_history_datetime(record: dict[str, object]) -> datetime | None:
+    raw_date = record.get("date") or record.get("created_at")
+    if not raw_date:
+        return None
+
+    raw_text = str(raw_date).strip()
+    for date_format in ("%d.%m.%Y %H:%M", "%d.%m.%Y %H:%M:%S"):
+        try:
+            return datetime.strptime(raw_text, date_format)
+        except ValueError:
+            pass
+
+    try:
+        return datetime.fromisoformat(raw_text.replace("Z", "+00:00")).replace(tzinfo=None)
+    except ValueError:
+        return None
 
 
 def autosave_draft_if_needed(cohort: str, patient_data: dict[str, object]) -> tuple[bool, Path | None]:
@@ -638,6 +684,12 @@ if 'show_examples' not in st.session_state:
     st.session_state.show_examples = False
 if 'form_widget_nonce' not in st.session_state:
     st.session_state.form_widget_nonce = 0
+if 'history_filter_nonce' not in st.session_state:
+    st.session_state.history_filter_nonce = 0
+if 'selected_history_analysis_id' not in st.session_state:
+    st.session_state.selected_history_analysis_id = ""
+if 'current_analysis_record' not in st.session_state:
+    st.session_state.current_analysis_record = None
 
 # ===================== ПРОВЕРКА АУТЕНТИФИКАЦИИ =====================
 # Проверка должна быть в самом начале, до всех остальных операций
@@ -1228,9 +1280,8 @@ with st.sidebar:
     st.markdown("### Быстрые действия")
 
     if st.button("Новый анализ", width="stretch", type="primary"):
-        st.session_state.prediction_made = False
-        st.session_state.show_history = False
-        st.session_state.show_examples = False
+        reset_current_analysis_state(clear_inputs=True)
+        st.rerun()
 
     if st.button("История анализов", width="stretch"):
         st.session_state.show_history = True
@@ -1265,21 +1316,32 @@ st.markdown("""
 if st.session_state.show_history:
     st.markdown('<div class="section-title">История анализов</div>', unsafe_allow_html=True)
     selected_record_for_open = None
+    selected_history_analysis_id = str(st.session_state.get("selected_history_analysis_id", ""))
+    history_filter_key = st.session_state.history_filter_nonce
 
     # Фильтры для истории
     col_filter1, col_filter2, col_filter3, col_filter4, col_filter5 = st.columns(5)
 
     with col_filter1:
-        patient_search_query = st.text_input("Поиск по ID пациента", placeholder="Например: P-002")
+        patient_search_query = st.text_input(
+            "Поиск по ID пациента",
+            placeholder="Например: P-002",
+            key=f"history_patient_query_{history_filter_key}",
+        )
 
     with col_filter2:
-        analysis_search_query = st.text_input("Поиск по ID анализа", placeholder="Например: A-002")
+        analysis_search_query = st.text_input(
+            "Поиск по ID анализа",
+            placeholder="Например: A-002",
+            key=f"history_analysis_query_{history_filter_key}",
+        )
 
     with col_filter3:
         cohort_filter = st.multiselect(
             "Фильтр по когорте",
             ["Все", "Сепсис", "Перитонит", "ИБС", "COVID-19", "Онкология", "IL-2 постковид", "Ревматоидный артрит"],
-            default=["Все"]
+            default=["Все"],
+            key=f"history_cohort_filter_{history_filter_key}",
         )
 
     with col_filter4:
@@ -1287,13 +1349,15 @@ if st.session_state.show_history:
         risk_filter = st.multiselect(
             "Фильтр по категории",
             ["Все", *category_options],
-            default=["Все"]
+            default=["Все"],
+            key=f"history_category_filter_{history_filter_key}",
         )
 
     with col_filter5:
         date_range = st.date_input(
             "Период",
-            [datetime.now() - timedelta(days=30), datetime.now()]
+            [datetime.now() - timedelta(days=30), datetime.now()],
+            key=f"history_date_range_{history_filter_key}",
         )
 
     # Применяем фильтры
@@ -1321,16 +1385,21 @@ if st.session_state.show_history:
         start_date, end_date = date_range
         filtered_history = [
             h for h in filtered_history
-            if start_date <= datetime.strptime(h["date"], "%d.%m.%Y %H:%M").date() <= end_date
+            if (history_dt := parse_history_datetime(h)) is not None
+            and start_date <= history_dt.date() <= end_date
         ]
 
     # Сортировка
-    sort_option = st.selectbox("Сортировка", ["Дата (новые сначала)", "Дата (старые сначала)", "Категория", "SOFA"])
+    sort_option = st.selectbox(
+        "Сортировка",
+        ["Дата (новые сначала)", "Дата (старые сначала)", "Категория", "SOFA"],
+        key=f"history_sort_{history_filter_key}",
+    )
 
     if sort_option == "Дата (новые сначала)":
-        filtered_history.sort(key=lambda x: datetime.strptime(x["date"], "%d.%m.%Y %H:%M"), reverse=True)
+        filtered_history.sort(key=lambda x: parse_history_datetime(x) or datetime.min, reverse=True)
     elif sort_option == "Дата (старые сначала)":
-        filtered_history.sort(key=lambda x: datetime.strptime(x["date"], "%d.%m.%Y %H:%M"))
+        filtered_history.sort(key=lambda x: parse_history_datetime(x) or datetime.min)
     elif sort_option == "Категория":
         risk_order = {"Высокий": 0, "Средний": 1, "Низкий": 2}
         filtered_history.sort(key=lambda x: risk_order.get(x.get("risk"), 3))
@@ -1399,9 +1468,17 @@ if st.session_state.show_history:
 
         with col_action1:
             history_options = [""] + [history_record_label(h) for h in filtered_history]
-            selected_id = st.selectbox("Выберите запись для детального просмотра", history_options)
+            option_ids = [option.split(" | ", 1)[0] if option else "" for option in history_options]
+            selected_index = option_ids.index(selected_history_analysis_id) if selected_history_analysis_id in option_ids else 0
+            selected_id = st.selectbox(
+                "Выберите запись для детального просмотра",
+                history_options,
+                index=selected_index,
+                key=f"history_record_select_{history_filter_key}",
+            )
             if selected_id:
                 selected_analysis_id = selected_id.split(" | ", 1)[0]
+                st.session_state.selected_history_analysis_id = selected_analysis_id
                 selected_record = next(
                     (h for h in filtered_history if str(h.get("analysis_id", h.get("id", ""))) == selected_analysis_id),
                     None,
@@ -1409,13 +1486,23 @@ if st.session_state.show_history:
                 if selected_record:
                     selected_record_for_open = selected_record
                     # Определяем цвет для категории
+                    selected_category = str(selected_record.get("risk") or "Не указано")
                     risk_color = ""
-                    if selected_record["risk"] == "Высокий":
+                    if selected_category == "Высокий":
                         risk_color = "#e63946"
-                    elif selected_record["risk"] == "Средний":
+                    elif selected_category == "Средний":
                         risk_color = "#d39e00"
                     else:
                         risk_color = "#28a745"
+
+                    detail_patient = html.escape(str(selected_record.get("patient_id", "P-UNKNOWN")))
+                    detail_analysis = html.escape(str(selected_record.get("analysis_id", selected_record.get("id", "A-UNKNOWN"))))
+                    detail_date = html.escape(str(selected_record.get("date", selected_record.get("created_at", "—"))))
+                    detail_cohort = html.escape(str(selected_record.get("cohort", "—")))
+                    detail_category = html.escape(selected_category)
+                    detail_sofa = html.escape(str(selected_record.get("sofa", "—")))
+                    detail_doctor = html.escape(str(selected_record.get("doctor", "—")))
+                    detail_status = html.escape(str(selected_record.get("status", "—")))
 
                     st.markdown(f"""
                     <div class="history-detail-card">
@@ -1423,39 +1510,41 @@ if st.session_state.show_history:
                         <div class="history-detail-grid">
                             <div>
                                 <div class="history-detail-label">Пациент</div>
-                                <div class="history-detail-value">{selected_record.get('patient_id', 'P-UNKNOWN')}</div>
+                                <div class="history-detail-value">{detail_patient}</div>
                             </div>
                             <div>
                                 <div class="history-detail-label">Анализ</div>
-                                <div class="history-detail-value">{selected_record.get('analysis_id', selected_record.get('id', 'A-UNKNOWN'))}</div>
+                                <div class="history-detail-value">{detail_analysis}</div>
                             </div>
                             <div>
                                 <div class="history-detail-label">Дата</div>
-                                <div class="history-detail-value">{selected_record['date']}</div>
+                                <div class="history-detail-value">{detail_date}</div>
                             </div>
                             <div>
                                 <div class="history-detail-label">Когорта</div>
-                                <div class="history-detail-value">{selected_record['cohort']}</div>
+                                <div class="history-detail-value">{detail_cohort}</div>
                             </div>
                             <div>
                                 <div class="history-detail-label">Категория</div>
-                                <div class="history-detail-value" style="color: {risk_color};">{selected_record['risk']}</div>
+                                <div class="history-detail-value" style="color: {risk_color};">{detail_category}</div>
                             </div>
                             <div>
                                 <div class="history-detail-label">SOFA</div>
-                                <div class="history-detail-value">{selected_record['sofa']}</div>
+                                <div class="history-detail-value">{detail_sofa}</div>
                             </div>
                             <div>
                                 <div class="history-detail-label">Врач</div>
-                                <div class="history-detail-value">{selected_record['doctor']}</div>
+                                <div class="history-detail-value">{detail_doctor}</div>
                             </div>
                             <div style="grid-column: span 2;">
                                 <div class="history-detail-label">Статус</div>
-                                <div class="history-detail-value">{selected_record['status']}</div>
+                                <div class="history-detail-value">{detail_status}</div>
                             </div>
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
+            else:
+                st.session_state.selected_history_analysis_id = ""
 
         with col_action2:
             st.markdown("###")
@@ -1477,6 +1566,8 @@ if st.session_state.show_history:
         with col_action3:
             st.markdown("###")
             if st.button("Очистить фильтры", width="stretch"):
+                st.session_state.history_filter_nonce += 1
+                st.session_state.selected_history_analysis_id = ""
                 st.session_state.show_history = True
                 st.rerun()
 
@@ -1514,6 +1605,15 @@ if st.session_state.show_history:
                 st.error(message)
 
     # Кнопка возврата / открытия выбранной записи
+    if selected_record_for_open is None and st.session_state.get("selected_history_analysis_id"):
+        selected_record_for_open = next(
+            (
+                h for h in history_data
+                if str(h.get("analysis_id", h.get("id", ""))) == str(st.session_state.selected_history_analysis_id)
+            ),
+            None,
+        )
+
     open_label = "Открыть выбранный анализ" if selected_record_for_open else "Вернуться к текущему анализу"
     if st.button(open_label, width="stretch"):
         if selected_record_for_open:
@@ -2380,7 +2480,7 @@ else:
 
     with col_actions3:
         if st.button("Новый анализ", width="stretch"):
-            st.session_state.prediction_made = False
+            reset_current_analysis_state(clear_inputs=True)
             st.rerun()
 
     with col_actions4:
