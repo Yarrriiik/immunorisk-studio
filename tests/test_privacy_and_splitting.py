@@ -92,3 +92,14 @@ def test_public_schema_preserves_order_types_target_and_task():
     ]
     assert schema["target_col"] == "outcome"
     assert schema["task"] == "classification"
+
+
+def test_public_artifact_metadata_has_no_private_source_paths_or_hashes():
+    artifacts_dir = Path(__file__).resolve().parents[1] / "artifacts"
+    for meta_path in artifacts_dir.glob("*/meta.json"):
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        data_source = meta.get("data_source", {})
+        assert "path" not in data_source
+        assert "sha256" not in data_source
+        assert "size_bytes" not in data_source
+        assert data_source.get("distribution") == "private coursework dataset; not distributed"

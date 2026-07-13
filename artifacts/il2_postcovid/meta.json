@@ -779,9 +779,7 @@
   "best_iteration": 290,
   "trained_at": "2026-06-30T16:50:34.187497+00:00",
   "data_source": {
-    "path": "data_parquet\\il2_postcovid.parquet",
-    "sha256": "a8780c0f730fafc165a8039de7475d1769093782b1f07f3a772b7acec1938781",
-    "size_bytes": 766859
+    "distribution": "private coursework dataset; not distributed"
   },
   "runtime": {
     "python": "3.11.9",

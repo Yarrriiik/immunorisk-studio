@@ -92,9 +92,7 @@
   "best_iteration": 133,
   "trained_at": "2026-07-09T10:34:18.016492+00:00",
   "data_source": {
-    "path": "data_parquet\\sepsis.parquet",
-    "sha256": "7ec3547585e1be5b4300150780f1031a43e3ed04cfe2cf15b2259957b917765c",
-    "size_bytes": 118159
+    "distribution": "private coursework dataset; not distributed"
   },
   "runtime": {
     "python": "3.11.9",
