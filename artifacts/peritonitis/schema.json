@@ -1,0 +1,2120 @@
+{
+  "schema_version": 2,
+  "cohort": "peritonitis",
+  "task": "regression",
+  "target_col": "SOFA",
+  "features": [
+    {
+      "name": "Количество санаций на момент исследования",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Сопутствующая патология",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Продолжительность заболевания до госпитализации",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Причина перитонита",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Продолжительность пребывания в РО (сут.)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Продолжительность ИВЛ (Ч.)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Продолжительность пребывания в ХО (сут.)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Продолжительность лечения в ЦРБ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "продолжительность пребывания в РО (сут.) ЦРБ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "продолж-ть ИВЛ (Ч.) ЦРБ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "продол-ть пребыв. в ХО (сут.) ЦРБ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Количество операций",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "SIRS",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MIP",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИБП",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Возбудитель",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Степень тяжести",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИД течение",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИД этиология",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лейкоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СОЭ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "пал/яд %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "пал/яд",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сегм/ яд %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сегм/ яд",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "баз. %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "баз.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эоз. %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эоз.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мон. %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мон.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимф. %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимф.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgA",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgG",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgM",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgE",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu IL-6",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu IL-8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu IL-10",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu TNF-a",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+CD62l+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD62l+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD62l+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NeutCD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MonoCD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD27-/CD27+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD5-/CD5+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+CD56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+CD56-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16-CD56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD11b+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD28+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD28+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD28+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=14Low+CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD62L",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Treg_CD62L",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD4+CD62L",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Наивные В-лимфоциты_CD23",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "В-памяти_CD23",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B1-клетки_CD23",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_CD57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_CD57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD28",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_CD28",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_CD28",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD62L+_abs1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD23+_abs1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16Low, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16Low",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16High, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16High",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD57+, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD28+, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD28+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+, abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_neutr%",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_neutr",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_mo%",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_mo",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_neut_hi %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_neut_hi",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_neut_low%",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_neut_low",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_mon_hi%",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_mon_hi",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_mon_low%",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "fag_mon_low",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tсп Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iсп Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sсп Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tинд Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iинд Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sинд Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИА Люм",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tсп Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iсп Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sсп Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tинд Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iинд Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sинд Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИА Люц",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лейкоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СОЭ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "юные %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "пал/яд %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "пал/яд.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сегм/ яд %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сегм/ яд.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_abs_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "баз. %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "баз..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эоз. %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эоз..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мон. %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мон..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимф. %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимф..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgA.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgG.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgM.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu IL-6.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu IL-8.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu IL-10.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Hu TNF-a.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD25+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+CD62l+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD62l+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD25+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD62l+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NeutCD62L+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MonoCD62L+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD38+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+CD23+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-CD23+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+CD23+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-CD23+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD27-/CD27+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+CD38+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-CD38+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD5-/CD5+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+CD38+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-CD38+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+CD56+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+CD56-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16-CD56+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD11b+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD28+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD28+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD57+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD57+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD28+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD57+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=HLA-DR+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=14Low+CD16+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD64+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD62L.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Treg_CD62L.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD4+CD62L.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Наивные В-лимфоциты_CD23.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "В-памяти_CD23.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B1-клетки_CD23.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD57.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_CD57.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_CD57.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD28.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_CD28.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_CD28.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD62L+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrop62L+_abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD23+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD23+_abs2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16Low, %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16Low.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16High, %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16High.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD57+, %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD57+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD28+, %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD28+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+, %.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+, abs2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимф=CD64+,%.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимф=CD64+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu=CD64+,%.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu=CD64+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu=HLA-DR+CD64+,%.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu=CD64+CD16High,%.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon=CD64+,%.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon=CD64+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon=CD14Low+CD16+CD64+,%.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tсп Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iсп Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sсп Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tинд Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iинд Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sинд Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИА Люм.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tсп Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iсп Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sсп Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tинд Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Iинд Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Sинд Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИА Люц.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лейкоциты.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СОЭ.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "пал/яд %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "пал/яд.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сегм/ яд %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сегм/ яд.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "баз. %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "баз..2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эоз. %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эоз..2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мон. %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мон..2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимф. %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимф..2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgA.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgG.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IgM.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD25+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+CD62l+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD62l+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD25+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD62l+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NeutCD62L+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MonoCD62L+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+CD23+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-CD23+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+CD23+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-CD23+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD27-/CD27+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD5-/CD5+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+.4",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+.5",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+CD56+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+CD56-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16-CD56+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD11b+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+CD16+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD28+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD28+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD57+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD57+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD28+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD57+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=HLA-DR+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16-.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=14Low+CD16+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD62L.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Treg_CD62L.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD4+CD62L.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD57.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_CD57.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_CD57.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_CD28.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_CD28.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_CD28.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD62L+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neutrophil_CD62L+_abs3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16Low, %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16Low.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16High, %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD11b+CD16High.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD57+, %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD57+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD28+, %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_CD28+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+, %.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+, abs.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neu_HLA-DR+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD25+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+CD62l+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD62l+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD25+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD62l+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD127Low+CD25High+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NeutCD62L+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD27-/CD27+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD5-/CD5+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b-.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-CD11b+.6",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56-CD16+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD56+CD16-.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+CD11b+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-CD11b+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+CD11b+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16+CD56-.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16-CD56+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD8+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD28+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD28+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+CD57+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+CD57+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD28+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD57+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD16/56+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD16/56+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=HLA-DR+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=CD14+CD16-.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MON=14Low+CD16+.3",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "sex",
+      "type": "categorical",
+      "required": false
+    },
+    {
+      "name": "Пол",
+      "type": "categorical",
+      "required": false
+    }
+  ],
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "data_provenance": "private coursework dataset; not distributed",
+  "public_demo": "synthetic"
+}

@@ -1,0 +1,850 @@
+{
+  "schema_version": 2,
+  "cohort": "ihd",
+  "task": "classification",
+  "target_col": "2 точка (резистентность 0-нет, 1-да)",
+  "features": [
+    {
+      "name": "возраст",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агр. Чувствит Арах. (0.5 мМ)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агр. Чувствит Арах.+АСК",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агрегация коллаген (2 мкг/мл)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агрегация АДФ (5 мкМ)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агрегация адреналин (10мкМ)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гемостаз АЧТВ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гемостаз МНО",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гемостаз Фибриноген",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОАК лейкоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОАК эритроциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "гемоглобин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "гематокрит",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCV",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCH",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCHC",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "тромбоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "нейтрофилы",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимфоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "моноциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эозинофилы",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "базофилы",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СОЭ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "БАК креатинин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "БАК мочевина",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АСТ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЛТ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ХС общий",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общий белок",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ЛПНП",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ЛПВП",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ТГ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "глюкоза",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "калий",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "натрий",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "хлор",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АКШ кол-во шунтов,общее",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "кол-во вен шунт (в)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "кол-во артер шунт (а)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "кол-во мамм (м)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Время ИК, мин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "На работающем сердце",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Время ОА",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ФВ до операции",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Курение",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Индекс пачка/лет",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Артериальная гипертония",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СД",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Наличие ожирения",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "I степень ожирения",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "II степень ожирения",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "III степень ожирения",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Рост",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Вес",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ТИМ шеи",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ЧСС уд./мин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Электрическая ось сердца отклонена",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "P= мс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Интервал PQ мс.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "QRS мс.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Интервал QT мс.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Возраст старше 75 лет",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Мультифокальный атеросклероз",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Значимые стеноз БЦА",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Значимые стенозы магистральных артерий НК",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОНМК в анамнезе",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ПИКС",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Наличие стенокардии",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "II фк",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "III фк",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "IV фк",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Наличие СН",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "II фк.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "III фк.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Стадия СН: I-0, IIA-1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Количество пораженных КА",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ант Ca",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "иАПФ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сартаны",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ИПП",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Кетонал",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Кетопрофен",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Диклофенак",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нимесулид",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Трамадол",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "анальгин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "инсулин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "сахаросниж",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "кордарон",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "дней отмены аспирина",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "аспирин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "клопидогрел",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ДДАТ (АСК+клопидогрел)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "НОАК",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "варфарин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut+tromb %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut+tromb_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon+Tromb%_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon+Tromb_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tromb+Tromb%_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tromb+Tromb_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tromb CD62P+%_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tromb CD62P+_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut+Tromb CD62P%_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut+Tromb CD62P_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon+Tromb CD62P+ %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon+Tromb CD62P+_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tromb+Tromb CD62P+ %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tromb+Tromb CD62P+_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16- %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+ %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14lowCD16+ %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-+Tromb %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-+Tromb_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+ + Tromb %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+ + Tromb_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14lowCD16+ +Tromb %_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14lowCD16+ +Tromb_1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СРБ1, мг/л",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СРБ2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Экспрессия SELP 1 точка",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агр. Чувствит Арах. (0.5 мМ).1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агр. Чувствит Арах.+АСК.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОАК лейкоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОАК эритроциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "гемоглобин.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "гематокрит.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCV.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCH.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCHC.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "тромбоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "нейтрофилы.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимфоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "моноциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эозинофилы.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "базофилы.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "БАК креатинин.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "БАК мочевина.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АСТ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЛТ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общий белок.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агр. Чувствит Арах. (0.5 мМ).2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Агр. Чувствит Арах.+АСК.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОАК лейкоциты.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ОАК эритроциты.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "гемоглобин.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "гематокрит.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCV.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCH.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCHC.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "тромбоциты.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "нейтрофилы.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "лимфоциты.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "моноциты.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "эозинофилы.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "базофилы.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "СОЭ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "креатинин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "мочевина",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АСТ.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЛТ.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общий белок.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "калий.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "натрий.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "хлор.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "age",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "sex",
+      "type": "categorical",
+      "required": false
+    }
+  ],
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "data_provenance": "private coursework dataset; not distributed",
+  "public_demo": "synthetic"
+}
