@@ -1,268 +1,145 @@
 # Immunorisk Studio
 
-Immunorisk Studio — учебная система для обучения моделей по медицинским когортам и последующего инференса через единый контракт артефактов: `model.cbm + meta.json + metrics.json`.
+English | [Русский](README_RU.md)
 
-Проект уже включает:
+Immunorisk Studio is an educational multi-cohort machine-learning project for tabular data preparation, CatBoost training, artifact-based inference, and a Streamlit demonstration interface.
 
-- ML pipeline для подготовки и обучения;
-- Streamlit-приложение для демонстрации и ручного ввода;
-- CLI-инференс;
-- шаблоны и demo-кейсы для защиты/показа проекта.
+> This project is intended for educational and research purposes only. It must not be used for clinical diagnosis or treatment decisions.
 
-## Что показывать на демонстрации
+## Project overview
 
-Если нужно быстро показать проект на защите, оптимальный сценарий такой:
+The project separates model training from inference through a versioned artifact contract. Each enabled cohort uses a `model.cbm`, `meta.json`, `metrics.json`, and `schema.json` bundle. The same contract is consumed by the CLI, service layer, tests, and Streamlit UI.
 
-1. Запустить Streamlit: `.\.venv\Scripts\python.exe -m streamlit run immunorisk_app.py`.
-2. Войти или зарегистрировать тестового пользователя.
-3. Выбрать когорту в sidebar.
-4. Открыть `Библиотека примеров` и загрузить `Минимальный` или `Расширенный` кейс.
-5. Показать:
-   - заполнение минимального профиля;
-   - дополнительные параметры;
-   - автосохранение и ручной черновик;
-   - экспорт текущего ввода в `JSON/CSV`;
-   - финальный прогноз.
+## Key features
 
-Для быстрого показа без ручного ввода используйте готовые файлы из `demo_cases/`.
+- declarative cohort registry and feature policies;
+- CatBoost regression, binary classification, and multiclass classification;
+- patient-group-aware train/validation/test splitting when `patient_id` is available;
+- model metadata, input-schema validation, and missing-feature reporting;
+- CLI inference for JSON, CSV, and XLSX inputs;
+- Streamlit UI with synthetic demonstration cases;
+- candidate artifact checks and automated contract tests.
 
-## Структура репозитория
+## Supported cohorts and ML tasks
 
-- `data_raw/` — исходные данные (как есть).
-- `data_parquet/` — датасеты по когортам в формате Parquet (`<cohort>.parquet`).
-- `demo_cases/` — готовые учебные JSON-кейсы для демонстрации UI и инференса.
-- `src/cohorts/targets.py` — конфиги когорт: task/target/drop_cols/cat_candidates.
-- `analysis_service.py` — бизнес-операция анализа и полный контракт записи истории.
-- `src/pipeline/train_all.py` — обучение “одной кнопкой” по всем когортам из `COHORT_TARGETS`.
-- `src/pipeline/feature_cleaning.py` — фильтрация/санитайз признаков + отчётность по причинам дропа.
-- `src/predict.py` — инференс: загрузка артефактов, выравнивание фич, predict для regression/binary/multiclass.
-- `src/predict_cli.py` — CLI для прогона инференса без UI.
-- `scripts/make_templates.py` — генерация шаблонов входов и подсказок (help) для каждой когорты.
-- `artifacts/<cohort>/` — выход обучения: `model.cbm`, `meta.json`, `metrics.json`.
-- `reports/` — `train_summary.csv`, `cohort_status.csv`, `features_<cohort>.csv` и результаты smoke/retraining-проверок.
-- `drafts/` — локальные ручные черновики и автосохранения Streamlit-приложения. Каталог не должен коммититься.
+| Cohort | Task | Public status |
+|---|---|---|
+| Sepsis | SOFA-score regression | inference demo |
+| Peritonitis | SOFA-score regression | inference demo |
+| Ischemic heart disease | binary classification | inference demo |
+| IL-2/post-COVID | multiclass classification | inference demo |
 
-## Получение проекта на новый компьютер
+Additional cohort schemas are registered but disabled until their target and research task are explicitly reviewed.
 
-Для запуска нужны Windows 10/11, 64-битный Python 3.11 и доступ к интернету
-на время скачивания проекта и зависимостей. Удобнее также установить Git.
+## Architecture
 
-Репозиторий проекта:
-[`Yarrriiik/immunorisk-studio`](https://github.com/Yarrriiik/immunorisk-studio).
+```text
+private local Parquet -> cohort registry -> feature policy -> grouped split
+                      -> CatBoost training -> versioned artifacts
 
-Вариант с Git (PowerShell):
-
-```powershell
-git clone https://github.com/Yarrriiik/immunorisk-studio.git
-cd immunorisk-studio
+synthetic JSON/CSV -> input validation -> artifact loading -> prediction
+                                      -> CLI / service layer / Streamlit
 ```
 
-Если Git не установлен, на странице репозитория выберите
-`Code -> Download ZIP`, распакуйте архив и откройте PowerShell в распакованной
-папке. Исходный код, готовые артефакты моделей, шаблоны, демонстрационные кейсы
-и используемые проектом наборы данных входят в репозиторий — скачивать их по
-отдельности не требуется.
+Training data and public demonstration data are deliberately separated. The repository does not require private row-level data for tests or inference demonstrations.
 
-Локальная база пользователей, история и черновики в репозиторий не входят.
-Они создаются на компьютере пользователя при работе приложения. Перед
-публикацией новых медицинских данных необходимо убедиться, что они обезличены
-и разрешены к распространению.
+## Repository structure
 
-## Установка окружения
+```text
+artifacts/       saved model contracts used by inference
+demo_cases/      deterministic synthetic JSON examples
+docs/            cohort, domain, and artifact documentation
+scripts/         checks, synthetic-data generation, and retraining helpers
+src/cohorts/     cohort registry
+src/pipeline/    conversion, feature policy, and training code
+src/predict.py   artifact loading, validation, and prediction
+tests/           contract, privacy, split, and inference tests
+private_data/    ignored local raw/prepared data (never commit)
+```
 
-Проверенная среда: Python 3.11.9. Версии прямых зависимостей зафиксированы в `requirements.txt`.
+## Quick start
 
-В проекте есть минимальный `requirements.txt` для локального запуска.
-
-Пример установки через venv.
-
-PowerShell (активация не требуется, поэтому команда работает и при запрете
-выполнения `Activate.ps1`):
+Python 3.11 is the tested runtime.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -U pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
-Command Prompt (`cmd.exe`):
-
-```cmd
-py -3.11 -m venv .venv
-.venv\Scripts\python.exe -m pip install -U pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-Linux/macOS:
-
-```bash
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -U pip
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-Во всех командах запуска также можно явно использовать интерпретатор окружения
-вместо `python`. Это гарантирует, что зависимости и проверки выполняются именно
-в созданном venv.
-
-Если планируется чтение Excel и стабильная работа с Parquet, обычно также нужны `openpyxl` и `pyarrow` (или другой engine для `pandas.read_parquet`).
-
-## Проверка и запуск на Windows
-
-После установки зависимостей выполните из корня проекта:
+Generate deterministic public examples without reading private datasets:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m scripts.check_project --predict
+.\.venv\Scripts\python.exe -m scripts.generate_synthetic_demo
 ```
 
-Ожидаемый результат для текущей версии: `21 passed`, статус системной проверки
-`ok`, четыре активные когорты без ошибок.
+## CLI usage
 
-Запуск приложения:
+```powershell
+.\.venv\Scripts\python.exe -m src.predict_cli --cohort ihd --input demo_cases\ihd_minimal.json
+```
+
+The CLI accepts JSON, CSV, and XLSX. Missing model features are filled with `NaN` unless `--strict-missing` is supplied. Extra fields are reported and ignored by the model contract.
+
+Private retraining data must be supplied explicitly or placed in the ignored `private_data/prepared` directory:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.pipeline.train_all --data-dir private_data\prepared
+```
+
+## Streamlit usage
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run immunorisk_app.py
 ```
 
-Если нужен администраторский сброс пароля, задайте секрет перед запуском.
+Use records from `demo_cases/` for demonstrations. Every generated case contains an explicit `_synthetic: true` marker and is produced from the public model contract rather than a patient row.
 
-PowerShell:
-
-```powershell
-$env:IMMUNORISK_ADMIN_RESET_CODE="demo-reset-code"
-.\.venv\Scripts\python.exe -m streamlit run immunorisk_app.py
-```
-
-## Локальные данные и безопасность
-
-- Пользовательская база хранится локально в `users_db.local.json` и не должна коммититься в репозиторий.
-- Для администраторского сброса пароля задайте переменную окружения `IMMUNORISK_ADMIN_RESET_CODE`.
-- При необходимости путь к локальной базе пользователей можно переопределить через `IMMUNORISK_USERS_DB`.
-- Автосохранения и ручные черновики хранятся локально в `drafts/`.
-
-## Обучение моделей
-
-1) Подготовьте Parquet-файлы в `data_parquet/` в формате:
-- `data_parquet/sepsis.parquet`
-- `data_parquet/peritonitis.parquet`
-- `data_parquet/ihd.parquet`
-- `data_parquet/il2_postcovid.parquet`
-
-2) Запустите обучение:
+## Testing
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.pipeline.train_all
-```
-
-После выполнения появятся:
-- `artifacts/<cohort>/model.cbm`, `meta.json`, `metrics.json`.
-- `reports/train_summary.csv` (сводка обучения) и `reports/features_<cohort>.csv` (отчёт по фичам).
-
-Для безопасного переобучения без немедленной замены рабочих моделей используйте кандидатный контур:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.retrain_models --candidate-root drafts/retrain_candidate
-.\.venv\Scripts\python.exe -m scripts.retrain_models --candidate-root drafts/retrain_candidate --reuse-candidate --promote
-```
-
-Вторая команда доступна только после прохождения metric gate. Перед продвижением создаётся резервная копия действующих артефактов. Изменение feature-контракта требует отдельного флага `--allow-feature-contract-change <cohort>`.
-
-## Шаблоны входных данных (для демо и Streamlit)
-
-Сгенерируйте шаблоны:
-
-```powershell
-.\.venv\Scripts\python.exe -m scripts.make_templates
-```
-
-Скрипт создаст в `templates/`:
-- `<cohort>_template.csv` — “пустой” шаблон с 1 строкой (чтобы файл не был пустым).
-- `<cohort>_example.csv` — пример-заглушку для быстрого end-to-end прогона.
-- `<cohort>_help.md` — подсказку с топ‑20 самых заполненных признаков (на базе `reports/features_<cohort>.csv`).
-
-## Demo-кейсы
-
-В `demo_cases/` лежат готовые JSON-файлы:
-
-- `sepsis_minimal.json`, `sepsis_extended.json`
-- `peritonitis_minimal.json`, `peritonitis_extended.json`
-- `ihd_minimal.json`, `ihd_extended.json`
-- `il2_postcovid_minimal.json`, `il2_postcovid_extended.json`
-
-Эти кейсы подходят для:
-
-- загрузки в Streamlit через режим `Файл`;
-- вставки в режим `JSON`;
-- демонстрации минимального и расширенного ручного профиля.
-
-## Инференс (CLI, без UI)
-
-Пример прогона для IHD:
-
-```powershell
-.\.venv\Scripts\python.exe -m src.predict_cli --cohort ihd --input templates/ihd_example.csv
-```
-
-CLI загружает артефакты из `artifacts/<cohort>/`, выравнивает вход под `meta.json["features"]` и печатает результат предсказания.
-
-Поддерживаются CSV, XLSX и JSON. Результат можно сохранить в файл:
-
-```powershell
-.\.venv\Scripts\python.exe -m src.predict_cli --cohort sepsis --input demo_cases/sepsis_minimal.json --output result.json
-```
-
-Флаг `--strict-missing` завершает команду ошибкой, если отсутствует хотя бы одна колонка модели. Без флага пропущенные колонки заполняются `NaN`, а сведения о качестве входа возвращаются в `input_quality`.
-
-Для binary-задач дополнительно используется порог `best_thr`, сохранённый в `metrics.json`.
-
-Если нужно быстро проверить уже готовые артефакты, можно взять поля из `demo_cases/*.json` и перенести их в CSV или воспользоваться `templates/*_example.csv`.
-
-## Инференс (API для приложения)
-
-Основная точка входа для UI:
-
-- `predict_df(cohort, df_raw) -> dict` в `src/predict.py`.
-- `missing_columns_for_cohort(cohort, df_raw) -> list[str]` — чтобы подсветить недостающие поля в форме/файле.
-
-Контракт результата:
-- Regression: `{ "pred": [...] }`.
-- Binary: `{ "proba": [...], "pred": [...], "best_thr": ... }`.
-- Multiclass: `{ "pred": [...], "top3": [...], "proba": ... }`.
-
-## Как добавить новую когорту
-
-Подробный безопасный порядок описан в [`docs/COHORTS.md`](docs/COHORTS.md). Формат артефактов и совместимость версий — в [`docs/ARTIFACT_CONTRACT.md`](docs/ARTIFACT_CONTRACT.md).
-
-Предметные основания, методические ориентиры и ограничения клинического применения описаны в [`docs/DOMAIN_REVIEW.md`](docs/DOMAIN_REVIEW.md).
-
-## Автоматические проверки
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 .\.venv\Scripts\python.exe -m scripts.check_project --predict
 ```
 
-Первая команда запускает модульные и интеграционные тесты контрактов. Вторая проверяет реестр, наличие и загрузку артефактов, совпадение шаблонов с `meta.features`, отчёты признаков и smoke-инференс. Машиночитаемый результат сохраняется в `reports/system_check.json`.
+The suite covers cohort configuration, artifact loading, feature alignment, service behavior, template generation, candidate promotion checks, synthetic demo generation, and patient-group separation.
 
-## История и экспорт
+## Model artifact contract
 
-Новые записи истории используют схему версии 2 и сохраняют исходный ввод, когорту/код модели, полный результат, UTC-время и пользователя. Старые записи нормализуются при чтении. CSV-экспорт содержит вложенные входные данные и прогноз как JSON-поля; результат отдельного анализа доступен в JSON из UI.
+Each active artifact directory contains:
 
-## Статус UI (Streamlit)
+- `model.cbm`: CatBoost model;
+- `meta.json`: task, ordered features, categorical features, runtime, split strategy, and training configuration;
+- `metrics.json`: final evaluation and simple baseline metrics;
+- `schema.json`: input and cohort schema metadata.
 
-Текущий UI уже поддерживает:
+See [docs/ARTIFACT_CONTRACT.md](docs/ARTIFACT_CONTRACT.md) for compatibility rules.
 
-- аутентификацию пользователей;
-- выбор когорты;
-- режимы ввода `Форма / Текст / JSON / Файл`;
-- минимальные и расширенные примеры;
-- библиотеку примеров пациентов;
-- ручные черновики и автосохранение;
-- экспорт текущего ввода в `JSON/CSV`;
-- историю анализов;
-- вывод прогноза и базовых метрик модели.
+## Data and privacy
 
-Это всё ещё учебный MVP, а не production-медицинская система, но для курсового проекта приложение уже готово к демонстрации end-to-end.
+The original mixed dataset was provided by an academic supervisor for coursework and contained both real and fictional records. The original row-level dataset is not distributed in this public repository.
 
-Прогнозы не являются медицинским изделием или клинической рекомендацией. До реального применения необходимы внешняя валидация, контроль смещения данных, клиническая интерпретация и регламент защиты персональных данных.
+The public version uses synthetic demonstration records that do not represent real patients.
+
+Private local data belongs under `private_data/raw` and `private_data/prepared`, both ignored by Git. A private dataset path can also be passed with `--data-dir`. Public examples, documentation, tests, CLI examples, and CI use synthetic records only.
+
+Removing a direct identifier alone does not guarantee anonymization. Dates, rare diagnoses, institutions, and combinations of quasi-identifiers require a separate privacy review. Historical Git objects that contained row-level data require a controlled, separately approved cleanup; see `HISTORY_CLEANUP_PLAN.md`.
+
+## Results
+
+Previously committed metrics were produced before the patient-group split hardening and are retained only as historical artifacts until a controlled local retraining is completed. They must not be presented as results of the corrected methodology.
+
+When results are recalculated, the report must include row count, patient-group count when available, feature count, split strategy, a simple baseline, final test metrics, and variability from grouped validation where applicable.
+
+## Limitations
+
+- small cohorts and high feature counts create substantial overfitting risk;
+- some cohorts do not have a usable patient identifier and cannot claim group-aware validation;
+- no external or prospective validation has been performed;
+- saved models may not generalize to another institution or collection protocol;
+- the project is not a medical device and provides no clinical recommendation;
+- publication of derived model artifacts still requires a separate privacy and ownership decision.
+
+## Educational and research disclaimer
+
+Predictions are demonstration outputs for software-engineering and ML-learning purposes. They are not diagnoses, risk assessments for real people, treatment recommendations, or substitutes for qualified medical judgment.
