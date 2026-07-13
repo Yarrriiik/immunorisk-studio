@@ -214,21 +214,24 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
     art_dir = ARTIFACTS / cohort
     art_dir.mkdir(parents=True, exist_ok=True)
     schema = {
+        "schema_version": "2.0",
         "cohort": cohort,
-        "source_file": xlsx_path.name,
-        "sheet": sheet,
         "n_rows": int(df.shape[0]),
         "n_cols": int(df.shape[1]),
-        "parsed_date_cols": parsed_dates,
-        "dropped_sparse_cols": dropped_sparse,
-        "detected": {
-            "patient_id_col": patient_id_col,
-            "sex_col": sex_col,
-            "age_col": age_col,
-            "visit_dt_col": visit_dt_col,
+        "private_source": True,
+        "public_demo": "synthetic",
+        "conversion_summary": {
+            "parsed_date_column_count": len(parsed_dates),
+            "dropped_sparse_column_count": len(dropped_sparse),
+            "fixed_mixed_object_column_count": len(fixed_mixed),
+            "standard_fields_detected": {
+                "patient_id": patient_id_col is not None,
+                "sex": sex_col is not None,
+                "age": age_col is not None,
+                "visit_dt": visit_dt_col is not None,
+            },
         },
-        "fixed_mixed_object_cols": fixed_mixed,
-        "parquet_path": str(out_path.relative_to(PROJECT_ROOT)),
+        "prepared_path": str(out_path.relative_to(PROJECT_ROOT)),
     }
     with open(art_dir / "schema.json", "w", encoding="utf-8") as f:
         json.dump(schema, f, ensure_ascii=False, indent=2)
@@ -242,7 +245,7 @@ def main() -> None:
         if not xlsx_path.exists():
             raise FileNotFoundError(f"Missing file for cohort={cohort}: {xlsx_path}")
         schema = convert_one(cohort, xlsx_path)
-        print(f"[{cohort}] rows={schema['n_rows']} cols={schema['n_cols']} -> {schema['parquet_path']}")
+        print(f"[{cohort}] rows={schema['n_rows']} cols={schema['n_cols']} -> private prepared data")
 
 
 if __name__ == "__main__":
