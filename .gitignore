@@ -26,3 +26,4 @@ reports/render_*/
 reports/design_report_assets/
 reports/*.docx
 reports/*_columns.csv
+reports/system_check.json
