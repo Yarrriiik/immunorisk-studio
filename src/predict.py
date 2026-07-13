@@ -100,6 +100,28 @@ def _validate_meta(meta: dict[str, Any], requested_cohort: str) -> None:
         raise ArtifactError("meta.cat_features должен быть подмножеством meta.features")
 
 
+def _validate_schema(schema: dict[str, Any], meta: dict[str, Any]) -> None:
+    required = {"cohort", "task", "target_col", "features", "input_contract"}
+    missing = sorted(required - schema.keys())
+    if missing:
+        raise ArtifactError(f"В schema.json отсутствуют поля: {', '.join(missing)}")
+    for field in ("cohort", "task", "target_col", "input_contract"):
+        if schema[field] != meta[field]:
+            raise ArtifactError(f"schema.json и meta.json расходятся по полю {field}")
+    feature_specs = schema["features"]
+    if not isinstance(feature_specs, list) or not all(isinstance(item, dict) for item in feature_specs):
+        raise ArtifactError("schema.features должен быть списком объектов")
+    names = [item.get("name") for item in feature_specs]
+    if names != meta["features"]:
+        raise ArtifactError("Порядок признаков schema.json не совпадает с meta.json")
+    allowed_types = {"numeric", "categorical"}
+    if any(item.get("type") not in allowed_types for item in feature_specs):
+        raise ArtifactError("schema.features содержит неподдерживаемый тип")
+    categorical = {item["name"] for item in feature_specs if item["type"] == "categorical"}
+    if categorical != set(meta["cat_features"]):
+        raise ArtifactError("Категориальные признаки schema.json не совпадают с meta.json")
+
+
 @lru_cache(maxsize=16)
 def _load_artifacts_cached(
     cohort: str,
@@ -107,12 +129,15 @@ def _load_artifacts_cached(
     model_mtime_ns: int,
     meta_mtime_ns: int,
     metrics_mtime_ns: int,
+    schema_mtime_ns: int,
 ) -> Artifacts:
-    del model_mtime_ns, meta_mtime_ns, metrics_mtime_ns
+    del model_mtime_ns, meta_mtime_ns, metrics_mtime_ns, schema_mtime_ns
     art_dir = Path(artifacts_root) / cohort
     meta = _read_json(art_dir / "meta.json")
     metrics = _read_json(art_dir / "metrics.json")
+    schema = _read_json(art_dir / "schema.json")
     _validate_meta(meta, cohort)
+    _validate_schema(schema, meta)
 
     model_path = art_dir / "model.cbm"
     task = str(meta["task"])
@@ -121,6 +146,9 @@ def _load_artifacts_cached(
         model.load_model(str(model_path))
     except Exception as exc:
         raise ArtifactError(f"Не удалось загрузить модель {model_path}: {exc}") from exc
+    model_features = list(getattr(model, "feature_names_", []) or [])
+    if model_features and model_features != meta["features"]:
+        raise ArtifactError("Порядок признаков model.cbm не совпадает с meta.json")
 
     try:
         config_minimum = get_cohort_config(cohort).min_present_features
@@ -144,7 +172,12 @@ def _load_artifacts_cached(
 def load_artifacts(cohort: str, artifacts_dir: Path = ARTIFACTS_DIR) -> Artifacts:
     """Загрузить и проверить артефакты; кэш сбрасывается при изменении файлов."""
     art_dir = Path(artifacts_dir).resolve() / cohort
-    paths = [art_dir / "model.cbm", art_dir / "meta.json", art_dir / "metrics.json"]
+    paths = [
+        art_dir / "model.cbm",
+        art_dir / "meta.json",
+        art_dir / "metrics.json",
+        art_dir / "schema.json",
+    ]
     absent = [path.name for path in paths if not path.is_file()]
     if absent:
         raise ArtifactError(f"Для когорты {cohort} отсутствуют артефакты: {', '.join(absent)}")

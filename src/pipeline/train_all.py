@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import platform
 from datetime import datetime, timezone
@@ -15,6 +14,7 @@ import pandas as pd
 import sklearn
 from catboost import __version__ as catboost_version
 from catboost import CatBoostClassifier, CatBoostRegressor
+from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.metrics import (
     accuracy_score,
     f1_score,
@@ -22,8 +22,9 @@ from sklearn.metrics import (
     r2_score,
     root_mean_squared_error,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GroupShuffleSplit, train_test_split
 
+from src.artifact_schema import build_public_schema
 from src.cohorts.targets import COHORTS, COHORT_TARGETS, CohortTarget
 from src.pipeline.feature_cleaning import (
     FeaturePolicy,
@@ -33,17 +34,9 @@ from src.pipeline.feature_cleaning import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_PARQUET = PROJECT_ROOT / "data_parquet"
+DEFAULT_PRIVATE_DATA_DIR = PROJECT_ROOT / "private_data" / "prepared"
 ARTIFACTS = PROJECT_ROOT / "artifacts"
 REPORTS = PROJECT_ROOT / "reports"
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 #  helpers 
@@ -85,6 +78,103 @@ def _safe_train_test_split(
             random_state=random_state,
             stratify=None,
         )
+
+
+def _grouped_train_validation_test_split(
+    X: pd.DataFrame,
+    y: pd.Series,
+    groups: pd.Series,
+    *,
+    test_size: float,
+    validation_size: float,
+    random_state: int,
+):
+    """Split rows without allowing a patient group to cross boundaries."""
+    normalized_groups = groups.astype("string").copy()
+    missing = normalized_groups.isna() | normalized_groups.str.strip().eq("")
+    if missing.any():
+        normalized_groups.loc[missing] = [
+            f"__missing_group_row_{position}"
+            for position in np.flatnonzero(missing.to_numpy())
+        ]
+
+    if normalized_groups.nunique() < 3:
+        raise ValueError("At least three patient groups are required for grouped splitting.")
+
+    outer = GroupShuffleSplit(
+        n_splits=1,
+        test_size=test_size,
+        random_state=random_state,
+    )
+    train_val_idx, test_idx = next(outer.split(X, y, normalized_groups))
+    train_val_groups = normalized_groups.iloc[train_val_idx]
+
+    if train_val_groups.nunique() < 2:
+        raise ValueError("At least two non-test patient groups are required.")
+
+    inner = GroupShuffleSplit(
+        n_splits=1,
+        test_size=validation_size,
+        random_state=random_state,
+    )
+    train_rel_idx, val_rel_idx = next(
+        inner.split(X.iloc[train_val_idx], y.iloc[train_val_idx], train_val_groups)
+    )
+    train_idx = train_val_idx[train_rel_idx]
+    val_idx = train_val_idx[val_rel_idx]
+
+    split_groups = {
+        "train": set(normalized_groups.iloc[train_idx]),
+        "validation": set(normalized_groups.iloc[val_idx]),
+        "test": set(normalized_groups.iloc[test_idx]),
+    }
+    if (
+        split_groups["train"] & split_groups["validation"]
+        or split_groups["train"] & split_groups["test"]
+        or split_groups["validation"] & split_groups["test"]
+    ):
+        raise RuntimeError("Patient groups overlap after grouped splitting.")
+
+    return (
+        X.iloc[train_idx],
+        X.iloc[val_idx],
+        X.iloc[test_idx],
+        y.iloc[train_idx],
+        y.iloc[val_idx],
+        y.iloc[test_idx],
+        {
+            "strategy": "patient_group_shuffle_split",
+            "group_column": "patient_id",
+            "n_groups": int(normalized_groups.nunique()),
+            "n_train_groups": len(split_groups["train"]),
+            "n_validation_groups": len(split_groups["validation"]),
+            "n_test_groups": len(split_groups["test"]),
+        },
+    )
+
+
+def _baseline_metrics(task: str, X_train, y_train, X_test, y_test) -> dict[str, float | str]:
+    """Evaluate a simple reference model on the untouched final test split."""
+    if task == "regression":
+        baseline = DummyRegressor(strategy="median")
+        baseline.fit(X_train, y_train)
+        prediction = baseline.predict(X_test)
+        return {
+            "type": "dummy_median",
+            "mae": float(mean_absolute_error(y_test, prediction)),
+            "rmse": float(root_mean_squared_error(y_test, prediction)),
+            "r2": float(r2_score(y_test, prediction)),
+        }
+
+    baseline = DummyClassifier(strategy="most_frequent")
+    baseline.fit(X_train, y_train)
+    prediction = baseline.predict(X_test)
+    average = "binary" if task == "classification" else "macro"
+    return {
+        "type": "dummy_most_frequent",
+        "accuracy": float(accuracy_score(y_test, prediction)),
+        "f1": float(f1_score(y_test, prediction, average=average, zero_division=0)),
+    }
 
 
 def _clean_binary_target(s: pd.Series) -> pd.Series:
@@ -151,6 +241,7 @@ def train_one(
     iterations: int = 5000,
     artifacts_dir: Path = ARTIFACTS,
     reports_dir: Path = REPORTS,
+    data_dir: Path = DEFAULT_PRIVATE_DATA_DIR,
 ) -> dict[str, Any]:
     if not cfg.enabled or cfg.task is None or cfg.target_col is None:
         return {
@@ -158,7 +249,7 @@ def train_one(
             "status": "disabled",
             "reason": cfg.disabled_reason or "Когорта отключена",
         }
-    pq_path = DATA_PARQUET / f"{cfg.cohort}.parquet"
+    pq_path = data_dir / f"{cfg.cohort}.parquet"
 
     if not pq_path.exists():
         return {"cohort": cfg.cohort, "status": "missing_parquet", "path": str(pq_path)}
@@ -173,6 +264,9 @@ def train_one(
             "target_col": cfg.target_col,
             "columns": list(df.columns),
         }
+
+    group_column = "patient_id" if "patient_id" in df.columns else None
+    groups = df[group_column].copy() if group_column else None
 
     # drop cols
     drop_candidates = [c for c in cfg.drop_cols if c in df.columns]
@@ -191,6 +285,8 @@ def train_one(
     mask = y.notna()
     df = df.loc[mask].copy()
     y = y.loc[mask]
+    if groups is not None:
+        groups = groups.loc[mask]
 
     if len(df) < cfg.min_rows:
         return {
@@ -212,16 +308,40 @@ def train_one(
             "target_col": cfg.target_col,
         }
 
-    #  splits: train/test then train/val 
-    strat = y if cfg.task in ("classification", "multiclass") else None
-    X_train, X_test, y_train, y_test = _safe_train_test_split(
-        X, y, test_size=test_size, random_state=seed, stratify=strat
-    )
+    if groups is not None:
+        try:
+            X_tr, X_val, X_test, y_tr, y_val, y_test, split_metadata = (
+                _grouped_train_validation_test_split(
+                    X,
+                    y,
+                    groups,
+                    test_size=test_size,
+                    validation_size=val_size,
+                    random_state=seed,
+                )
+            )
+        except ValueError as exc:
+            return {
+                "cohort": cfg.cohort,
+                "status": "insufficient_patient_groups",
+                "reason": str(exc),
+            }
+    else:
+        strat = y if cfg.task in ("classification", "multiclass") else None
+        X_train, X_test, y_train, y_test = _safe_train_test_split(
+            X, y, test_size=test_size, random_state=seed, stratify=strat
+        )
+        strat2 = y_train if cfg.task in ("classification", "multiclass") else None
+        X_tr, X_val, y_tr, y_val = _safe_train_test_split(
+            X_train, y_train, test_size=val_size, random_state=seed, stratify=strat2
+        )
+        split_metadata = {
+            "strategy": "row_split_no_patient_identifier",
+            "group_column": None,
+            "warning": "No patient_id column was available; grouped validation was not claimed.",
+        }
 
-    strat2 = y_train if cfg.task in ("classification", "multiclass") else None
-    X_tr, X_val, y_tr, y_val = _safe_train_test_split(
-        X_train, y_train, test_size=val_size, random_state=seed, stratify=strat2
-    )
+    baseline = _baseline_metrics(cfg.task, X_tr, y_tr, X_test, y_test)
 
     best_iteration = None
 
@@ -379,10 +499,10 @@ def train_one(
         "best_iteration": None if best_iteration is None else int(best_iteration),
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "data_source": {
-            "path": str(pq_path.relative_to(PROJECT_ROOT)),
-            "sha256": _sha256(pq_path),
-            "size_bytes": pq_path.stat().st_size,
+            "distribution": "private coursework dataset; not distributed",
         },
+        "split": split_metadata,
+        "baseline": baseline,
         "runtime": {
             "python": platform.python_version(),
             "pandas": pd.__version__,
@@ -414,8 +534,13 @@ def train_one(
             for value in getattr(model, "classes_", [])
         ]
 
+    public_schema = build_public_schema(meta)
+
     with open(art_dir / "meta.json", "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
+
+    with open(art_dir / "schema.json", "w", encoding="utf-8") as f:
+        json.dump(public_schema, f, ensure_ascii=False, indent=2)
 
     out = {"status": "ok", **meta, **metrics}
     with open(art_dir / "metrics.json", "w", encoding="utf-8") as f:
@@ -457,6 +582,7 @@ def write_training_reports(results: list[dict[str, Any]], reports_dir: Path) -> 
 def train_many(
     cohort_names: list[str] | None = None,
     *,
+    data_dir: Path = DEFAULT_PRIVATE_DATA_DIR,
     artifacts_dir: Path = ARTIFACTS,
     reports_dir: Path = REPORTS,
     iterations: int = 5000,
@@ -470,6 +596,7 @@ def train_many(
         res = train_one(
             COHORT_TARGETS[cohort],
             iterations=iterations,
+            data_dir=data_dir,
             artifacts_dir=artifacts_dir,
             reports_dir=reports_dir,
         )
@@ -485,6 +612,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Обучение моделей Immunorisk Studio")
     parser.add_argument("--cohort", action="append", choices=sorted(COHORT_TARGETS))
     parser.add_argument("--iterations", type=int, default=5000)
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=DEFAULT_PRIVATE_DATA_DIR,
+        help="Directory containing private <cohort>.parquet files. It must not be committed.",
+    )
     parser.add_argument("--artifacts-dir", type=Path, default=ARTIFACTS)
     parser.add_argument("--reports-dir", type=Path, default=REPORTS)
     args = parser.parse_args()
@@ -492,6 +625,7 @@ def main() -> None:
         parser.error("--iterations должен быть положительным")
     train_many(
         args.cohort,
+        data_dir=args.data_dir,
         artifacts_dir=args.artifacts_dir,
         reports_dir=args.reports_dir,
         iterations=args.iterations,
