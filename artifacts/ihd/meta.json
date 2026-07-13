@@ -184,9 +184,7 @@
   "best_iteration": 103,
   "trained_at": "2026-06-30T16:49:49.741613+00:00",
   "data_source": {
-    "path": "data_parquet\\ihd.parquet",
-    "sha256": "c2a427b25191c9f3f1f2b41bf2d612642aeca0339c6c7374ea1b1c58271688d3",
-    "size_bytes": 246801
+    "distribution": "private coursework dataset; not distributed"
   },
   "runtime": {
     "python": "3.11.9",

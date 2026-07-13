@@ -46,13 +46,18 @@ def check_project(*, run_predictions: bool = False) -> dict[str, Any]:
                 raise ArtifactError("task/target в meta.json расходятся с реестром когорт")
             if artifacts.schema_version >= 2:
                 data_source = artifacts.meta.get("data_source", {})
-                parquet_path = PROJECT_ROOT / str(data_source.get("path", ""))
-                if not parquet_path.is_file():
-                    raise ArtifactError("meta.data_source указывает на отсутствующий Parquet")
-                if file_sha256(parquet_path) != data_source.get("sha256"):
-                    raise ArtifactError("SHA-256 обучающего Parquet не совпадает с meta.json")
+                source_path = data_source.get("path")
+                training_data_status = "private_not_distributed"
+                if source_path:
+                    parquet_path = PROJECT_ROOT / str(source_path)
+                    if parquet_path.is_file():
+                        expected_hash = data_source.get("sha256")
+                        if expected_hash and file_sha256(parquet_path) != expected_hash:
+                            raise ArtifactError("SHA-256 обучающего Parquet не совпадает с meta.json")
+                        training_data_status = "available_locally_and_verified"
                 if not artifacts.meta.get("runtime") or not artifacts.meta.get("training_parameters"):
                     raise ArtifactError("в meta.json отсутствуют runtime/training_parameters")
+                record["training_data_status"] = training_data_status
 
             template_path = PROJECT_ROOT / "templates" / f"{cohort}_template.csv"
             if not template_path.exists():

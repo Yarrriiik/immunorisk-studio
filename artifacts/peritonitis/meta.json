@@ -439,9 +439,7 @@
   "best_iteration": 795,
   "trained_at": "2026-06-30T16:49:48.257984+00:00",
   "data_source": {
-    "path": "data_parquet\\peritonitis.parquet",
-    "sha256": "d29f1b72035067d1dd5d608c865f9d3a80b7c9c280c24036e30794504744c7e1",
-    "size_bytes": 871926
+    "distribution": "private coursework dataset; not distributed"
   },
   "runtime": {
     "python": "3.11.9",

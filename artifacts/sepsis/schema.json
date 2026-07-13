@@ -1,0 +1,385 @@
+{
+  "schema_version": 2,
+  "cohort": "sepsis",
+  "task": "regression",
+  "target_col": "Шкала SOFA",
+  "features": [
+    {
+      "name": "Возраст",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Шкала Глазго",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "HGB Гемоглобин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "HCT Гематокрит",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCV Средний объем эритроцитов",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCH Среднее содержание гемоглобина в эритр.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCHC Средняя концентрация гемоглобина в эритр.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "PLT Тромбоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "PDW Индекс распределения по объему тромбоцитов",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MPV Средний объем тромбоцитов",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "P-LCR Крупные тромбоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "PCT Тромбокрит",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимфоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Моноциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Эозинофилы",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Базофилы",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЛТ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АСТ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Мочевина",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Креатинин",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Глюкоза",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общий белок",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "С-реактивный белок (СРБ)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Калий",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Натрий",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Хлор",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Скорость оседания эритроцитов",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "МНО",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Фибриноген",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЧТВ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Амилаза",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Билирубин общий",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Пол.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Возраст.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Шкала Глазго.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "WBC Лейкоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "RBC Эритроциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "HGB Гемоглобин.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "HCT Гематокрит.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCV Средний объем эритроцитов.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCH Среднее содержание гемоглобина в эритр..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MCHC Средняя концентрация гемоглобина в эритр..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн..1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "PLT Тромбоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "PDW Индекс распределения по объему тромбоцитов.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MPV Средний объем тромбоцитов.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "P-LCR Крупные тромбоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "PCT Тромбокрит.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимфоциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Моноциты.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Эозинофилы.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Базофилы.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЛТ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АСТ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Мочевина.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Креатинин.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Глюкоза.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общий белок.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "С-реактивный белок (СРБ).1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Калий.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Натрий.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Хлор.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Скорость оседания эритроцитов.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "МНО.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Фибриноген.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "АЧТВ.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Амилаза.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Билирубин общий.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "age",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "sex",
+      "type": "categorical",
+      "required": false
+    },
+    {
+      "name": "Пол",
+      "type": "categorical",
+      "required": false
+    }
+  ],
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "data_provenance": "private coursework dataset; not distributed",
+  "public_demo": "synthetic"
+}

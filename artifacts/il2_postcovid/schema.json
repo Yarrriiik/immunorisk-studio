@@ -1,0 +1,3820 @@
+{
+  "schema_version": 2,
+  "cohort": "il2_postcovid",
+  "task": "multiclass",
+  "target_col": "Постковид",
+  "features": [
+    {
+      "name": "лет",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общие лейкоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гранулоциты",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гранулоциты абс.",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы пал/яд, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы пал/яд, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы сегм/яд, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы сегм/яд, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Базофилы, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Базофилы, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Эозинофилы, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Эозинофилы, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Моноциты, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Моноциты, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимфоциты, %",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимфоциты, абс",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ЛИИ",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-(Tcyt)",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres T-reg_CD62L",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-regCD62L",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+_CD25",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R+CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R+CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R-CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD4+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD4-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD4-CD45R0+CD62-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpresCD3+CD4-CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpresCD3+CD4-CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpresCD3+CD4-CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L-CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L+CD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD5+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD27+CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD27-CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD5-CD23+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5+27-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5+27+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5-27-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5-27+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B rannie-naiv",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B aktiv-naiv",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B pre GC",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B GC",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B rannie-memory",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B pozdnie-memory",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94- exp 94",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94+ exp 94",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94- exp 94",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94+ exp 94",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57- exp 57.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57+ abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+CD57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+CD57+ exp 57.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8- exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8+ exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8+ abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8- exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8+ exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8- exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8+ exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8- exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8+ exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8- exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8+ exp 8",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57- exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57+ exp 57",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38+73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38+73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73- exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73+ exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73- exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73+ exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39- exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39+ exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39- exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39+ exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38+39-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38+39+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73- exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73+ exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73- exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73+ exp CD39",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73- exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73- exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73+ exp CD73",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73+ exp CD38",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T+B+NK",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Monocytes",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD14+CD16-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD14+CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD14-CD16+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD64-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD195-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD184-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono HLA-DR-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne 64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Ne 64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne 64-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD64-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD64-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD195-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD184-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-HLA-DR-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD64-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD195-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD184-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+HLA-DR+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+HLA-DR-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD64+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD64-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD195+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD195-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD184+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD184-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+HLA-DR",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+HLA-DR",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+HLA-DR-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0+CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0+CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0-CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0-CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MonoCD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "EXP MonoCD25+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38+CD39-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38+CD39+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38-CD39-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38-CD39+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94+CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94+CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94-CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94-CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94+CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94+CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94-CD57-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94-CD57+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne CD62L-",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Ne CD62L+",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Общие лейкоциты_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гранулоциты_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Гранулоциты абс._2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы пал/яд, %_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы пал/яд, абс_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы сегм/яд, %_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Нейтрофилы сегм/яд, абс_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Базофилы, %_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Базофилы, абс_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Эозинофилы, %_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Эозинофилы, абс_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Моноциты, %_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Моноциты, абс_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимфоциты, %_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Лимфоциты, абс_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ЛИИ_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-(Tcyt)_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres T-reg_CD62L_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-regCD62L_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+_CD25_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R+CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R+CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R-CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD4+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD4-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Exp CD3+CD4+CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4+CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD3+CD4-CD45R0+CD62-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpresCD3+CD4-CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpresCD3+CD4-CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpresCD3+CD4-CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+CD4-CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0+CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L-CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Treg CD54R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T-reg CD45R0-CD62L+CD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Пусто_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5+CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD5+CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27+CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD27+CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD27-CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD27-CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD19+CD5-CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "ExpCD19+CD5-CD23+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5+27-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5+27+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5-27-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B-cells CD5-27+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B rannie-naiv_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B aktiv-naiv_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B pre GC_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B GC_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B rannie-memory_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "B pozdnie-memory_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_2_abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L+57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 62L-57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94- exp 94_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94+ exp 94_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94- exp 94_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94+ exp 94_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+94+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim94+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57- exp 57_2.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD57+_2 abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+CD57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+CD57+ exp 57_2.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8- exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8+ exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK CD8+_2 abs",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8- exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8+ exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16- CD8+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8- exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8+ exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56+16+ CD8+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8- exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8+ exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16- CD8+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8- exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8+ exp 8_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 56dim16+ CD8+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+94+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-94+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57+56+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 57-56+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L+57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 62L-57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94+57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 94-57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57- exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57+ exp 57_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8+57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 8-57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt_2.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38++73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38+73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38+73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 38-73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73- exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73+ exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73- exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73+ exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39+73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Tcyt 39-73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th_2_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39- exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39+ exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39- exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39+ exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38++39+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38+39-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38+39+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 38-39+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73- exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73+ exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73- exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73+ exp CD39_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39+73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Th 39-73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK_2.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38+73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NK 38-73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT_2.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73- exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73- exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73+ exp CD73_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73+ exp CD38_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38+73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "NKT 38-73+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_2.1",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD3+_2.2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "T+B+NK_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Monocytes_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD14+CD16-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD14+CD16+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD14-CD16+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD64-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD195-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD184-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono HLA-DR+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Mono HLA-DR+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono HLA-DR-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne 64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Ne 64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne 64-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD64-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD64-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD195-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-CD184-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16-HLA-DR+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-HLA-DR+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16-HLA-DR-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD64-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD195-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+CD184-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14+CD16+HLA-DR+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+HLA-DR+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14+CD16+HLA-DR-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD64+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD64-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD195+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD195-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD184+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+CD184-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres CD14-CD16+HLA-DR_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+HLA-DR_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "CD14-CD16+HLA-DR-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0+CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0+CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0-CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD45R0-CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "MonoCD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "EXP MonoCD25+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38+CD39-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38+CD39+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38-CD39-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mono CD38-CD39+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94+CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94+CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94-CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Mon CD94-CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94+CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94+CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94-CD57-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Neut CD94-CD57+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne CD62L-_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Ne CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "Expres Ne CD62L+_2",
+      "type": "numeric",
+      "required": false
+    },
+    {
+      "name": "sex",
+      "type": "categorical",
+      "required": false
+    },
+    {
+      "name": "пол",
+      "type": "categorical",
+      "required": false
+    }
+  ],
+  "input_contract": {
+    "min_present_features": 1,
+    "missing_columns_policy": "fill_nan",
+    "extra_columns_policy": "ignore"
+  },
+  "data_provenance": "private coursework dataset; not distributed",
+  "public_demo": "synthetic"
+}
