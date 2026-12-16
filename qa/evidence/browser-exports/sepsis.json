@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "analysis": {
+    "id": "6ad6b8c21d2c4c73f1bb4ba003f2a783",
+    "kind": "baseline",
+    "parent_id": null,
+    "snapshot": {
+      "input": {
+        "cohort": "sepsis",
+        "case_id": "ТЕСТ-Ёлка-QA-00",
+        "contract_hash": "ff5a6c7d1ee8ce552e85629daa21a145007454ee68e94ca59781d2780cd25112",
+        "revision": 0,
+        "values": {
+          "Возраст": 4.03,
+          "Шкала Глазго": 8.17,
+          "HGB Гемоглобин": 6.45,
+          "HCT Гематокрит": 5.36,
+          "MCV Средний объем эритроцитов": 3.45,
+          "MCH Среднее содержание гемоглобина в эритр.": 9.34,
+          "MCHC Средняя концентрация гемоглобина в эритр.": 7.11,
+          "RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.": 9.58
+        },
+        "reference": {
+          "sofa": null
+        }
+      },
+      "prediction": {
+        "task": "regression",
+        "value": 6.332305724046921,
+        "unit": "баллы"
+      },
+      "model": {
+        "id": "2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2",
+        "schema_version": 2,
+        "contract_hash": "ff5a6c7d1ee8ce552e85629daa21a145007454ee68e94ca59781d2780cd25112",
+        "task": "regression",
+        "target_col": "Шкала SOFA"
+      },
+      "quality": {
+        "valid": true,
+        "normalized_input": {
+          "cohort": "sepsis",
+          "case_id": "ТЕСТ-Ёлка-QA-00",
+          "contract_hash": "ff5a6c7d1ee8ce552e85629daa21a145007454ee68e94ca59781d2780cd25112",
+          "revision": 0,
+          "values": {
+            "Возраст": 4.03,
+            "Шкала Глазго": 8.17,
+            "HGB Гемоглобин": 6.45,
+            "HCT Гематокрит": 5.36,
+            "MCV Средний объем эритроцитов": 3.45,
+            "MCH Среднее содержание гемоглобина в эритр.": 9.34,
+            "MCHC Средняя концентрация гемоглобина в эритр.": 7.11,
+            "RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.": 9.58
+          },
+          "reference": {
+            "sofa": null
+          }
+        },
+        "filled_count": 8,
+        "total_count": 74,
+        "filled_feature_names": [
+          "Возраст",
+          "Шкала Глазго",
+          "HGB Гемоглобин",
+          "HCT Гематокрит",
+          "MCV Средний объем эритроцитов",
+          "MCH Среднее содержание гемоглобина в эритр.",
+          "MCHC Средняя концентрация гемоглобина в эритр.",
+          "RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн."
+        ],
+        "profile_filled_count": 8,
+        "profile_total_count": 8,
+        "issues": [
+          {
+            "code": "partial_input",
+            "field": null,
+            "message": "Пропуски передаются модели. Количество полей не является оценкой надёжности.",
+            "severity": "warning"
+          }
+        ]
+      },
+      "created_at": "2026-10-03T05:58:15.812538+00:00"
+    }
+  },
+  "parent": null
+}

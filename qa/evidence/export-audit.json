@@ -1,0 +1,36 @@
+{
+  "synthetic": true,
+  "conditions": "Windows, local TestClient, sequential first request per cohort; includes hashing/loading/SQLite, not a load test",
+  "measurements": [
+    {
+      "cohort": "sepsis",
+      "request_ms": 39.83,
+      "feature_count": 24,
+      "model_id": "2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2"
+    },
+    {
+      "cohort": "peritonitis",
+      "request_ms": 133.25,
+      "feature_count": 24,
+      "model_id": "7e170632913552c40c1c43fe9fbe3b96cf0872980b2b192f547c08a6946b2b08"
+    },
+    {
+      "cohort": "ihd",
+      "request_ms": 55.07,
+      "feature_count": 24,
+      "model_id": "e497e8a86fe02a3683a9aaf3140e7c3ac8541b1a37043b851f90dcd5cc138fd1"
+    },
+    {
+      "cohort": "il2_postcovid",
+      "request_ms": 155.02,
+      "feature_count": 24,
+      "model_id": "4a92a5a2ef69814b069bdae55fb841b6c5271de788ff24582adfe10b990a84e7"
+    }
+  ],
+  "formats": [
+    "json",
+    "csv",
+    "pdf"
+  ],
+  "packages": 5
+}

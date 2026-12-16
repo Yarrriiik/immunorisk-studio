@@ -21,6 +21,10 @@ data_parquet/
 *.parquet
 *.log
 ~$*.docx
+node_modules/
+frontend/dist/
+.web-runtime/
+frontend/*.tsbuildinfo
 reports/*_render/
 reports/render_*/
 reports/design_report_assets/

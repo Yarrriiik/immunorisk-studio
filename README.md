@@ -2,9 +2,25 @@
 
 English | [Русский](README_RU.md)
 
-Immunorisk Studio is an educational multi-cohort machine-learning project for tabular data preparation, CatBoost training, artifact-based inference, and a Streamlit demonstration interface.
+Immunorisk Studio is an educational multi-cohort ML project with a React + FastAPI research studio for tabular CatBoost inference and scenario comparisons. The original Streamlit interface remains available.
 
 > This project is intended for educational and research purposes only. It must not be used for clinical diagnosis or treatment decisions.
+
+## Web studio quick start
+
+Requires Python 3.11 and Node.js 22.12+ or 24+. On Windows, from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+.\.venv\Scripts\python.exe run_web.py --build
+```
+
+Open <http://127.0.0.1:8767/>. Subsequent starts only require `python run_web.py`.
+The studio supports all four models, canonical schema-driven forms, synthetic
+examples, persistent drafts/history, scenario comparisons, bounded file imports,
+and PDF/CSV/JSON exports. Existing credentials can be used without modifying
+the old users database or migrating its histories. See the
+[web guide](docs/frontend/WEB_GUIDE.md) and [acceptance record](docs/frontend/ACCEPTANCE.md).
 
 ## Project overview
 
@@ -103,6 +119,14 @@ Use records from `demo_cases/` for demonstrations. Every generated case contains
 ```
 
 The suite covers cohort configuration, artifact loading, feature alignment, service behavior, template generation, candidate promotion checks, synthetic demo generation, and patient-group separation.
+
+Web product QA is maintained in [qa/README.md](qa/README.md), with a
+[test plan](qa/TEST_PLAN.md), [run report](qa/REPORT.md), and
+[defect log](qa/DEFECTS.md). Install `requirements-web.txt` for the API tests;
+the same pytest command discovers `qa/tests/`. Run `npm test` and
+`npm run build` in `frontend/` for frontend regression and compilation.
+Manual browser checks use a disposable localhost stand, separate from the
+working account and history.
 
 ## Model artifact contract
 

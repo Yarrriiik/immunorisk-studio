@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="40" time="21.246" timestamp="2026-10-03T12:37:01.649884+07:00" hostname="localhost"><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[0-sepsis]" time="0.515" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[0-peritonitis]" time="0.709" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[0-ihd]" time="0.523" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[0-il2_postcovid]" time="0.909" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[1-sepsis]" time="0.458" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[1-peritonitis]" time="0.694" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[1-ihd]" time="0.534" /><testcase classname="qa.tests.test_product" name="test_all_eight_profiles_scenarios_and_roundtrip[1-il2_postcovid]" time="0.879" /><testcase classname="qa.tests.test_product" name="test_private_routes_reject_anonymous[/auth/session]" time="0.322" /><testcase classname="qa.tests.test_product" name="test_private_routes_reject_anonymous[/profile]" time="0.329" /><testcase classname="qa.tests.test_product" name="test_private_routes_reject_anonymous[/analyses]" time="0.319" /><testcase classname="qa.tests.test_product" name="test_private_routes_reject_anonymous[/drafts/sepsis]" time="0.369" /><testcase classname="qa.tests.test_product" name="test_private_routes_reject_anonymous[/analyses/0123456789abcdef/export]" time="0.324" /><testcase classname="qa.tests.test_product" name="test_login_logout_expiry_throttle_and_private_storage" time="2.446" /><testcase classname="qa.tests.test_product" name="test_owner_isolation_covers_every_private_resource" time="0.460" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[{&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;:NaN}-json]" time="0.340" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[{&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;: [1]}-json]" time="0.336" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[{&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;: true}-json]" time="0.354" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[{&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;: {&quot;nested&quot;: 1}}-json]" time="0.355" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[-json]" time="0.340" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[[]-json]" time="0.342" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[[{&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;:0},null]-json]" time="0.358" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[\u0412\u043e\u0437\u0440\u0430\u0441\u0442;\u0412\u043e\u0437\u0440\u0430\u0441\u0442\n1;2-text]" time="0.414" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[\u0412\u043e\u0437\u0440\u0430\u0441\u0442;\u0413\u043b\u0430\u0437\u0433\u043e\n1;2;3-text]" time="0.358" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[[&quot;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx&quot;]-json]" time="0.340" /><testcase classname="qa.tests.test_product" name="test_bad_import_is_controlled_and_never_calculates[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]-json]" time="0.465"><failure message="AssertionError: {&quot;code&quot;:&quot;internal_error&quot;,&quot;message&quot;:&quot;Не удалось выполнить запрос. Повторите его.&quot;,&quot;request_id&quot;:&quot;72da0bb937a1cc1c&quot;,&quot;issues&quot;:[]}&#10;assert 500 in (200, 422)&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">site = (&lt;fastapi.applications.FastAPI object at 0x0000023F96B5F650&gt;, &lt;starlette.testclient.TestClient object at 0x0000023F96B...'USER_HOME/AppData/Local/Temp/pytest-of-yarriiik/pytest-194/test_bad_import_is_controlled_10/users.json'))
+content = '[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[...]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]'
+source = 'json'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023F968B4BD0&gt;
+
+    @pytest.mark.parametrize("content,source", [
+        ('{"Возраст":NaN}', "json"), ('{"Возраст": [1]}', "json"),
+        ('{"Возраст": true}', "json"), ('{"Возраст": {"nested": 1}}', "json"),
+        ("", "json"), ("[]", "json"), ('[{"Возраст":0},null]', "json"),
+        ("Возраст;Возраст\n1;2", "text"), ("Возраст;Глазго\n1;2;3", "text"),
+        ('["' + "x"*200 + '"]', "json"), ("["*1500 + "0" + "]"*1500, "json"),
+    ])
+    def test_bad_import_is_controlled_and_never_calculates(site, content, source, monkeypatch):
+        _, client, _ = site
+        monkeypatch.setattr("src.web.app.calculate", lambda *args: pytest.fail("Import must not infer"))
+        response = text_preview(client, content, source)
+&gt;       assert response.status_code in (200, 422), response.text
+E       AssertionError: {"code":"internal_error","message":"Не удалось выполнить запрос. Повторите его.","request_id":"72da0bb937a1cc1c","issues":[]}
+E       assert 500 in (200, 422)
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+qa\tests\test_product.py:140: AssertionError</failure></testcase><testcase classname="qa.tests.test_product" name="test_import_preserves_zero_blank_and_single_column[\u0412\u043e\u0437\u0440\u0430\u0441\u0442\n0\n35\n-text-expected0]" time="0.328"><failure message="AssertionError: {&quot;code&quot;:&quot;invalid_import&quot;,&quot;message&quot;:&quot;Нужен JSON объект/массив, CSV с заголовками или строки «название: значение». Повторяющиеся ключи запрещены.&quot;,&quot;request_id&quot;:&quot;3a7087bddd249fc0&quot;,&quot;issues&quot;:[]}&#10;assert 422 == 200&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">site = (&lt;fastapi.applications.FastAPI object at 0x0000023F967ED010&gt;, &lt;starlette.testclient.TestClient object at 0x0000023F954...('USER_HOME/AppData/Local/Temp/pytest-of-yarriiik/pytest-194/test_import_preserves_zero_bla0/users.json'))
+content = 'Возраст\n0\n35\n', source = 'text', expected = {'Возраст': 0}
+
+    @pytest.mark.parametrize("content,source,expected", [
+        ("Возраст\n0\n35\n", "text", {"Возраст": 0}),
+        ('"Возраст"\n"35,5"\n', "text", {"Возраст": 35.5}),
+        ("Возраст: 0\nШкала Глазго: 14", "text", {"Возраст": 0, "Шкала Глазго": 14}),
+        ("Возраст;Шкала Глазго\n0;\n35,5;14\n", "text", {"Возраст": 0, "Шкала Глазго": None}),
+        ('{"Возраст":0,"_private_metadata":"ignored"}', "json", {"Возраст": 0}),
+    ])
+    def test_import_preserves_zero_blank_and_single_column(site, content, source, expected):
+        _, client, _ = site
+        response = text_preview(client, content, source)
+&gt;       assert response.status_code == 200, response.text
+E       AssertionError: {"code":"invalid_import","message":"Нужен JSON объект/массив, CSV с заголовками или строки «название: значение». Повторяющиеся ключи запрещены.","request_id":"3a7087bddd249fc0","issues":[]}
+E       assert 422 == 200
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+qa\tests\test_product.py:158: AssertionError</failure></testcase><testcase classname="qa.tests.test_product" name="test_import_preserves_zero_blank_and_single_column[&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;\n&quot;35,5&quot;\n-text-expected1]" time="0.332"><failure message="AssertionError: {&quot;code&quot;:&quot;invalid_import&quot;,&quot;message&quot;:&quot;Нужен JSON объект/массив, CSV с заголовками или строки «название: значение». Повторяющиеся ключи запрещены.&quot;,&quot;request_id&quot;:&quot;26b064512cba753c&quot;,&quot;issues&quot;:[]}&#10;assert 422 == 200&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">site = (&lt;fastapi.applications.FastAPI object at 0x0000023F96861050&gt;, &lt;starlette.testclient.TestClient object at 0x0000023F951...('USER_HOME/AppData/Local/Temp/pytest-of-yarriiik/pytest-194/test_import_preserves_zero_bla1/users.json'))
+content = '"Возраст"\n"35,5"\n', source = 'text', expected = {'Возраст': 35.5}
+
+    @pytest.mark.parametrize("content,source,expected", [
+        ("Возраст\n0\n35\n", "text", {"Возраст": 0}),
+        ('"Возраст"\n"35,5"\n', "text", {"Возраст": 35.5}),
+        ("Возраст: 0\nШкала Глазго: 14", "text", {"Возраст": 0, "Шкала Глазго": 14}),
+        ("Возраст;Шкала Глазго\n0;\n35,5;14\n", "text", {"Возраст": 0, "Шкала Глазго": None}),
+        ('{"Возраст":0,"_private_metadata":"ignored"}', "json", {"Возраст": 0}),
+    ])
+    def test_import_preserves_zero_blank_and_single_column(site, content, source, expected):
+        _, client, _ = site
+        response = text_preview(client, content, source)
+&gt;       assert response.status_code == 200, response.text
+E       AssertionError: {"code":"invalid_import","message":"Нужен JSON объект/массив, CSV с заголовками или строки «название: значение». Повторяющиеся ключи запрещены.","request_id":"26b064512cba753c","issues":[]}
+E       assert 422 == 200
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+qa\tests\test_product.py:158: AssertionError</failure></testcase><testcase classname="qa.tests.test_product" name="test_import_preserves_zero_blank_and_single_column[\u0412\u043e\u0437\u0440\u0430\u0441\u0442: 0\n\u0428\u043a\u0430\u043b\u0430 \u0413\u043b\u0430\u0437\u0433\u043e: 14-text-expected2]" time="0.327" /><testcase classname="qa.tests.test_product" name="test_import_preserves_zero_blank_and_single_column[\u0412\u043e\u0437\u0440\u0430\u0441\u0442;\u0428\u043a\u0430\u043b\u0430 \u0413\u043b\u0430\u0437\u0433\u043e\n0;\n35,5;14\n-text-expected3]" time="0.322" /><testcase classname="qa.tests.test_product" name="test_import_preserves_zero_blank_and_single_column[{&quot;\u0412\u043e\u0437\u0440\u0430\u0441\u0442&quot;:0,&quot;_private_metadata&quot;:&quot;ignored&quot;}-json-expected4]" time="0.337" /><testcase classname="qa.tests.test_product" name="test_corrupt_uploads_have_user_errors[broken.xlsx-not a ZIP]" time="0.328" /><testcase classname="qa.tests.test_product" name="test_corrupt_uploads_have_user_errors[unsupported.exe-123]" time="0.338" /><testcase classname="qa.tests.test_product" name="test_corrupt_uploads_have_user_errors[broken.txt-\x98\x81]" time="0.418"><failure message="AssertionError: {&quot;code&quot;:&quot;internal_error&quot;,&quot;message&quot;:&quot;Не удалось выполнить запрос. Повторите его.&quot;,&quot;request_id&quot;:&quot;40dae6cc80d91983&quot;,&quot;issues&quot;:[]}&#10;assert 500 == 422&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">site = (&lt;fastapi.applications.FastAPI object at 0x0000023F954CB6D0&gt;, &lt;starlette.testclient.TestClient object at 0x0000023F966...('USER_HOME/AppData/Local/Temp/pytest-of-yarriiik/pytest-194/test_corrupt_uploads_have_user2/users.json'))
+filename = 'broken.txt', content = b'\x98\x81'
+
+    @pytest.mark.parametrize("filename,content", [("broken.xlsx", b"not a ZIP"),
+        ("unsupported.exe", b"123"), ("broken.txt", b"\x98\x81"),
+        ("broken.json", b"{\"age\": \x98}")])
+    def test_corrupt_uploads_have_user_errors(site, filename, content):
+        _, client, _ = site
+        response = client.post("/api/v1/imports/upload", files={"file": (filename, content)})
+&gt;       assert response.status_code == 422, response.text
+E       AssertionError: {"code":"internal_error","message":"Не удалось выполнить запрос. Повторите его.","request_id":"40dae6cc80d91983","issues":[]}
+E       assert 500 == 422
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+qa\tests\test_product.py:168: AssertionError</failure></testcase><testcase classname="qa.tests.test_product" name="test_corrupt_uploads_have_user_errors[broken.json-{&quot;age&quot;: \x98}]" time="0.319"><failure message="AssertionError: {&quot;code&quot;:&quot;internal_error&quot;,&quot;message&quot;:&quot;Не удалось выполнить запрос. Повторите его.&quot;,&quot;request_id&quot;:&quot;cf724db46560b04f&quot;,&quot;issues&quot;:[]}&#10;assert 500 == 422&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">site = (&lt;fastapi.applications.FastAPI object at 0x0000023F9529CBD0&gt;, &lt;starlette.testclient.TestClient object at 0x0000023F967...('USER_HOME/AppData/Local/Temp/pytest-of-yarriiik/pytest-194/test_corrupt_uploads_have_user3/users.json'))
+filename = 'broken.json', content = b'{"age": \x98}'
+
+    @pytest.mark.parametrize("filename,content", [("broken.xlsx", b"not a ZIP"),
+        ("unsupported.exe", b"123"), ("broken.txt", b"\x98\x81"),
+        ("broken.json", b"{\"age\": \x98}")])
+    def test_corrupt_uploads_have_user_errors(site, filename, content):
+        _, client, _ = site
+        response = client.post("/api/v1/imports/upload", files={"file": (filename, content)})
+&gt;       assert response.status_code == 422, response.text
+E       AssertionError: {"code":"internal_error","message":"Не удалось выполнить запрос. Повторите его.","request_id":"cf724db46560b04f","issues":[]}
+E       assert 500 == 422
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+qa\tests\test_product.py:168: AssertionError</failure></testcase><testcase classname="qa.tests.test_product" name="test_xlsx_blank_header_only_sheets_do_not_hide_valid_sheet" time="0.380"><failure message="AssertionError: {&quot;code&quot;:&quot;empty_import&quot;,&quot;message&quot;:&quot;В файле нет строк данных.&quot;,&quot;request_id&quot;:&quot;5235f3b74eab226b&quot;,&quot;issues&quot;:[]}&#10;assert 422 == 200&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">site = (&lt;fastapi.applications.FastAPI object at 0x0000023F950B3210&gt;, &lt;starlette.testclient.TestClient object at 0x0000023F954...('USER_HOME/AppData/Local/Temp/pytest-of-yarriiik/pytest-194/test_xlsx_blank_header_only_sh0/users.json'))
+
+    def test_xlsx_blank_header_only_sheets_do_not_hide_valid_sheet(site):
+        _, client, _ = site
+        book = Workbook()
+        book.active.title = "Пустой"
+        book.create_sheet("Только заголовки").append(["Возраст"])
+        sheet = book.create_sheet("Данные")
+        sheet.append(["Возраст", "Шкала Глазго"])
+        sheet.append([0, None])
+        stream = io.BytesIO()
+        book.save(stream)
+        response = client.post("/api/v1/imports/upload", files={"file": ("public.xlsx", stream.getvalue())})
+&gt;       assert response.status_code == 200, response.text
+E       AssertionError: {"code":"empty_import","message":"В файле нет строк данных.","request_id":"5235f3b74eab226b","issues":[]}
+E       assert 422 == 200
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+qa\tests\test_product.py:182: AssertionError</failure></testcase><testcase classname="qa.tests.test_product" name="test_history_exact_time_boundaries_and_same_timestamp_cursor" time="0.735" /><testcase classname="qa.tests.test_product" name="test_security_headers_static_assets_and_safe_errors" time="0.406" /><testcase classname="qa.tests.test_product" name="test_sofa_reference_survives_all_export_formats" time="0.401" /><testcase classname="qa.tests.test_product" name="test_failed_calculation_does_not_poison_key" time="0.367" /></testsuite></testsuites>

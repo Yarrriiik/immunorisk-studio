@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="26" failures="0" errors="0" time="6.7639696">
+    <testsuite name="tests/app.test.tsx" timestamp="2026-10-03T18:16:02.161Z" hostname="localhost" tests="9" failures="0" errors="0" skipped="0" time="4.5455781">
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; retrying an unrecorded request preserves its key and rejects changed input (false)" time="0.321764">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; retrying an unrecorded request preserves its key and rejects changed input (true)" time="0.1700961">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; never autosaves an obsolete schema and only migrates after confirmation" time="1.2915727">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; restores a lost calculation response after full application remount with one POST" time="0.2024107">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; a draft conflict keeps the edited form open instead of silently navigating away" time="0.2813051">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; does not offer a new demo session while restoring an existing login" time="0.0125762">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; warns before a reload can discard an edit still awaiting autosave" time="0.095893">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; editing a result copy restores the server version before saving it" time="1.0297683">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; opening an unchanged existing draft does not write a new version" time="1.138562">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/forms.test.tsx" timestamp="2026-10-03T18:16:02.166Z" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" time="0.8431288">
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; a failed replacement file cannot leave the previously uploaded file selected" time="0.1465385">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; prevents source edits and applying the previous preview during a new request" time="0.1493469">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; a failed repeat cannot leave the previous successful preview applicable" time="0.1144956">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; changing content invalidates an already completed preview" time="0.0605452">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="adding an early schema field opens the page containing it, even after 25 active fields" time="0.3600737">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="modal has an accessible name and restores the invoking control&apos;s focus" time="0.0109765">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/resilience.test.tsx" timestamp="2026-10-03T18:16:02.169Z" hostname="localhost" tests="11" failures="0" errors="0" skipped="0" time="1.3752627">
+        <testcase classname="tests/resilience.test.tsx" name="Explicit draft migration &gt; requires confirmation, sends exact original and keeps mapped zero" time="0.2843819">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Explicit draft migration &gt; blocks mapping collisions and resets confirmation on mapping edits" time="0.1862799">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Explicit draft migration &gt; preserves source and stays open if another tab causes 409" time="0.1394987">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Persisted operation metadata &gt; digest is stable across ordering/default reference and retains zero distinction" time="0.0017597">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Persisted operation metadata &gt; persists no patient inputs and shows only current account entries" time="0.0007191">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Persisted operation metadata &gt; retries only server snapshot persistence without resubmitting analysis" time="0.1381221">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Persisted operation metadata &gt; requires explicit history acknowledgement before forgetting unknown response" time="0.1866977">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Doctor form navigation &gt; does not count obsolete fields as active or produce negative empty counts" time="0.011718">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Doctor form navigation &gt; finds already added fields, including on later pages" time="0.1611898">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Doctor form navigation &gt; zero is filled and typing into an empty-filter field is not interrupted" time="0.1986594">
+        </testcase>
+        <testcase classname="tests/resilience.test.tsx" name="Doctor form navigation &gt; error filter reveals the offending field" time="0.0642182">
+        </testcase>
+    </testsuite>
+</testsuites>

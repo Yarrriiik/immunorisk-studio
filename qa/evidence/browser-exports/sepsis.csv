@@ -1,0 +1,11 @@
+﻿analysis_id,kind,case_id,cohort,created_at,model_id,section,name,value
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,Возраст,4.03
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,Шкала Глазго,8.17
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,HGB Гемоглобин,6.45
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,HCT Гематокрит,5.36
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCV Средний объем эритроцитов,3.45
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCH Среднее содержание гемоглобина в эритр.,9.34
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCHC Средняя концентрация гемоглобина в эритр.,7.11
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.,9.58
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,output,Шкала SOFA,"{""task"": ""regression"", ""value"": 6.332305724046921, ""unit"": ""баллы""}"
+6ad6b8c21d2c4c73f1bb4ba003f2a783,baseline,ТЕСТ-Ёлка-QA-00,sepsis,2026-10-03T05:58:15.812538+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,reference,SOFA,

@@ -1,0 +1,272 @@
+"""Acceptance tests use public synthetic data and the real four model artifacts."""
+import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from auth_service import hash_password
+from src.predict import predict_df
+from src.web.app import create_app
+from src.web.domain import ROOT, Problem, digest
+from src.web.storage import Store
+
+
+@pytest.fixture
+def web(tmp_path):
+    app = create_app(runtime=tmp_path / "web", users_file=tmp_path / "users.json")
+    client = TestClient(app)
+    session = client.post("/api/v1/auth/demo").json()
+    client.headers["x-csrf-token"] = session["csrf_token"]
+    return app, client
+
+
+def example(client, cohort="sepsis"):
+    return client.get("/api/v1/examples", params={"cohort": cohort}).json()[0]["input"]
+
+
+def run(client, inp, key="calculation"):
+    response = client.post("/api/v1/analyses", json=inp, headers={"idempotency-key": key})
+    assert response.status_code == 200, response.text
+    assert response.json()["persistence"] == "saved"
+    return response.json()["analysis"]
+
+
+@pytest.mark.parametrize("cohort", ["sepsis", "peritonitis", "ihd", "il2_postcovid"])
+def test_real_inference_parity_and_exports(web, cohort):
+    app, client = web
+    inp = example(client, cohort)
+    record = run(client, inp)
+    prediction = record["snapshot"]["prediction"]
+    expected = predict_df(cohort, pd.DataFrame([inp["values"]]))
+    if expected["task"] == "regression":
+        assert prediction["value"] == pytest.approx(expected["pred"][0])
+    elif expected["task"] == "classification":
+        assert prediction["positive_probability"] == pytest.approx(expected["proba"][0])
+        assert prediction["threshold"] == expected["best_thr"]
+    else:
+        assert [p["probability"] for p in prediction["probabilities"]] == pytest.approx(expected["proba"][0])
+    assert client.get(f"/api/v1/analyses/{record['id']}").json() == record
+    for format in ("json", "csv", "pdf"):
+        response = client.get(f"/api/v1/analyses/{record['id']}/export", params={"format": format})
+        assert response.status_code == 200 and len(response.content)>100
+        if format == "pdf":
+            assert response.content.startswith(b"%PDF")
+        if format == "json":
+            assert response.json()["analysis"] == record
+
+
+def test_canonical_validation_zero_missing_and_unknown(web):
+    app, client = web
+    inp = example(client)
+    first = next(iter(inp["values"]))
+    inp["values"] = {first: "0"}
+    validation = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert validation["valid"] and validation["filled_count"] == 1
+    assert validation["normalized_input"]["values"][first] == 0
+    inp["values"] = {first: "  "}
+    assert not client.post("/api/v1/inputs/validate", json=inp).json()["valid"]
+    for value in ("nan", "inf", "1e999", "abc"):
+        inp["values"] = {first: value}
+        assert not client.post("/api/v1/inputs/validate", json=inp).json()["valid"]
+    inp["values"] = {first: "2,5", "unmapped_short_alias": "52"}
+    validation = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert not validation["valid"]
+    assert validation["normalized_input"]["values"][first] == 2.5
+    assert client.post("/api/v1/analyses", json=inp, headers={"idempotency-key": "invalid"}).status_code == 422
+
+
+def test_idempotency_is_durable_and_conflicts(web, tmp_path):
+    app, client = web
+    inp = example(client)
+    original = run(client, inp)
+    assert run(client, inp) == original
+    inp["case_id"] = "OTHER"
+    assert client.post("/api/v1/analyses", json=inp, headers={"idempotency-key": "calculation"}).status_code == 409
+    restored = TestClient(create_app(runtime=app.state.store.directory))
+    restored.cookies.update(client.cookies)
+    assert restored.get(f"/api/v1/analyses/{original['id']}").json() == original
+
+
+def test_owner_isolation_csrf_and_origin(web):
+    app, client = web
+    original = run(client, example(client))
+    other = TestClient(app)
+    session = other.post("/api/v1/auth/demo").json()
+    other.headers["x-csrf-token"] = session["csrf_token"]
+    assert other.get(f"/api/v1/analyses/{original['id']}").status_code == 404
+    assert other.get("/api/v1/analyses").json()["items"] == []
+    assert other.post("/api/v1/analyses", json=example(client), headers={"origin": "https://evil.example", "idempotency-key": "x"}).status_code == 403
+    client.headers.pop("x-csrf-token")
+    assert client.post("/api/v1/auth/logout").status_code == 403
+
+
+def test_scenario_snapshot_save_without_reinference(web, monkeypatch):
+    app, client = web
+    inp = example(client)
+    parent = run(client, inp)
+    inp["values"][next(iter(inp["values"]))] += 1
+    response = client.post(f"/api/v1/analyses/{parent['id']}/scenarios/preview", json={"input": inp})
+    assert response.status_code == 200
+    preview = response.json()
+    assert len(preview["changed_features"]) == 1
+    def fail(*args, **kwargs):
+        raise AssertionError("History, save and export must never run inference")
+    monkeypatch.setattr("src.web.app.calculate", fail)
+    saved = client.post(f"/api/v1/analyses/{parent['id']}/scenarios", json={"preview_id": preview["preview_id"]}, headers={"idempotency-key": "save"}).json()["analysis"]
+    assert saved["snapshot"] == preview["snapshot"]
+    package = client.get(f"/api/v1/analyses/{saved['id']}/export").json()
+    assert package["parent"] == parent and package["analysis"] == saved
+    assert client.get("/api/v1/analyses").json()["items"]
+
+
+def test_model_change_prevents_scenario(web, monkeypatch):
+    app, client = web
+    inp = example(client)
+    parent = run(client, inp)
+    from src.web import domain
+    original = domain.identity
+    monkeypatch.setattr(domain, "identity", lambda *args: {**original(*args), "id": "new-model"})
+    assert client.post(f"/api/v1/analyses/{parent['id']}/scenarios/preview", json={"input": inp}).status_code == 409
+
+
+def test_draft_cas_and_per_cohort_restore(web):
+    app, client = web
+    inp = example(client)
+    assert client.get("/api/v1/drafts/sepsis").status_code == 404
+    response = client.put("/api/v1/drafts/sepsis", json={"input": inp, "expected_version": 0})
+    assert response.json()["version"] == 1
+    assert client.put("/api/v1/drafts/sepsis", json={"input": inp, "expected_version": 0}).status_code == 409
+    assert client.get("/api/v1/drafts/sepsis").json()["input"] == inp
+    assert client.get("/api/v1/drafts/ihd").status_code == 404
+
+
+def test_import_selection_conflicts_duplicates_and_size(web):
+    app, client = web
+    inp = example(client)
+    name = next(iter(inp["values"]))
+    content = f'{name};unknown\n0;2\n3,5;8\n'.encode("utf-8-sig")
+    uploaded = client.post("/api/v1/imports/upload", files={"file": ("demo.csv", content)}).json()
+    request = {"upload_id": uploaded["upload_id"], "cohort": "sepsis", "contract_hash": inp["contract_hash"], "sheet": "Данные", "row_index": 1}
+    response = client.post("/api/v1/imports/select", json=request)
+    assert response.json()["values"][name] == 3.5
+    assert response.json()["unrecognized_columns"] == ["unknown"]
+    request["mapping"] = {"unknown": name}
+    assert any(i["code"]=="mapping_conflict" for i in client.post("/api/v1/imports/select", json=request).json()["issues"])
+    response = client.post("/api/v1/imports/preview", json={"source": "json", "cohort": "sepsis", "contract_hash": inp["contract_hash"], "content": '{"Возраст":1,"Возраст":2}'})
+    assert response.status_code == 422
+    assert client.post("/api/v1/imports/upload", files={"file": ("huge.csv", b"x"*2_100_001)}).status_code == 413
+
+
+def test_legacy_login_does_not_change_source_and_errors_do_not_echo_secrets(tmp_path):
+    users = tmp_path / "users.json"
+    users.write_text(json.dumps({"scientist": {"password_hash": hash_password("correct-password"), "full_name": "Исследователь", "history": [{"private": "old"}]}}, ensure_ascii=False), encoding="utf-8")
+    original = users.read_bytes()
+    client = TestClient(create_app(runtime=tmp_path / "web", users_file=users))
+    response = client.post("/api/v1/auth/login", json={"username": "scientist", "password": "correct-password"})
+    assert response.status_code == 200 and "password" not in response.text
+    assert users.read_bytes() == original
+    assert client.get("/api/v1/analyses").json()["items"] == []
+    response = client.post("/api/v1/auth/login", json={"username": "scientist", "password": "secret-invalid", "extra": True})
+    assert response.status_code == 422 and "secret-invalid" not in response.text
+
+
+def test_recovery_reuses_calculation_and_concurrent_keys(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    analysis = {"id": "fixed", "kind": "baseline", "parent_id": None, "snapshot": {"input": {"cohort": "sepsis"}, "created_at": "2026-01-01T00:00:00+00:00"}}
+    calls = []
+    def build():
+        calls.append(True)
+        return analysis
+    original = store._save_analysis
+    monkeypatch.setattr(store, "_save_analysis", lambda *args: (_ for _ in ()).throw(sqlite3.OperationalError("disk full")))
+    pending = store.operation("owner", "analysis", "key", {}, build)
+    assert pending["persistence"] == "pending_retry"
+    monkeypatch.setattr(store, "_save_analysis", original)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: store.operation("owner", "analysis", "key", {}, build), range(4)))
+    assert len(calls) == 1
+    assert all(r["analysis"] == analysis for r in results)
+    assert not list(store.journals.glob("*.json"))
+
+
+def test_xlsx_preview_formula_and_owner_isolation(web):
+    from io import BytesIO
+    from openpyxl import Workbook
+    app, client = web
+    inp = example(client)
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Исследование"
+    sheet.append(["Возраст", "Шкала Глазго"])
+    sheet.append([0, 12])
+    sheet.append(["=1+1", 14])
+    stream = BytesIO(); book.save(stream)
+    uploaded = client.post("/api/v1/imports/upload", files={"file": ("synthetic.xlsx", stream.getvalue())}).json()
+    request = {"upload_id": uploaded["upload_id"], "cohort": "sepsis", "contract_hash": inp["contract_hash"], "sheet": "Исследование", "row_index": 0}
+    assert client.post("/api/v1/imports/select", json=request).json()["values"]["Возраст"] == 0
+    request["row_index"] = 1
+    assert any(i["code"]=="invalid_cell" for i in client.post("/api/v1/imports/select", json=request).json()["issues"])
+    other = TestClient(app)
+    other.headers["x-csrf-token"] = other.post("/api/v1/auth/demo").json()["csrf_token"]
+    assert other.post("/api/v1/imports/select", json=request).status_code == 404
+
+
+def test_expired_preview_and_mismatched_case_cannot_be_saved(web):
+    import time
+    app, client = web
+    inp = example(client)
+    parent = run(client, inp)
+    inp["case_id"] = "different-case"
+    assert client.post(f"/api/v1/analyses/{parent['id']}/scenarios/preview", json={"input": inp}).status_code == 409
+    inp["case_id"] = parent["snapshot"]["input"]["case_id"]
+    preview = client.post(f"/api/v1/analyses/{parent['id']}/scenarios/preview", json={"input": inp}).json()
+    with app.state.store.connect() as db:
+        db.execute("UPDATE documents SET expires=? WHERE id=?", (time.time()-1, preview["preview_id"]))
+    assert client.post(f"/api/v1/analyses/{parent['id']}/scenarios", json={"preview_id": preview["preview_id"]}, headers={"idempotency-key": "expired"}).status_code == 410
+
+
+def test_history_filters_and_cursor(web):
+    app, client = web
+    a = run(client, example(client), "first")
+    b = run(client, example(client,"ihd"), "second")
+    page = client.get("/api/v1/analyses?limit=1").json()
+    assert page["items"][0] == b and page["next_cursor"]
+    page = client.get("/api/v1/analyses", params={"limit": 1, "cursor": page["next_cursor"]}).json()
+    assert page["items"] == [a] and page["next_cursor"] is None
+    assert client.get("/api/v1/analyses?cohort=sepsis&q=DEMO").json()["items"] == [a]
+    assert client.get("/api/v1/analyses?start=2026-01-01").status_code == 422
+
+
+def test_profile_is_web_owned_and_persists_across_login(tmp_path):
+    users = tmp_path / "users.json"
+    users.write_text(json.dumps({"a": {"password_hash": hash_password("password"), "full_name": "Original"}}), encoding="utf-8")
+    original = users.read_bytes()
+    client = TestClient(create_app(runtime=tmp_path / "web", users_file=users))
+    session = client.post("/api/v1/auth/login", json={"username": "a", "password": "password"}).json()
+    client.headers["x-csrf-token"] = session["csrf_token"]
+    response = client.patch("/api/v1/profile", json={"display_name": "Updated", "specialization": "Research"})
+    assert response.status_code == 200
+    client.post("/api/v1/auth/logout")
+    session = client.post("/api/v1/auth/login", json={"username": "a", "password": "password"}).json()
+    assert session["user"]["display_name"] == "Updated" and users.read_bytes() == original
+
+
+def test_csv_export_cannot_start_excel_formula(web):
+    app, client = web
+    inp = example(client); inp["case_id"] = "=HYPERLINK(\"malicious\")"
+    record = run(client, inp)
+    import csv, io
+    content = client.get(f"/api/v1/analyses/{record['id']}/export?format=csv").content.decode("utf-8-sig")
+    rows = list(csv.reader(io.StringIO(content)))
+    assert all(row[2].startswith("'=") for row in rows[1:])
+
+
+def test_boolean_values_and_contract_changes_rejected(web):
+    app, client = web
+    inp = example(client)
+    inp["contract_hash"] = "f"*64
+    assert client.post("/api/v1/inputs/validate", json=inp).status_code == 409
+    inp = example(client); inp["values"]["Возраст"] = True
+    assert client.post("/api/v1/inputs/validate", json=inp).status_code == 422

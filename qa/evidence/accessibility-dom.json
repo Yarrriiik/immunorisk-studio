@@ -1,0 +1,19 @@
+{
+  "emptyButtons": 0,
+  "lang": "ru",
+  "notes": [
+    {
+      "background": "rgb(16, 24, 18)",
+      "color": "rgb(177, 188, 171)",
+      "fontSize": "12px",
+      "text": "Числовой признак · единица требует проверки"
+    },
+    {
+      "background": "rgb(16, 24, 18)",
+      "color": "rgb(177, 188, 171)",
+      "fontSize": "12px",
+      "text": "Числовой признак · единица требует проверки"
+    }
+  ],
+  "unlabelledControls": []
+}
