@@ -72,7 +72,7 @@ describe("Import product safeguards", () => {
       screen.getByRole("button", { name: "Проверить выбранную строку" }),
     );
     await screen.findByRole("button", {
-      name: "Применить 1 полей к черновику",
+      name: "Применить к черновику (полей: 1)",
     });
     await userEvent.click(
       screen.getByRole("button", { name: "Проверить выбранную строку" }),
@@ -163,4 +163,84 @@ it("modal has an accessible name and restores the invoking control's focus", asy
   view.unmount();
   expect(document.activeElement).toBe(trigger);
   trigger.remove();
+});
+
+it("previews the actual numeric input, including a nonzero fraction and zero", async () => {
+  vi.spyOn(network, "post").mockResolvedValueOnce({
+    ...imported,
+    values: { A: 0.0001, B: 8.1789, C: 0 },
+  });
+  await setupImport();
+  await userEvent.click(screen.getByText("Проверить выбранную строку"));
+  expect(
+    (await screen.findAllByRole("definition")).map((e) => e.textContent),
+  ).toEqual(["0,0001", "8,1789", "0"]);
+});
+
+it("maps pasted columns, repeats the preview and resets mapping on replacement", async () => {
+  const post = vi
+    .spyOn(network, "post")
+    .mockResolvedValueOnce({ ...imported, unrecognized_columns: ["Лет"] })
+    .mockResolvedValue(imported);
+  await setupImport();
+  const check = screen.getByText("Проверить выбранную строку");
+  await userEvent.click(check);
+  fireEvent.change(screen.getByLabelText("Точное название признака"), {
+    target: { value: "Показатель 1" },
+  });
+  await userEvent.click(screen.getByText(/Добавить сопоставление/));
+  expect(post).toHaveBeenLastCalledWith(
+    "/imports/preview",
+    expect.objectContaining({ mapping: { Лет: "Показатель 1" } }),
+  );
+  fireEvent.change(screen.getByLabelText("Содержимое"), {
+    target: { value: '{"a":1}' },
+  });
+  await userEvent.click(check);
+  expect(post).toHaveBeenLastCalledWith(
+    "/imports/preview",
+    expect.objectContaining({ mapping: {} }),
+  );
+});
+
+it("allows retry after conflicting mappings without retyping the original data", async () => {
+  const post = vi
+    .spyOn(network, "post")
+    .mockResolvedValueOnce({ ...imported, unrecognized_columns: ["Лет"] })
+    .mockResolvedValueOnce({
+      ...imported,
+      issues: [
+        { code: "mapping_conflict", severity: "error", message: "Конфликт" },
+      ],
+    })
+    .mockResolvedValueOnce(imported);
+  await setupImport();
+  await userEvent.click(screen.getByText("Проверить выбранную строку"));
+  fireEvent.change(screen.getByLabelText("Точное название признака"), {
+    target: { value: "Показатель 0" },
+  });
+  await userEvent.click(screen.getByText(/Добавить сопоставление/));
+  expect(
+    (screen.getByText(/Применить к черновику/) as HTMLButtonElement).disabled,
+  ).toBe(true);
+  await userEvent.click(screen.getByText("Сбросить сопоставления"));
+  expect(post).toHaveBeenLastCalledWith(
+    "/imports/preview",
+    expect.objectContaining({ mapping: {}, content: '{"Показатель 0":0}' }),
+  );
+});
+
+it("does not silently preview the first row for an invalid row number", async () => {
+  await setupImport();
+  const field = screen.getByLabelText(/Строка данных/);
+  const check = screen.getByText(
+    "Проверить выбранную строку",
+  ) as HTMLButtonElement;
+  for (const value of ["", "0", "-1", "1.5", "1001"]) {
+    fireEvent.change(field, { target: { value } });
+    expect(check.disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toContain("номер строки");
+  }
+  fireEvent.change(field, { target: { value: "2" } });
+  expect(check.disabled).toBe(false);
 });

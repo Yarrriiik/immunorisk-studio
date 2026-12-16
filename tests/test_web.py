@@ -10,6 +10,7 @@ from auth_service import hash_password
 from src.predict import predict_df
 from src.web.app import create_app
 from src.web.domain import ROOT, Problem, digest
+from src.web.importing import parse_file, parse_text
 from src.web.storage import Store
 
 
@@ -270,3 +271,77 @@ def test_boolean_values_and_contract_changes_rejected(web):
     assert client.post("/api/v1/inputs/validate", json=inp).status_code == 409
     inp = example(client); inp["values"]["Возраст"] = True
     assert client.post("/api/v1/inputs/validate", json=inp).status_code == 422
+
+@pytest.mark.parametrize("blank", ["", ";", "  ;  "])
+def test_import_counts_empty_records_without_substituting_next_case(web, blank):
+    _, client = web
+    payload = dict(source="text", cohort="sepsis", contract_hash=example(client)["contract_hash"],
+                   content=f"Возраст;Шкала Глазго\n11;2\n{blank}\n33;4\n")
+    url = "/api/v1/imports/preview"
+    empty = client.post(url, json=dict(payload, row_index=1))
+    assert empty.status_code == 422 and empty.json()["code"] == "empty_row"
+    third = client.post(url, json=dict(payload, row_index=2)).json()
+    assert third["record_count"] == 3 and third["values"]["Возраст"] == 33
+
+
+def test_import_xlsx_gap_and_zero(web):
+    from io import BytesIO
+    from openpyxl import Workbook
+
+    _, client = web
+    book = Workbook()
+    book.active["A1"] = "Возраст"
+    book.active["A2"] = 0
+    book.active["A4"] = 33
+    buf = BytesIO()
+    book.save(buf)
+    upload = client.post("/api/v1/imports/upload", files={"file": ("sample.xlsx", buf.getvalue())}).json()
+    assert upload["sheets"][0]["row_count"] == 3
+    def select(index):
+        return client.post("/api/v1/imports/select", json=dict(upload_id=upload["upload_id"],
+            cohort="sepsis", contract_hash=example(client)["contract_hash"], row_index=index))
+    assert select(0).json()["values"] == {"Возраст": 0}
+    assert select(1).json()["code"] == "empty_row"
+    assert select(2).json()["values"] == {"Возраст": 33}
+
+
+@pytest.mark.parametrize("content", [
+    "Возраст: 0,0001\nШкала Глазго: 8,1789",
+    "Возраст;Шкала Глазго\n0,0001;8,1789",
+    'Возраст,Шкала Глазго\n"0,0001","8,1789"',
+    "Возраст\tШкала Глазго\n0,0001\t8,1789",
+])
+def test_precise_import_formats(web, content):
+    _, client = web
+    response = client.post("/api/v1/imports/preview", json=dict(source="text", cohort="sepsis",
+        contract_hash=example(client)["contract_hash"], content=content))
+    assert response.json()["values"] == {"Возраст": 0.0001, "Шкала Глазго": 8.1789}
+
+
+def test_pasted_mapping_and_empty_hint(web):
+    _, client = web
+    body = dict(cohort="sepsis", contract_hash=example(client)["contract_hash"], source="text", content="Лет: 4,03")
+    url = "/api/v1/imports/preview"
+    errors = client.post(url, json=body).json()["issues"]
+    assert any("хотя бы один признак" in i["message"] for i in errors)
+    mapped = client.post(url, json=dict(body, mapping={"Лет": "Возраст"})).json()
+    assert mapped["values"] == {"Возраст": 4.03}
+
+
+@pytest.mark.parametrize("delimiter, label", [
+    (",", 'Комментарий; "А"'),
+    (";", "Показатель, ед."),
+    (",", "Текст\tс отступом"),
+])
+def test_quoted_header_does_not_change_delimiter(delimiter, label):
+    quoted = label.replace('"', '""')
+    text = f'Возраст{delimiter}"{quoted}"\n5{delimiter}"6,25"'
+    assert parse_text(text, "text") == [{"Возраст": "5", label: "6,25"}]
+
+
+@pytest.mark.parametrize("cohort", ["sepsis", "peritonitis", "ihd", "il2_postcovid"])
+def test_distributed_csv_example_uses_model_feature_order(cohort):
+    file = ROOT / "templates" / f"{cohort}_example.csv"
+    row = parse_file(file.name, file.read_bytes())["Данные"][0]
+    meta = json.loads((ROOT / "artifacts" / cohort / "meta.json").read_text(encoding="utf-8"))
+    assert list(row) == meta["features"]

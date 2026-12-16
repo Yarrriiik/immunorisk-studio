@@ -86,7 +86,10 @@ def normalize(inp: Input, artifacts):
         if f["required"] and name not in filled:
             issues.append(issue("required_feature", name, "Этот признак обязателен по схеме модели."))
     if len(filled) < s["min_present_features"]:
-        issues.append(issue("insufficient_input", None, f"Заполните минимум {s['min_present_features']} признаков."))
+        minimum = s["min_present_features"]
+        message = ("Заполните хотя бы один признак." if minimum == 1
+                   else f"Минимальное число заполненных признаков: {minimum}.")
+        issues.append(issue("insufficient_input", None, message))
     example = json.loads((ROOT / "demo_cases" / f"{inp.cohort}_minimal.json").read_text(encoding="utf-8"))
     profile = [k for k in example if k in fields]
     if filled and len(filled) < len(fields):

@@ -4913,6 +4913,14 @@
             "minimum": 0.0,
             "title": "Row Index",
             "default": 0
+          },
+          "mapping": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "maxProperties": 1500,
+            "title": "Mapping"
           }
         },
         "additionalProperties": false,

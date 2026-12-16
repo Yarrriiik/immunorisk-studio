@@ -27,13 +27,16 @@ def table(headers, rows):
     if not headers or any(not h for h in headers) or len(set(headers)) != len(headers) or len(headers)>MAX_COLUMNS:
         raise Problem(422, "invalid_columns", "Заголовки должны быть непустыми и уникальными; максимум 1500 столбцов.")
     output = []
-    for row in rows:
+    for position, row in enumerate(rows):
         if len(row)>len(headers):
             raise Problem(422, "invalid_row", "Число значений превышает число заголовков.")
-        if any(v is not None and v != "" for v in row):
-            if len(output)>=MAX_ROWS:
-                raise Problem(422, "too_many_rows", "Максимум 1000 строк данных.")
-            output.append(dict(zip(headers, row)))
+        if not any(v is not None and str(v).strip() for v in row):
+            continue
+        if position >= MAX_ROWS:
+            raise Problem(422, "too_many_rows", "Максимум 1000 строк данных.")
+        # Preserve internal gaps without counting trailing blank lines.
+        output.extend({} for _ in range(position - len(output)))
+        output.append(dict(zip(headers, row)))
     if not output:
         raise Problem(422, "empty_import", "В файле нет строк данных.")
     return output
@@ -43,6 +46,7 @@ def parse_text(content, source):
     if len(content.encode("utf-8"))>MAX_BYTES:
         raise Problem(413, "import_too_large", "Максимальный размер импорта — 2 МБ.")
     try:
+        content = content.removeprefix("\ufeff")
         if source == "json":
             parsed = json.loads(content, object_pairs_hook=unique_object, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
             # Own JSON exports can be imported back without losing feature names.
@@ -56,19 +60,22 @@ def parse_text(content, source):
             if not rows or len(rows)>MAX_ROWS or any(not isinstance(r, dict) or len(r)>MAX_COLUMNS for r in rows):
                 raise ValueError()
             return [{k: v for k, v in row.items() if not k.startswith("_")} for row in rows]
-        try:
-            dialect = csv.Sniffer().sniff(content[:8192], delimiters=",;\t")
-        except csv.Error:
-            rows = [line.split(":", 1) for line in content.splitlines() if line.strip()]
-            # A single-column CSV has no delimiter for Sniffer to discover.
-            # Keep decimal commas intact; a semicolon reader still handles quoting.
-            if rows and all(len(r)==2 for r in rows):
-                if len(rows)>MAX_COLUMNS:
+        # Decimal commas in values are not evidence of a CSV delimiter.
+        lines = [line for line in content.splitlines() if line.strip()]
+        if lines and all(":" in line for line in lines):
+            pairs = [line.split(":", 1) for line in lines]
+            if all(key.strip() and not any(c in key for c in ";\t") for key, _ in pairs):
+                if len(pairs) > MAX_COLUMNS:
                     raise ValueError()
-                return [unique_object([(k.strip(), v.strip()) for k, v in rows])]
-            reader = csv.reader(io.StringIO(content), delimiter=";", strict=True)
-            return table(next(reader), reader)
-        reader = csv.reader(io.StringIO(content), dialect)
+                return [unique_object([(k.strip(), v.strip()) for k, v in pairs])]
+        # Only the header determines the separator. A lone column can contain
+        # unquoted comma decimals; quoted CSV fields may contain delimiters.
+        # Ignore separators inside quoted labels, including doubled quotes.
+        # A trial parse with the wrong delimiter would treat the quote
+        # following the real separator as part of the unquoted field.
+        header = "".join(io.StringIO(content).readline().split('"')[::2])
+        delimiter = next((sep for sep in ("\t", ";", ",") if sep in header), ";")
+        reader = csv.reader(io.StringIO(content), delimiter=delimiter, strict=True)
         return table(next(reader), reader)
     except (ValueError, KeyError, TypeError, StopIteration, csv.Error, RecursionError):
         raise Problem(422, "invalid_import", "Нужен JSON объект/массив, CSV с заголовками или строки «название: значение». Повторяющиеся ключи запрещены.")
@@ -133,6 +140,8 @@ def parse_file(filename, content):
 def preview(rows, index, cohort, contract_hash, artifacts, mapping=None):
     if index>=len(rows):
         raise Problem(422, "row_out_of_range", "Выбранная строка отсутствует.")
+    if not rows[index]:
+        raise Problem(422, "empty_row", f"Строка данных № {index + 1} пуста. Выберите другую строку.")
     s = schema(cohort, artifacts)
     known = {f["name"] for f in s["features"]}
     source = rows[index]

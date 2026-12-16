@@ -290,7 +290,7 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
     @app.post("/api/v1/imports/preview", response_model=dto.ImportPreview)
     def text_preview(data: ImportText, s: SessionDep):
         rows = parse_text(data.content, data.source)
-        return preview(rows, data.row_index, data.cohort, data.contract_hash, artifacts)
+        return preview(rows, data.row_index, data.cohort, data.contract_hash, artifacts, data.mapping)
 
     @app.post("/api/v1/imports/upload", response_model=dto.Upload)
     async def upload(s: SessionDep, file: UploadFile = File()):

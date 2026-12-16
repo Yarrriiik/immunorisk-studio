@@ -60,6 +60,7 @@ class ImportText(WireModel):
     contract_hash: str
     content: str = Field(max_length=2_000_000)
     row_index: int = Field(default=0, ge=0)
+    mapping: dict[str, str] = Field(default_factory=dict, max_length=1500)
 
 
 class ImportSelection(WireModel):

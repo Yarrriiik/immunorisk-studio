@@ -9,7 +9,7 @@ import type {
 } from "./contracts";
 import { api, post } from "./api";
 import { filled } from "./logic";
-import { number } from "./Prediction";
+import { valueText } from "./presentation";
 
 export function Modal({
   title,
@@ -217,7 +217,7 @@ export function FeatureEditor({
               : "Показатели профиля"}
           </h2>
           <span>
-            {active.length} полей в форме · {populatedCount} заполнено
+            Полей в форме: {active.length} · заполнено: {populatedCount}
           </span>
         </div>
         <div className="fields">
@@ -359,7 +359,7 @@ export function Importer({
     [source, setSource] = useState<"json" | "text">("json"),
     [upload, setUpload] = useState<Upload | null>(null),
     [sheet, setSheet] = useState(""),
-    [row, setRow] = useState(1),
+    [row, setRow] = useState("1"),
     [result, setResult] = useState<ImportPreview | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -377,7 +377,12 @@ export function Importer({
       setBusy(false);
     }
   };
-  const inspect = () =>
+  const maxRow =
+    upload?.sheets.find((s) => s.name === sheet)?.row_count ?? 1000;
+  const rowNumber = Number(row);
+  const validRow =
+    Number.isInteger(rowNumber) && rowNumber >= 1 && rowNumber <= maxRow;
+  const inspect = (columns = mapping) =>
     work(async () => {
       setResult(null);
       const preview = upload
@@ -386,20 +391,27 @@ export function Importer({
             cohort: schema.cohort,
             contract_hash: schema.contract_hash,
             sheet,
-            row_index: row - 1,
-            mapping,
+            row_index: rowNumber - 1,
+            mapping: columns,
           })
         : await post<ImportPreview>("/imports/preview", {
             source,
             cohort: schema.cohort,
             contract_hash: schema.contract_hash,
             content: text,
-            row_index: row - 1,
+            row_index: rowNumber - 1,
+            mapping: columns,
           });
       setResult(preview);
       setUnknown(preview.unrecognized_columns[0] ?? "");
+      setTarget("");
     });
-  const reset = () => setResult(null);
+  const reset = () => {
+    setResult(null);
+    setError("");
+    setMapping({});
+    setTarget("");
+  };
   return (
     <>
       <p>
@@ -418,8 +430,7 @@ export function Importer({
             reset();
             setUpload(null);
             setSheet("");
-            setRow(1);
-            setMapping({});
+            setRow("1");
             work(async () => {
               if (file.size > 2_000_000)
                 throw new Error("Максимальный размер файла — 2 МБ.");
@@ -431,7 +442,7 @@ export function Importer({
               });
               setUpload(up);
               setSheet(up.sheets[0].name);
-              setRow(1);
+              setRow("1");
             });
           }}
         />
@@ -480,14 +491,13 @@ export function Importer({
             value={sheet}
             onChange={(e) => {
               setSheet(e.target.value);
-              setRow(1);
-              setMapping({});
+              setRow("1");
               reset();
             }}
           >
             {upload.sheets.map((s) => (
               <option key={s.name} value={s.name}>
-                {s.name} · {s.row_count} строк
+                {s.name} · строк: {s.row_count}
               </option>
             ))}
           </select>
@@ -496,6 +506,7 @@ export function Importer({
             disabled={busy}
             onClick={() => {
               setUpload(null);
+              setRow("1");
               reset();
             }}
           >
@@ -504,24 +515,30 @@ export function Importer({
         </>
       )}
       <label className="field-label" htmlFor="import-row">
-        Строка данных (после заголовка, начиная с 1)
+        Строка данных (с 1, без заголовка, с учётом пустых строк)
       </label>
       <input
         id="import-row"
         disabled={busy}
         type="number"
         min={1}
-        max={upload?.sheets.find((s) => s.name === sheet)?.row_count ?? 1000}
+        max={maxRow}
+        aria-invalid={!validRow}
         value={row}
         onChange={(e) => {
-          setRow(Math.max(1, Number(e.target.value)));
+          setRow(e.target.value);
           reset();
         }}
       />
+      {!validRow && (
+        <p className="field-error" role="alert">
+          Введите целый номер строки от 1 до {maxRow}.
+        </p>
+      )}
       <button
         className="primary"
-        onClick={inspect}
-        disabled={busy || (!upload && !text)}
+        onClick={() => inspect()}
+        disabled={busy || (!upload && !text) || !validRow}
       >
         {busy ? "Читаем…" : "Проверить выбранную строку"}
       </button>
@@ -529,6 +546,18 @@ export function Importer({
         <p className="error-banner" role="alert">
           {error}
         </p>
+      )}
+      {Object.keys(mapping).length > 0 && (
+        <button
+          className="text-link"
+          disabled={busy}
+          onClick={() => {
+            setMapping({});
+            inspect({});
+          }}
+        >
+          Сбросить сопоставления
+        </button>
       )}
       {result && (
         <div className="import-result">
@@ -549,7 +578,7 @@ export function Importer({
               {i.message}
             </p>
           ))}
-          {result.unrecognized_columns.length > 0 && upload && (
+          {result.unrecognized_columns.length > 0 && (
             <div className="mapping">
               <h3>Сопоставить вручную</h3>
               <label htmlFor="mapping-source" className="field-label">
@@ -588,8 +617,9 @@ export function Importer({
                 className="secondary"
                 disabled={!schema.features.some((f) => f.name === target)}
                 onClick={() => {
-                  setMapping({ ...mapping, [unknown]: target });
-                  setResult(null);
+                  const next = { ...mapping, [unknown]: target };
+                  setMapping(next);
+                  inspect(next);
                 }}
               >
                 Добавить сопоставление и проверить снова
@@ -602,9 +632,7 @@ export function Importer({
               .map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>
-                    {typeof v === "number" ? number(v) : (v ?? "Пропуск")}
-                  </dd>
+                  <dd>{valueText(v)}</dd>
                 </div>
               ))}
           </dl>
@@ -621,7 +649,7 @@ export function Importer({
           >
             {chooseDestination
               ? "Выбрать кейс для импорта"
-              : `Применить ${Object.keys(result.values).length} полей к черновику`}
+              : `Применить к черновику (полей: ${Object.keys(result.values).length})`}
           </button>
           <p className="field-note">
             {chooseDestination

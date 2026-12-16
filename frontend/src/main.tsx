@@ -723,7 +723,7 @@ export function App() {
       setIssues(v.issues);
       setDraftStatus(
         v.valid
-          ? `Профиль готов к расчёту · ${v.filled_count} признаков`
+          ? `Профиль готов к расчёту · заполнено признаков: ${v.filled_count}`
           : "Проверьте ошибки в профиле",
       );
     });
@@ -1369,7 +1369,7 @@ export function App() {
                 </section>
                 <section className="compare-column">
                   <h2>Новый профиль</h2>
-                  <p>{filled(candidate.values)} признаков заполнено.</p>
+                    <p>Заполнено признаков: {filled(candidate.values)}</p>
                   <div className="scenario-actions">
                     <button
                       className="primary"

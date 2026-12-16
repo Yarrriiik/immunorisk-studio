@@ -128,6 +128,7 @@ export type ImportPreviewRequest = {
   contract_hash: string;
   content: string;
   row_index?: number;
+  mapping?: Record<string, string>;
 };
 
 export type ImportSelection = {
