@@ -345,3 +345,31 @@ def test_distributed_csv_example_uses_model_feature_order(cohort):
     row = parse_file(file.name, file.read_bytes())["Данные"][0]
     meta = json.loads((ROOT / "artifacts" / cohort / "meta.json").read_text(encoding="utf-8"))
     assert list(row) == meta["features"]
+
+
+@pytest.mark.parametrize("retry", [False, True])
+def test_journal_cleanup_failure_does_not_hide_committed_analysis(tmp_path, monkeypatch, retry):
+    store = Store(tmp_path)
+    analysis = {"id": "test", "kind": "baseline", "parent_id": None,
+                "snapshot": {"input": {"cohort": "sepsis"}, "created_at": "2026-01-01T00:00:00+00:00"}}
+    args = ("owner", "analysis", "key")
+    if retry:
+        def fail_save(*args):
+            raise sqlite3.OperationalError("disk full")
+        with monkeypatch.context() as patch:
+            patch.setattr(store, "_save_analysis", fail_save)
+            assert store.operation(*args, {}, lambda: analysis)["persistence"] == "pending_retry"
+
+    def busy_file(*args, **kwargs):
+        raise PermissionError("file in use")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", busy_file)
+        if retry:
+            result = store.recover_operation(*args, retry=True)["calculation"]
+        else:
+            result = store.operation(*args, {}, lambda: analysis)
+        assert result["persistence"] == "saved"
+        assert store.get("owner", "analysis", analysis["id"]) == analysis
+    assert store.recover_operation(*args)["calculation"] == result
+    assert not list(store.journals.glob("*.json"))
