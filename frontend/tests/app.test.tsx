@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as network from "../src/api";
 import { App } from "../src/main";
@@ -729,5 +736,49 @@ describe("Scenario result presentation", () => {
       screen.getByRole("region", { name: "Показатели сохранённого снимка" })
         .textContent,
     ).toContain("Возраст3");
+  });
+});
+
+describe("History filters", () => {
+  it("includes the last microsecond of the selected local day", async () => {
+    location.hash = "/history";
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    let end: string | null = null;
+    mock.mockImplementation(async (path, options) => {
+      if (!path.startsWith("/analyses?")) return original(path, options);
+      end = new URLSearchParams(path.split("?")[1]).get("end");
+      return { items: [], next_cursor: null };
+    });
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText("По дату"), {
+      target: { value: "2026-12-16" },
+    });
+    await waitFor(() => expect(end).toMatch(/\.999999Z$/));
+    expect(Date.parse(end!)).toBe(new Date(2026, 11, 17).getTime() - 1);
+  });
+
+  it("ignores an older load-more response after the search changes", async () => {
+    location.hash = "/history";
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    let finish!: (page: unknown) => void;
+    const slowPage = new Promise((resolve) => {
+      finish = resolve;
+    });
+    mock.mockImplementation(async (path, options) => {
+      if (!path.startsWith("/analyses?")) return original(path, options);
+      const params = new URLSearchParams(path.split("?")[1]);
+      if (params.has("cursor")) return slowPage;
+      if (params.has("q")) return { items: [], next_cursor: null };
+      return { items: [record], next_cursor: "page2" };
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByText("Загрузить ещё"));
+    await userEvent.type(screen.getByRole("searchbox"), "missing");
+    await screen.findByText(/Записи не найдены/);
+    await act(async () => finish({ items: [], next_cursor: null }));
+    expect(screen.queryByText(/QA-copy/)).toBeNull();
+    expect(screen.getByText(/Записи не найдены/)).toBeTruthy();
   });
 });

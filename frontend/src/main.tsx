@@ -481,7 +481,14 @@ export function App() {
     if (historyQuery) params.set("q", historyQuery);
     if (cursor) params.set("cursor", cursor);
     if (start) params.set("start", new Date(start + "T00:00:00").toISOString());
-    if (end) params.set("end", new Date(end + "T23:59:59.999").toISOString());
+    // The inclusive API bound has microsecond precision, unlike Date.
+    if (end)
+      params.set(
+        "end",
+        new Date(end + "T23:59:59.999")
+          .toISOString()
+          .replace("999Z", "999999Z"),
+      );
     return "/analyses?" + params;
   };
   useEffect(() => {
@@ -1369,7 +1376,7 @@ export function App() {
                 </section>
                 <section className="compare-column">
                   <h2>Новый профиль</h2>
-                    <p>Заполнено признаков: {filled(candidate.values)}</p>
+                  <p>Заполнено признаков: {filled(candidate.values)}</p>
                   <div className="scenario-actions">
                     <button
                       className="primary"
@@ -1582,10 +1589,15 @@ export function App() {
                         const page = await api<AnalysisPage>(
                           historyUrl(history.next_cursor!),
                         );
-                        setHistory({
-                          items: [...history.items, ...page.items],
-                          next_cursor: page.next_cursor,
-                        });
+                        // Filters or the session may have changed during pagination.
+                        setHistory((current) =>
+                          current === history
+                            ? {
+                                items: [...current.items, ...page.items],
+                                next_cursor: page.next_cursor,
+                              }
+                            : current,
+                        );
                       })
                     }
                   >
