@@ -1,0 +1,37 @@
+[
+  {
+    "file": "ihd.pdf",
+    "pages": 2,
+    "all_feature_names": true,
+    "reference_zero": true,
+    "ids": true
+  },
+  {
+    "file": "il2_postcovid.pdf",
+    "pages": 2,
+    "all_feature_names": true,
+    "reference_zero": true,
+    "ids": true
+  },
+  {
+    "file": "peritonitis.pdf",
+    "pages": 2,
+    "all_feature_names": true,
+    "reference_zero": true,
+    "ids": true
+  },
+  {
+    "file": "sepsis-scenario.pdf",
+    "pages": 3,
+    "all_feature_names": true,
+    "reference_zero": true,
+    "ids": true
+  },
+  {
+    "file": "sepsis.pdf",
+    "pages": 2,
+    "all_feature_names": true,
+    "reference_zero": true,
+    "ids": true
+  }
+]

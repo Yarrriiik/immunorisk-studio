@@ -1,0 +1,127 @@
+"""Adapters around the existing inference engine. Never reinterpret model outputs."""
+import hashlib
+import json
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+import pandas as pd
+from src.predict import load_artifacts, predict_df, PredictionError
+from .models import Input
+
+ROOT = Path(__file__).resolve().parents[2]
+NAMES = {"sepsis": "Сепсис", "peritonitis": "Перитонит", "ihd": "Ишемическая болезнь сердца", "il2_postcovid": "IL-2 / постковид"}
+
+
+class Problem(Exception):
+    def __init__(self, status: int, code: str, message: str, issues=None):
+        self.status, self.code, self.message, self.issues = status, code, message, issues or []
+
+
+def utcnow():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()).hexdigest()
+
+
+def schema(cohort, artifacts):
+    if cohort not in NAMES:
+        raise Problem(404, "cohort_not_found", "Направление не найдено.")
+    try:
+        raw = (Path(artifacts) / cohort / "schema.json").read_bytes()
+        source = json.loads(raw)
+        meta = json.loads((Path(artifacts) / cohort / "meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise Problem(503, "schema_unavailable", "Схема направления недоступна.")
+    return {"cohort": cohort, "schema_version": source.get("schema_version", 1), "contract_hash": hashlib.sha256(raw).hexdigest(),
+            "min_present_features": meta.get("input_contract", {}).get("min_present_features", 1),
+            "features": [{"name": f["name"], "label": f["name"], "type": f["type"], "required": f.get("required", False),
+                          "unit": None, "unit_status": "needs_review", "section": "additional", "options": None} for f in source["features"]]}
+
+
+def identity(cohort, artifacts):
+    s = schema(cohort, artifacts)
+    try:
+        art = load_artifacts(cohort, Path(artifacts))
+        h = hashlib.sha256()
+        for name in ("model.cbm", "meta.json", "metrics.json", "schema.json"):
+            h.update(name.encode()); h.update((Path(artifacts) / cohort / name).read_bytes())
+    except (OSError, PredictionError):
+        raise Problem(503, "model_unavailable", "Модель направления недоступна. Входные данные сохранены в форме.")
+    return {"id": h.hexdigest(), "schema_version": s["schema_version"], "contract_hash": s["contract_hash"], "task": art.task, "target_col": art.target_col}
+
+
+def issue(code, name, message, severity="error"):
+    return {"code": code, "field": name, "message": message, "severity": severity}
+
+
+def normalize(inp: Input, artifacts):
+    s = schema(inp.cohort, artifacts)
+    if inp.contract_hash != s["contract_hash"]:
+        raise Problem(409, "contract_changed", "Схема входов обновилась. Откройте форму заново.")
+    fields = {f["name"]: f for f in s["features"]}
+    values, issues = {}, []
+    for name, value in inp.values.items():
+        if name not in fields:
+            issues.append(issue("unknown_feature", name, "Название отсутствует в схеме модели.")); continue
+        if value is None or isinstance(value, str) and not value.strip():
+            values[name] = None; continue
+        if fields[name]["type"] == "numeric":
+            try:
+                number = float(str(value).strip().replace(",", "."))
+                if not math.isfinite(number):
+                    raise ValueError()
+                values[name] = number
+            except (ValueError, OverflowError):
+                issues.append(issue("invalid_number", name, "Введите конечное число; допустима десятичная запятая."))
+        else:
+            text = str(value).strip()
+            if len(text) > 500:
+                issues.append(issue("too_long", name, "Значение длиннее 500 символов."))
+            else:
+                values[name] = text
+    filled = [k for k, v in values.items() if v is not None]
+    for name, f in fields.items():
+        if f["required"] and name not in filled:
+            issues.append(issue("required_feature", name, "Этот признак обязателен по схеме модели."))
+    if len(filled) < s["min_present_features"]:
+        issues.append(issue("insufficient_input", None, f"Заполните минимум {s['min_present_features']} признаков."))
+    example = json.loads((ROOT / "demo_cases" / f"{inp.cohort}_minimal.json").read_text(encoding="utf-8"))
+    profile = [k for k in example if k in fields]
+    if filled and len(filled) < len(fields):
+        issues.append(issue("partial_input", None, "Пропуски передаются модели. Количество полей не является оценкой надёжности.", "warning"))
+    normalized = inp.model_dump(); normalized["values"] = values
+    return {"valid": not any(i["severity"] == "error" for i in issues), "normalized_input": normalized, "filled_count": len(filled), "total_count": len(fields),
+            "filled_feature_names": filled, "profile_filled_count": len(set(profile) & set(filled)), "profile_total_count": len(profile), "issues": issues}
+
+
+def calculate(inp, artifacts, expected_model=None):
+    quality = normalize(inp, artifacts)
+    if not quality["valid"]:
+        raise Problem(422, "invalid_input", "Проверьте входные данные.", quality["issues"])
+    model = identity(inp.cohort, artifacts)
+    if expected_model and model != expected_model:
+        raise Problem(409, "model_changed", "Модель исходного анализа обновилась. Создайте новый исходный анализ.")
+    try:
+        raw = predict_df(inp.cohort, pd.DataFrame([quality["normalized_input"]["values"]]), Path(artifacts))
+    except PredictionError:
+        raise Problem(422, "prediction_failed", "Модель не смогла обработать профиль. Проверьте значения категорий.")
+    if identity(inp.cohort, artifacts) != model:
+        raise Problem(409, "model_changed", "Модель изменилась во время расчёта. Повторите запрос.")
+    task = raw["task"]
+    if task == "regression":
+        pred = {"task": task, "value": raw["pred"][0], "unit": "баллы"}
+        numbers = [pred["value"]]
+    elif task == "classification":
+        pred = {"task": task, "predicted_label": raw["pred"][0], "positive_probability": raw["proba"][0], "threshold": raw["best_thr"], "source_class_labels": raw["class_labels"]}
+        numbers = [pred["positive_probability"], pred["threshold"]]
+    else:
+        pairs = [{"label": label, "probability": p} for label, p in zip(raw["class_labels"], raw["proba"][0])]
+        pred = {"task": task, "predicted_label": raw["pred"][0], "probabilities": pairs, "top3": sorted(pairs, key=lambda x: x["probability"], reverse=True)[:3]}
+        numbers = [p["probability"] for p in pairs]
+        if abs(sum(numbers) - 1) > 1e-6:
+            raise Problem(503, "invalid_prediction", "Модель вернула некорректное распределение.")
+    if not all(math.isfinite(n) and (task == "regression" or 0 <= n <= 1) for n in numbers):
+        raise Problem(503, "invalid_prediction", "Модель вернула некорректный ответ.")
+    return {"input": quality["normalized_input"], "prediction": pred, "model": model, "quality": quality, "created_at": utcnow()}

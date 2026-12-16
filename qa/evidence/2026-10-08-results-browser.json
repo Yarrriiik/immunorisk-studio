@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-08",
+  "type": "Manual acceptance through CUA browser tools; not a standalone E2E runner",
+  "origin": "http://localhost:8768",
+  "data": "Synthetic fixtures, disposable QA runtime",
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "width": 320,
+      "height": 900
+    }
+  ],
+  "savedScenarioReload": "http://localhost:8768/#/result/e5f70023cee19d720c0126fbcd7403a3",
+  "checks": [
+    "All four model result screens and parent comparisons",
+    "Regression zero observed SOFA and signed deltas",
+    "Binary 18.90% to 18.98%, +0.08 percentage points, own 20% thresholds",
+    "Multiclass all four source labels and per-label percentage-point deltas",
+    "Saved-input pagination and case-insensitive Cyrillic search with filled filter",
+    "Decimal-comma input 65,5 becomes 65.5 in saved scenario",
+    "Editing preview removes old difference and disables saving",
+    "Save through UI, open result, reload: scenario and parent comparison persist",
+    "0 to 0,0 normalizes to no input changes and zero prediction delta",
+    "320px: no document horizontal overflow in multiclass and peritonitis results",
+    "Narrow tables scroll internally; ArrowRight changes scrollLeft",
+    "Light and dark result layouts inspected"
+  ],
+  "browserConsoleErrorsObserved": 0
+}

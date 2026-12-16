@@ -1,0 +1,154 @@
+[
+  {
+    "cohort": "sepsis",
+    "baseline_id": "ceb19c889589da029c215c03f054ad74",
+    "scenario_id": "6e9ac542d8b444714b0de9a95799ad1b",
+    "changed_field": "Возраст",
+    "baseline_prediction": {
+      "task": "regression",
+      "value": 5.649957407514483,
+      "unit": "баллы"
+    },
+    "scenario_prediction": {
+      "task": "regression",
+      "value": 5.193223711785498,
+      "unit": "баллы"
+    },
+    "normalized_changes": [
+      "Возраст"
+    ],
+    "baseline_unchanged": true
+  },
+  {
+    "cohort": "peritonitis",
+    "baseline_id": "3e748a1e4b31ec7abf2ebea74f66cc62",
+    "scenario_id": "ec6c436dbea65a4754b1b370c6f487af",
+    "changed_field": "Количество санаций на момент исследования",
+    "baseline_prediction": {
+      "task": "regression",
+      "value": 10.10671062202914,
+      "unit": "баллы"
+    },
+    "scenario_prediction": {
+      "task": "regression",
+      "value": 13.279540716666325,
+      "unit": "баллы"
+    },
+    "normalized_changes": [
+      "Количество санаций на момент исследования"
+    ],
+    "baseline_unchanged": true
+  },
+  {
+    "cohort": "ihd",
+    "baseline_id": "0f4520bb0775a1b2e83cb26508acc2b7",
+    "scenario_id": "a78f4932570b4f323872b76086277273",
+    "changed_field": "возраст",
+    "baseline_prediction": {
+      "task": "classification",
+      "predicted_label": 0,
+      "positive_probability": 0.18895902180491775,
+      "threshold": 0.2,
+      "source_class_labels": [
+        0,
+        1
+      ]
+    },
+    "scenario_prediction": {
+      "task": "classification",
+      "predicted_label": 0,
+      "positive_probability": 0.1897853485793491,
+      "threshold": 0.2,
+      "source_class_labels": [
+        0,
+        1
+      ]
+    },
+    "normalized_changes": [
+      "возраст"
+    ],
+    "baseline_unchanged": true
+  },
+  {
+    "cohort": "il2_postcovid",
+    "baseline_id": "95c7fbf1695554cc31a96f0625e40e03",
+    "scenario_id": "477150e0c7d041e984fd37ccb058a763",
+    "changed_field": "лет",
+    "baseline_prediction": {
+      "task": "multiclass",
+      "predicted_label": "ПостКовид_2",
+      "probabilities": [
+        {
+          "label": "ПостКовид_0",
+          "probability": 0.1831491460941844
+        },
+        {
+          "label": "ПостКовид_1",
+          "probability": 0.15160954701555543
+        },
+        {
+          "label": "ПостКовид_2",
+          "probability": 0.529326836742604
+        },
+        {
+          "label": "ПостКовид_3",
+          "probability": 0.13591447014765629
+        }
+      ],
+      "top3": [
+        {
+          "label": "ПостКовид_2",
+          "probability": 0.529326836742604
+        },
+        {
+          "label": "ПостКовид_0",
+          "probability": 0.1831491460941844
+        },
+        {
+          "label": "ПостКовид_1",
+          "probability": 0.15160954701555543
+        }
+      ]
+    },
+    "scenario_prediction": {
+      "task": "multiclass",
+      "predicted_label": "ПостКовид_2",
+      "probabilities": [
+        {
+          "label": "ПостКовид_0",
+          "probability": 0.1766642869479721
+        },
+        {
+          "label": "ПостКовид_1",
+          "probability": 0.15141729722084724
+        },
+        {
+          "label": "ПостКовид_2",
+          "probability": 0.5361565068697134
+        },
+        {
+          "label": "ПостКовид_3",
+          "probability": 0.13576190896146725
+        }
+      ],
+      "top3": [
+        {
+          "label": "ПостКовид_2",
+          "probability": 0.5361565068697134
+        },
+        {
+          "label": "ПостКовид_0",
+          "probability": 0.1766642869479721
+        },
+        {
+          "label": "ПостКовид_1",
+          "probability": 0.15141729722084724
+        }
+      ]
+    },
+    "normalized_changes": [
+      "лет"
+    ],
+    "baseline_unchanged": true
+  }
+]

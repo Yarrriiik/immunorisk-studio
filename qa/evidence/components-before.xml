@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="5" failures="4" errors="0" time="0.7888696">
+    <testsuite name="tests/forms.test.tsx" timestamp="2026-10-03T05:48:17.442Z" hostname="localhost" tests="5" failures="4" errors="0" skipped="0" time="0.7888696">
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; prevents source edits and applying the previous preview during a new request" time="0.2361064">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/forms.test.tsx:58:7
+            </failure>
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; a failed repeat cannot leave the previous successful preview applicable" time="0.1098022">
+            <failure message="expected &lt;button class=&quot;primary&quot;&gt;&lt;/button&gt; to be null" type="AssertionError">
+AssertionError: expected &lt;button class=&quot;primary&quot;&gt;&lt;/button&gt; to be null
+
+- Expected:
+null
+
++ Received:
+&lt;button
+  class=&quot;primary&quot;
+&gt;
+  Применить
+  1
+   полей к черновику
+&lt;/button&gt;
+
+ ❯ tests/forms.test.tsx:86:65
+            </failure>
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; changing content invalidates an already completed preview" time="0.0735585">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="adding an early schema field opens the page containing it, even after 25 active fields" time="0.3542462">
+            <failure message="Unable to find an accessible element with the role &quot;textbox&quot; and name &quot;Показатель 0&quot;
+
+Here are the accessible roles:
+
+  searchbox:
+
+  Name &quot;Найти показатель в полной схеме&quot;:
+  [36m&lt;input[39m
+    [33mplaceholder[39m=[32m&quot;Поиск среди 30 признаков…&quot;[39m
+    [33mtype[39m=[32m&quot;search&quot;[39m
+    [33mvalue[39m=[32m&quot;&quot;[39m
+  [36m/&gt;[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name &quot;01 Показатели профиля&quot;:
+  [36m&lt;h2 /&gt;[39m
+
+  --------------------------------------------------
+  button:
+
+  Name &quot;Убрать поле Показатель 24&quot;:
+  [36m&lt;button[39m
+    [33maria-label[39m=[32m&quot;Убрать поле Показатель 24&quot;[39m
+    [33mtype[39m=[32m&quot;button&quot;[39m
+  [36m/&gt;[39m
+
+  Name &quot;Убрать поле Показатель 25&quot;:
+  [36m&lt;button[39m
+    [33maria-label[39m=[32m&quot;Убрать поле Показатель 25&quot;[39m
+    [33mtype[39m=[32m&quot;button&quot;[39m
+  [36m/&gt;[39m
+
+  Name &quot;←&quot;:
+  [36m&lt;button[39m
+    [33mclass[39m=[32m&quot;secondary&quot;[39m
+    [33mtype[39m=[32m&quot;button&quot;[39m
+  [36m/&gt;[39m
+
+  Name &quot;→&quot;:
+  [36m&lt;button[39m
+    [33mclass[39m=[32m&quot;secondary&quot;[39m
+    [33mdisabled[39m=[32m&quot;&quot;[39m
+    [33mtype[39m=[32m&quot;button&quot;[39m
+  [36m/&gt;[39m
+
+  --------------------------------------------------
+  textbox:
+
+  Name &quot;Показатель 24&quot;:
+  [36m&lt;input[39m
+    [33maria-describedby[39m=[32m&quot;feature-24-note feature-24-error&quot;[39m
+    [33maria-invalid[39m=[32m&quot;false&quot;[39m
+    [33mautocomplete[39m=[32m&quot;off&quot;[39m
+    [33mid[39m=[32m&quot;feature-24&quot;[39m
+    [33minputmode[39m=[32m&quot;decimal&quot;[39m
+    [33mtype[39m=[32m&quot;text&quot;[39m
+    [33mvalue[39m=[32m&quot;1&quot;[39m
+  [36m/&gt;[39m
+
+  Name &quot;Показатель 25&quot;:
+  [36m&lt;input[39m
+    [33maria-describedby[39m=[32m&quot;feature-25-note feature-25-error&quot;[39m
+    [33maria-invalid[39m=[32m&quot;false&quot;[39m
+    [33mautocomplete[39m=[32m&quot;off&quot;[39m
+    [33mid[39m=[32m&quot;feature-25&quot;[39m
+    [33minputmode[39m=[32m&quot;decimal&quot;[39m
+    [33mtype[39m=[32m&quot;text&quot;[39m
+    [33mvalue[39m=[32m&quot;1&quot;[39m
+  [36m/&gt;[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m&lt;body&gt;[39m
+  [36m&lt;div&gt;[39m
+    [36m&lt;div[39m
+      [33mclass[39m=[32m&quot;form-tools&quot;[39m
+    [36m&gt;[39m
+      [36m&lt;label[39m
+        [33mclass[39m=[32m&quot;search-field&quot;[39m
+      [36m&gt;[39m
+        [36m&lt;span[39m
+          [33mclass[39m=[32m&quot;sr-only&quot;[39m
+        [36m&gt;[39m
+          [0mНайти показатель в полной схеме[0m
+        [36m&lt;/span&gt;[39m
+        [36m&lt;input[39m
+          [33mplaceholder[39m=[32m&quot;Поиск среди 30 признаков…&quot;[39m
+          [33mtype[39m=[32m&quot;search&quot;[39m
+          [33mvalue[39m=[32m&quot;&quot;[39m
+        [36m/&gt;[39m
+      [36m&lt;/label&gt;[39m
+    [36m&lt;/div&gt;[39m
+    [36m&lt;section[39m
+      [33mclass[39m=[32m&quot;form-section&quot;[39m
+    [36m&gt;[39m
+      [36m&lt;div[39m
+        [33mclass[39m=[32m&quot;form-section-head&quot;[39m
+      [36m&gt;[39m
+        [36m&lt;h2&gt;[39m
+          [36m&lt;span&gt;[39m
+            [0m01[0m
+          [36m&lt;/span&gt;[39m
+          [0m [0m
+          [0mПоказатели профиля[0m
+        [36m&lt;/h2&gt;[39m
+        [36m&lt;span&gt;[39m
+          [0m26[0m
+          [0m полей в форме · [0m
+          [0m25[0m
+          [0m заполнено[0m
+        [36m&lt;/span&gt;[39m
+      [36m&lt;/div&gt;[39m
+      [36m&lt;div[39m
+        [33mclass[39m=[32m&quot;fields&quot;[39m
+      [36m&gt;[39m
+        [36m&lt;div[39m
+          [33mclass[39m=[32m&quot;field&quot;[39m
+        [36m&gt;[39m
+          [36m&lt;div[39m
+            [33mclass[39m=[32m&quot;field-label-row&quot;[39m
+          [36m&gt;[39m
+            [36m&lt;label[39m
+              [33mclass[39m=[32m&quot;field-label&quot;[39m
+              [33mfor[39m=[32m&quot;feature-24&quot;[39m
+            [36m&gt;[39m
+              [0mПоказатель 24[0m
+            [36m&lt;/label&gt;[39m
+            [36m&lt;button[39m
+              [33maria-label[39m=[32m&quot;Убрать поле Показатель 24&quot;[39m
+              [33mtype[39m=[32m&quot;button&quot;[39m
+            [36m&gt;[39m
+              [0m×[0m
+            [36m&lt;/button&gt;[39m
+          [36m&lt;/div&gt;[39m
+          [36m&lt;input[39m
+            [33maria-describedby[39m=[32m&quot;feature-24-note feature-24-error&quot;[39m
+            [33maria-invalid[39m=[32m&quot;false&quot;[39m
+            [33mautocomplete[39m=[32m&quot;off&quot;[39m
+            [33mid[39m=[32m&quot;feature-24&quot;[39m
+            [33minputmode[39m=[32m&quot;decimal&quot;[39m
+            [33mtype[39m=[32m&quot;text&quot;[39m
+            [33mvalue[39m=[32m&quot;1&quot;[39m
+          [36m/&gt;[39m
+          [36m&lt;span[39m
+            [33mclass[39m=[32m&quot;field-error&quot;[39m
+            [33mid[39m=[32m&quot;feature-24-error&quot;[39m
+          [36m/&gt;[39m
+          [36m&lt;span[39m
+            [33mclass[39m=[32m&quot;field-note&quot;[39m
+            [33mid[39m=[32m&quot;feature-24-note&quot;[39m
+          [36m&gt;[39m
+            [0mЧисловой признак · единица требует проверки[0m
+          [36m&lt;/span&gt;[39m
+        [36m&lt;/div&gt;[39m
+        [36m&lt;div[39m
+          [33mclass[39m=[32m&quot;field&quot;[39m
+        [36m&gt;[39m
+          [36m&lt;div[39m
+            [33mclass[39m=[32m&quot;field-label-row&quot;[39m
+          [36m&gt;[39m
+            [36m&lt;label[39m
+              [33mclass[39m=[32m&quot;field-label&quot;[39m
+              [33mfor[39m=[32m&quot;feature-25&quot;[39m
+            [36m&gt;[39m
+              [0mПоказатель 25[0m
+            [36m&lt;/label&gt;[39m
+            [36m&lt;button[39m
+              [33maria-label[39m=[32m&quot;Убрать поле Показатель 25&quot;[39m
+              [33mtype[39m=[32m&quot;button&quot;[39m
+            [36m&gt;[39m
+              [0m×[0m
+            [36m&lt;/button&gt;[39m
+          [36m&lt;/div&gt;[39m
+          [36m&lt;input[39m
+            [33maria-describedby[39m=[32m&quot;feature-25-note feature-25-error&quot;[39m
+            [33maria-invalid[39m=[32m&quot;false&quot;[39m
+            [33mautocomplete[39m=[32m&quot;off&quot;[39m
+            [33mid[39m=[32m&quot;feature-25&quot;[39m
+            [33minputmode[39m=[32m&quot;decimal&quot;[39m
+            [33mtype[39m=[32m&quot;text&quot;[39m
+            [33mvalue[39m=[32m&quot;1&quot;[39m
+          [36m/&gt;[39m
+          [36m&lt;span[39m
+            [33mclass[39m=[32m&quot;field-error&quot;[39m
+            [33mid[39m=[32m&quot;feature-25-error&quot;[39m
+          [36m/&gt;[39m
+          [36m&lt;span[39m
+            [33mclass[39m=[32m&quot;field-note&quot;[39m
+            [33mid[39m=[32m&quot;feature-25-note&quot;[39m
+          [36m&gt;[39m
+            [0mЧисловой признак · единица требует проверки[0m
+          [36m&lt;/span&gt;[39m
+        [36m&lt;/div&gt;[39m
+      [36m&lt;/div&gt;[39m
+      [36m&lt;div[39m
+        [33mclass[39m=[32m&quot;pagination&quot;[39m
+      [36m&gt;[39m
+        [36m&lt;button[39m
+          [33mclass[39m=[32m&quot;secondary&quot;[39m
+          [33mtype[39m=[32m&quot;button&quot;[39m
+        [36m&gt;[39m
+          [0m←[0m
+        [36m&lt;/button&gt;[39m
+        [36m&lt;span&gt;[39m
+          [0mПоля [0m
+          [0m25[0m
+          [0m–[0m
+          [0m26[0m
+          [0m [0m
+          [0m/ [0m
+          [0m26[0m
+        [36m&lt;/span&gt;[39m
+        [36m&lt;button[39m
+          [33mclass[39m=[32m&quot;secondary&quot;[39m
+          [33mdisabled[39m=[32m&quot;&quot;[39m
+          [33mtype[39m=[32m&quot;button&quot;[39m
+        [36m&gt;[39m
+          [0m→[0m
+        [36m&lt;/button&gt;[39m
+      [36m&lt;/div&gt;[39m
+    [36m&lt;/section&gt;[39m
+  [36m&lt;/div&gt;[39m
+[36m&lt;/body&gt;[39m" type="TestingLibraryElementError">
+TestingLibraryElementError: Unable to find an accessible element with the role &quot;textbox&quot; and name &quot;Показатель 0&quot;
+
+Here are the accessible roles:
+
+  searchbox:
+
+  Name &quot;Найти показатель в полной схеме&quot;:
+  &lt;input
+    placeholder=&quot;Поиск среди 30 признаков…&quot;
+    type=&quot;search&quot;
+    value=&quot;&quot;
+  /&gt;
+
+  --------------------------------------------------
+  heading:
+
+  Name &quot;01 Показатели профиля&quot;:
+  &lt;h2 /&gt;
+
+  --------------------------------------------------
+  button:
+
+  Name &quot;Убрать поле Показатель 24&quot;:
+  &lt;button
+    aria-label=&quot;Убрать поле Показатель 24&quot;
+    type=&quot;button&quot;
+  /&gt;
+
+  Name &quot;Убрать поле Показатель 25&quot;:
+  &lt;button
+    aria-label=&quot;Убрать поле Показатель 25&quot;
+    type=&quot;button&quot;
+  /&gt;
+
+  Name &quot;←&quot;:
+  &lt;button
+    class=&quot;secondary&quot;
+    type=&quot;button&quot;
+  /&gt;
+
+  Name &quot;→&quot;:
+  &lt;button
+    class=&quot;secondary&quot;
+    disabled=&quot;&quot;
+    type=&quot;button&quot;
+  /&gt;
+
+  --------------------------------------------------
+  textbox:
+
+  Name &quot;Показатель 24&quot;:
+  &lt;input
+    aria-describedby=&quot;feature-24-note feature-24-error&quot;
+    aria-invalid=&quot;false&quot;
+    autocomplete=&quot;off&quot;
+    id=&quot;feature-24&quot;
+    inputmode=&quot;decimal&quot;
+    type=&quot;text&quot;
+    value=&quot;1&quot;
+  /&gt;
+
+  Name &quot;Показатель 25&quot;:
+  &lt;input
+    aria-describedby=&quot;feature-25-note feature-25-error&quot;
+    aria-invalid=&quot;false&quot;
+    autocomplete=&quot;off&quot;
+    id=&quot;feature-25&quot;
+    inputmode=&quot;decimal&quot;
+    type=&quot;text&quot;
+    value=&quot;1&quot;
+  /&gt;
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+&lt;body&gt;
+  &lt;div&gt;
+    &lt;div
+      class=&quot;form-tools&quot;
+    &gt;
+      &lt;label
+        class=&quot;search-field&quot;
+      &gt;
+        &lt;span
+          class=&quot;sr-only&quot;
+        &gt;
+          Найти показатель в полной схеме
+        &lt;/span&gt;
+        &lt;input
+          placeholder=&quot;Поиск среди 30 признаков…&quot;
+          type=&quot;search&quot;
+          value=&quot;&quot;
+        /&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+    &lt;section
+      class=&quot;form-section&quot;
+    &gt;
+      &lt;div
+        class=&quot;form-section-head&quot;
+      &gt;
+        &lt;h2&gt;
+          &lt;span&gt;
+            01
+          &lt;/span&gt;
+
+          Показатели профиля
+        &lt;/h2&gt;
+        &lt;span&gt;
+          26
+           полей в форме ·
+          25
+           заполнено
+        &lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div
+        class=&quot;fields&quot;
+      &gt;
+        &lt;div
+          class=&quot;field&quot;
+        &gt;
+          &lt;div
+            class=&quot;field-label-row&quot;
+          &gt;
+            &lt;label
+              class=&quot;field-label&quot;
+              for=&quot;feature-24&quot;
+            &gt;
+              Показатель 24
+            &lt;/label&gt;
+            &lt;button
+              aria-label=&quot;Убрать поле Показатель 24&quot;
+              type=&quot;button&quot;
+            &gt;
+              ×
+            &lt;/button&gt;
+          &lt;/div&gt;
+          &lt;input
+            aria-describedby=&quot;feature-24-note feature-24-error&quot;
+            aria-invalid=&quot;false&quot;
+            autocomplete=&quot;off&quot;
+            id=&quot;feature-24&quot;
+            inputmode=&quot;decimal&quot;
+            type=&quot;text&quot;
+            value=&quot;1&quot;
+          /&gt;
+          &lt;span
+            class=&quot;field-error&quot;
+            id=&quot;feature-24-error&quot;
+          /&gt;
+          &lt;span
+            class=&quot;field-note&quot;
+            id=&quot;feature-24-note&quot;
+          &gt;
+            Числовой признак · единица требует проверки
+          &lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div
+          class=&quot;field&quot;
+        &gt;
+          &lt;div
+            class=&quot;field-label-row&quot;
+          &gt;
+            &lt;label
+              class=&quot;field-label&quot;
+              for=&quot;feature-25&quot;
+            &gt;
+              Показатель 25
+            &lt;/label&gt;
+            &lt;button
+              aria-label=&quot;Убрать поле Показатель 25&quot;
+              type=&quot;button&quot;
+            &gt;
+              ×
+            &lt;/button&gt;
+          &lt;/div&gt;
+          &lt;input
+            aria-describedby=&quot;feature-25-note feature-25-error&quot;
+            aria-invalid=&quot;false&quot;
+            autocomplete=&quot;off&quot;
+            id=&quot;feature-25&quot;
+            inputmode=&quot;decimal&quot;
+            type=&quot;text&quot;
+            value=&quot;1&quot;
+          /&gt;
+          &lt;span
+            class=&quot;field-error&quot;
+            id=&quot;feature-25-error&quot;
+          /&gt;
+          &lt;span
+            class=&quot;field-note&quot;
+            id=&quot;feature-25-note&quot;
+          &gt;
+            Числовой признак · единица требует проверки
+          &lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div
+        class=&quot;pagination&quot;
+      &gt;
+        &lt;button
+          class=&quot;secondary&quot;
+          type=&quot;button&quot;
+        &gt;
+          ←
+        &lt;/button&gt;
+        &lt;span&gt;
+          Поля
+          25
+          –
+          26
+
+          /
+          26
+        &lt;/span&gt;
+        &lt;button
+          class=&quot;secondary&quot;
+          disabled=&quot;&quot;
+          type=&quot;button&quot;
+        &gt;
+          →
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/forms.test.tsx:122:17
+            </failure>
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="modal has an accessible name and restores the invoking control&apos;s focus" time="0.0139736">
+            <failure message="Unable to find an accessible element with the role &quot;dialog&quot; and name &quot;Импорт данных&quot;
+
+Here are the accessible roles:
+
+  button:
+
+  Name &quot;Открыть&quot;:
+  [36m&lt;button /&gt;[39m
+
+  --------------------------------------------------dialog:
+
+  Name &quot;&quot;:
+  [36m&lt;dialog[39m
+    [33mopen[39m=[32m&quot;&quot;[39m
+  [36m/&gt;[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name &quot;Импорт данных&quot;:
+  [36m&lt;h2 /&gt;[39m
+
+  --------------------------------------------------
+  button:
+
+  Name &quot;Закрыть панель&quot;:
+  [36m&lt;button[39m
+    [33maria-label[39m=[32m&quot;Закрыть панель&quot;[39m
+  [36m/&gt;[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m&lt;body&gt;[39m
+  [36m&lt;button&gt;[39m
+    [0mОткрыть[0m
+  [36m&lt;/button&gt;[39m
+  [36m&lt;div&gt;[39m
+    [36m&lt;dialog[39m
+      [33mopen[39m=[32m&quot;&quot;[39m
+    [36m&gt;[39m
+      [36m&lt;div[39m
+        [33mclass[39m=[32m&quot;dialog-head&quot;[39m
+      [36m&gt;[39m
+        [36m&lt;h2&gt;[39m
+          [0mИмпорт данных[0m
+        [36m&lt;/h2&gt;[39m
+        [36m&lt;button[39m
+          [33maria-label[39m=[32m&quot;Закрыть панель&quot;[39m
+        [36m&gt;[39m
+          [0m×[0m
+        [36m&lt;/button&gt;[39m
+      [36m&lt;/div&gt;[39m
+      [36m&lt;div[39m
+        [33mclass[39m=[32m&quot;dialog-body&quot;[39m
+      [36m&gt;[39m
+        [0mПроверка[0m
+      [36m&lt;/div&gt;[39m
+    [36m&lt;/dialog&gt;[39m
+  [36m&lt;/div&gt;[39m
+[36m&lt;/body&gt;[39m" type="TestingLibraryElementError">
+TestingLibraryElementError: Unable to find an accessible element with the role &quot;dialog&quot; and name &quot;Импорт данных&quot;
+
+Here are the accessible roles:
+
+  button:
+
+  Name &quot;Открыть&quot;:
+  &lt;button /&gt;
+
+  --------------------------------------------------dialog:
+
+  Name &quot;&quot;:
+  &lt;dialog
+    open=&quot;&quot;
+  /&gt;
+
+  --------------------------------------------------
+  heading:
+
+  Name &quot;Импорт данных&quot;:
+  &lt;h2 /&gt;
+
+  --------------------------------------------------
+  button:
+
+  Name &quot;Закрыть панель&quot;:
+  &lt;button
+    aria-label=&quot;Закрыть панель&quot;
+  /&gt;
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+&lt;body&gt;
+  &lt;button&gt;
+    Открыть
+  &lt;/button&gt;
+  &lt;div&gt;
+    &lt;dialog
+      open=&quot;&quot;
+    &gt;
+      &lt;div
+        class=&quot;dialog-head&quot;
+      &gt;
+        &lt;h2&gt;
+          Импорт данных
+        &lt;/h2&gt;
+        &lt;button
+          aria-label=&quot;Закрыть панель&quot;
+        &gt;
+          ×
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div
+        class=&quot;dialog-body&quot;
+      &gt;
+        Проверка
+      &lt;/div&gt;
+    &lt;/dialog&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ tests/forms.test.tsx:138:17
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

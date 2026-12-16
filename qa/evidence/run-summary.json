@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-03",
+  "branch": "frontend-integration",
+  "pre_qa_commit": "004205c",
+  "synthetic_only": true,
+  "python": {"tests": 97, "passed": 97, "failed": 0, "skipped": 0, "warnings": 1, "junit": "pytest.xml"},
+  "frontend": {"logic_tests": 4, "react_tests": 11, "passed": 15, "failed": 0, "junit": "components.xml", "build": "passed"},
+  "fixed_defects": 17,
+  "open_product_risks": ["OPEN-01: draft schema migration", "OPEN-02: interrupted operation recovery after reload"],
+  "browser": {
+    "environment": "Codex in-app Chromium, isolated localhost:8768",
+    "history_records": 28,
+    "pagination": [20, 8],
+    "result_viewport_widths": [320, 390, 768, 1440],
+    "download_formats": ["json", "csv", "pdf"],
+    "final_smoke_warning_or_error_logs": 0,
+    "automated_e2e_runner": false
+  },
+  "pdf": {"packages": 5, "pages": 11, "rendered": true, "visually_reviewed": true},
+  "limits": ["No clinical validation", "No load test", "No public deployment audit", "No full WCAG audit", "No other browsers or physical mobile devices", "No OS crash or disk-full test", "No remote CI run"]
+}

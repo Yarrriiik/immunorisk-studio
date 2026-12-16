@@ -1,0 +1,260 @@
+import { useState } from "react";
+import type { Snapshot, Input } from "./contracts";
+import { filled, changes } from "./logic";
+import { delta, magnitude, valueText } from "./presentation";
+
+export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
+  const reference = snapshot.input.reference.sofa,
+    warnings = (snapshot.quality.issues ?? []).filter(
+      (issue) => issue.severity === "warning",
+    );
+  return (
+    <section
+      className="snapshot-summary"
+      aria-label="Контекст сохранённого расчёта"
+    >
+      <dl className="snapshot-facts">
+        <div>
+          <dt>Цель модели</dt>
+          <dd>{snapshot.model.target_col}</dd>
+        </div>
+        <div>
+          <dt>Заполнено показателей</dt>
+          <dd>
+            {snapshot.quality.filled_count}{" "}
+            <small>из {snapshot.quality.total_count}</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Не заполнено в схеме</dt>
+          <dd>
+            {snapshot.quality.total_count - snapshot.quality.filled_count}
+          </dd>
+        </div>
+      </dl>
+      <p className="field-note">
+        Количество заполненных полей описывает вход, а не надёжность прогноза.
+      </p>
+      {snapshot.prediction.task === "regression" && reference != null && (
+        <div className="reference-comparison">
+          <span>
+            Наблюдаемая SOFA <b>{magnitude(reference)}</b>
+          </span>
+          <span>
+            Прогноз − наблюдаемая{" "}
+            <b>{delta(snapshot.prediction.value - reference)} баллы</b>
+          </span>
+          <p className="field-note">
+            Наблюдаемое значение задано отдельно и не является входным признаком
+            модели.
+          </p>
+        </div>
+      )}
+      {warnings.length > 0 && (
+        <details className="snapshot-warnings">
+          <summary>Примечания к входным данным · {warnings.length}</summary>
+          <ul>
+            {warnings.map((issue, index) => (
+              <li key={index}>
+                {issue.field && <b>{issue.field}: </b>}
+                {issue.message}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}
+export function SavedInputs({ values }: { values: Input["values"] }) {
+  const [query, setQuery] = useState(""),
+    [filter, setFilter] = useState<"all" | "filled" | "empty">("all"),
+    [page, setPage] = useState(0);
+  const entries = Object.entries(values).filter(
+    ([name, value]) =>
+      name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
+      (filter === "all" ||
+        (filter === "filled"
+          ? filled({ value }) > 0
+          : filled({ value }) === 0)),
+  );
+  const pages = Math.max(1, Math.ceil(entries.length / 24)),
+    index = Math.min(page, pages - 1);
+  return (
+    <section
+      className="saved-inputs"
+      aria-label="Показатели сохранённого снимка"
+    >
+      <h3>Входные показатели</h3>
+      <p className="field-note">
+        Значения, сохранённые при расчёте после проверки формата. Здесь показаны
+        только переданные поля.
+      </p>
+      <label className="search-field">
+        <span className="sr-only">Найти показатель в снимке</span>
+        <input
+          type="search"
+          value={query}
+          placeholder="Найти в сохранённом входе…"
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setPage(0);
+          }}
+        />
+      </label>
+      <div
+        className="feature-filters"
+        role="group"
+        aria-label="Фильтр сохранённых показателей"
+      >
+        {(
+          [
+            ["all", "Все"],
+            ["filled", "Со значением"],
+            ["empty", "Пропуски"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={filter === key}
+            onClick={() => {
+              setFilter(key);
+              setPage(0);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="field-note" role="status">
+        Найдено: {entries.length}. На странице:{" "}
+        {entries.slice(index * 24, (index + 1) * 24).length}.
+      </p>
+      {entries.length ? (
+        <table className="readout-table input-readout">
+          <caption className="sr-only">Сохранённые входные значения</caption>
+          <thead>
+            <tr>
+              <th scope="col">Показатель</th>
+              <th scope="col">Значение</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries
+              .slice(index * 24, (index + 1) * 24)
+              .map(([name, value]) => (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  <td>{valueText(value)}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>Показателей по этому фильтру нет.</p>
+      )}
+      {pages > 1 && (
+        <nav className="pagination" aria-label="Страницы сохранённого входа">
+          <button
+            className="secondary"
+            disabled={index === 0}
+            onClick={() => setPage(index - 1)}
+          >
+            Назад
+          </button>
+          <span>
+            {index + 1} / {pages}
+          </span>
+          <button
+            className="secondary"
+            disabled={index === pages - 1}
+            onClick={() => setPage(index + 1)}
+          >
+            Далее
+          </button>
+        </nav>
+      )}
+    </section>
+  );
+}
+export function InputChanges({
+  before,
+  after,
+  normalized,
+  names,
+}: {
+  before: Input["values"];
+  after: Input["values"];
+  normalized: boolean;
+  names?: string[];
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const changed = names ?? changes(before, after),
+    visible = expanded ? changed : changed.slice(0, 12);
+  return (
+    <section className="input-changes" aria-label="Изменённые показатели">
+      <div className="section-heading">
+        <h3>Что изменилось во входе</h3>
+        <span>{changed.length}</span>
+      </div>
+      <p className="field-note">
+        {normalized
+          ? "Сопоставлены значения после нормализации, использованные для двух расчётов."
+          : "Правки формы до пересчёта. Числовой формат будет проверен при расчёте."}
+      </p>
+      {changed.length === 0 ? (
+        <p>Изменений показателей нет.</p>
+      ) : (
+        <>
+          <div
+            className="readout-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Таблица изменений входа"
+          >
+            <table className="readout-table">
+              <caption className="sr-only">Изменённые входные значения</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Показатель</th>
+                  <th scope="col">Было</th>
+                  <th scope="col">Стало</th>
+                  <th scope="col">Разница</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((name) => {
+                  const a = before[name],
+                    b = after[name];
+                  return (
+                    <tr key={name}>
+                      <th scope="row">{name}</th>
+                      <td>{valueText(a, Object.hasOwn(before, name))}</td>
+                      <td>{valueText(b, Object.hasOwn(after, name))}</td>
+                      <td>
+                        {typeof a === "number" && typeof b === "number"
+                          ? delta(b - a)
+                          : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {changed.length > 12 && (
+            <button
+              className="text-link"
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded
+                ? "Свернуть список"
+                : `Показать все изменения (${changed.length})`}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

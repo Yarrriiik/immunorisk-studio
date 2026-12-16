@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="11" failures="0" errors="0" time="3.4822299">
+    <testsuite name="tests/app.test.tsx" timestamp="2026-10-03T10:22:26.119Z" hostname="localhost" tests="5" failures="0" errors="0" skipped="0" time="2.6482577">
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; a draft conflict keeps the edited form open instead of silently navigating away" time="0.3940336">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; does not offer a new demo session while restoring an existing login" time="0.0116323">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; warns before a reload can discard an edit still awaiting autosave" time="0.0974987">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; editing a result copy restores the server version before saving it" time="1.0127593">
+        </testcase>
+        <testcase classname="tests/app.test.tsx" name="Draft lifecycle after direct links and refresh &gt; opening an unchanged existing draft does not write a new version" time="1.1306336">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/forms.test.tsx" timestamp="2026-10-03T10:22:26.122Z" hostname="localhost" tests="6" failures="0" errors="0" skipped="0" time="0.8339722">
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; a failed replacement file cannot leave the previously uploaded file selected" time="0.1430456">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; prevents source edits and applying the previous preview during a new request" time="0.1335223">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; a failed repeat cannot leave the previous successful preview applicable" time="0.1255788">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="Import product safeguards &gt; changing content invalidates an already completed preview" time="0.0631883">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="adding an early schema field opens the page containing it, even after 25 active fields" time="0.3557484">
+        </testcase>
+        <testcase classname="tests/forms.test.tsx" name="modal has an accessible name and restores the invoking control&apos;s focus" time="0.0116503">
+        </testcase>
+    </testsuite>
+</testsuites>

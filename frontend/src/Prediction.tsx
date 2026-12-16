@@ -1,0 +1,287 @@
+import type { Prediction as Answer } from "./contracts";
+import { regressionScale } from "./logic";
+import { number, magnitude, delta, percent } from "./presentation";
+export { number } from "./presentation";
+export function answerText(p: Answer) {
+  return p.task === "regression"
+    ? `${magnitude(p.value)} SOFA`
+    : `Класс ${p.predicted_label}`;
+}
+function ProbabilityBar({
+  label,
+  probability,
+  threshold,
+}: {
+  label: string;
+  probability: number;
+  threshold?: number;
+}) {
+  return (
+    <div className="probability-row">
+      <div>
+        <span>{label}</span>
+        <b>{percent(probability)}</b>
+      </div>
+      <div
+        className="probability-track"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={probability * 100}
+        aria-valuetext={percent(probability)}
+      >
+        <span
+          className="probability-fill"
+          style={{ width: `${probability * 100}%` }}
+        />
+        {threshold !== undefined && (
+          <span
+            className="probability-threshold"
+            style={{ left: `${threshold * 100}%` }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+export function Prediction({
+  answer,
+  compact = false,
+}: {
+  answer: Answer;
+  compact?: boolean;
+}) {
+  if (answer.task === "regression")
+    return (
+      <div className="regression-answer">
+        <div className={compact ? "compare-number" : "result-value"}>
+          {magnitude(answer.value)}
+        </div>
+        <div className="result-unit">SOFA · баллы · прогноз модели</div>
+      </div>
+    );
+  const probabilities =
+    answer.task === "classification"
+      ? [
+          { label: 0, probability: 1 - answer.positive_probability },
+          { label: 1, probability: answer.positive_probability },
+        ]
+      : answer.probabilities;
+  return (
+    <div className="class-answer">
+      <span className="label">ПРЕДСКАЗАННЫЙ КЛАСС</span>
+      <div className={compact ? "compare-number" : "class-value"}>
+        Класс {answer.predicted_label}
+      </div>
+      <div className="probabilities">
+        {probabilities.map((p) => (
+          <ProbabilityBar
+            key={`${typeof p.label}:${p.label}`}
+            label={`Класс ${p.label}`}
+            probability={p.probability}
+          />
+        ))}
+      </div>
+      <p className="field-note">
+        {answer.task === "classification"
+          ? `0 — нет резистентности; 1 — резистентность. Класс 1 выбирается при вероятности не ниже ${percent(answer.threshold)}. Порог относится к решению модели.`
+          : "Вероятности показаны для всех исходных меток классов. Их предметная интерпретация требует подтверждения."}
+      </p>
+    </div>
+  );
+}
+export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
+  if (before.task === "regression" && after.task === "regression") {
+    const scale = regressionScale(before.value, after.value),
+      difference = after.value - before.value;
+    return (
+      <section
+        className="pair-plot comparison-outcome"
+        aria-label="Разница ответов модели"
+      >
+        <div className="difference-heading">
+          <span className="label">СЦЕНАРИЙ − ИСХОДНЫЙ</span>
+          <strong>
+            {delta(difference)} <small>баллы SOFA</small>
+          </strong>
+        </div>
+        <p>
+          {difference === 0
+            ? "Ответ модели не изменился."
+            : "Числовая разница двух прогнозов."}
+        </p>
+        <dl className="comparison-values">
+          <div>
+            <dt>01 / Исходный</dt>
+            <dd>
+              {magnitude(before.value)} <small>SOFA</small>
+            </dd>
+          </div>
+          <div>
+            <dt>02 / Сценарий</dt>
+            <dd>
+              {magnitude(after.value)} <small>SOFA</small>
+            </dd>
+          </div>
+        </dl>
+        <svg
+          viewBox="0 0 600 150"
+          role="img"
+          aria-label={`Исходный ответ ${magnitude(before.value)}, сценарий ${magnitude(after.value)} SOFA`}
+        >
+          <line x1="60" y1="65" x2="540" y2="65" className="plot-axis" />
+          <line
+            x1={scale.x(before.value)}
+            y1="65"
+            x2={scale.x(after.value)}
+            y2="65"
+            className="plot-link"
+          />
+          <circle
+            cx={scale.x(before.value)}
+            cy="65"
+            r="10"
+            className="plot-baseline"
+          />
+          <circle
+            cx={scale.x(after.value)}
+            cy="65"
+            r="5"
+            className="plot-candidate"
+          />
+          <text x={scale.x(before.value)} y="30" textAnchor="middle">
+            01 / {magnitude(before.value)}
+          </text>
+          <text x={scale.x(after.value)} y="102" textAnchor="middle">
+            02 / {magnitude(after.value)}
+          </text>
+          <text x="60" y="140">
+            {number(scale.lo)}
+          </text>
+          <text x="540" y="140" textAnchor="end">
+            {number(scale.hi)}
+          </text>
+        </svg>
+        <div className="plot-legend">
+          <span>01 — исходный</span>
+          <span>02 — сценарий</span>
+        </div>
+        <p className="field-note">
+          Шкала подстроена под два ответа. Клинические пороги не показаны.
+          Разница рассчитана до округления.
+        </p>
+      </section>
+    );
+  }
+  if (before.task === "classification" && after.task === "classification")
+    return (
+      <section
+        className="pair-plot comparison-outcome"
+        aria-label="Разница вероятностей"
+      >
+        <div className="difference-heading">
+          <span className="label">ВЕРОЯТНОСТЬ КЛАССА 1</span>
+          <strong>
+            {delta(
+              (after.positive_probability - before.positive_probability) * 100,
+            )}{" "}
+            <small>п.п.</small>
+          </strong>
+        </div>
+        <p>
+          Класс {before.predicted_label} → класс {after.predicted_label} ·{" "}
+          {before.predicted_label === after.predicted_label
+            ? "решение модели не изменилось"
+            : "решение модели изменилось"}
+        </p>
+        <div className="probability-comparison">
+          <ProbabilityBar
+            label="Исходный анализ"
+            probability={before.positive_probability}
+            threshold={before.threshold}
+          />
+          <ProbabilityBar
+            label="Сценарий"
+            probability={after.positive_probability}
+            threshold={after.threshold}
+          />
+        </div>
+        <p className="field-note">
+          Вертикальная отметка — порог решения. Исходный:{" "}
+          {percent(before.threshold)}; сценарий: {percent(after.threshold)}.
+          Разница выражена в процентных пунктах, до округления вероятностей.
+        </p>
+      </section>
+    );
+  if (before.task === "multiclass" && after.task === "multiclass") {
+    const labels = [
+      ...new Set(
+        [...before.probabilities, ...after.probabilities].map(
+          (pair) => pair.label,
+        ),
+      ),
+    ];
+    return (
+      <section
+        className="pair-plot comparison-outcome"
+        aria-label="Сравнение распределений классов"
+      >
+        <span className="label">ВЕРОЯТНОСТИ ПО КЛАССАМ</span>
+        <h3>
+          Класс {before.predicted_label} → класс {after.predicted_label}
+        </h3>
+        <p>
+          {before.predicted_label === after.predicted_label
+            ? "Предсказанный класс не изменился."
+            : "Предсказанный класс изменился."}
+        </p>
+        <div
+          className="readout-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Таблица вероятностей классов"
+        >
+          <table className="readout-table">
+            <caption>Разница вероятностей: сценарий − исходный, п.п.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Класс</th>
+                <th scope="col">Исходный</th>
+                <th scope="col">Сценарий</th>
+                <th scope="col">Разница</th>
+              </tr>
+            </thead>
+            <tbody>
+              {labels.map((label) => {
+                const a = before.probabilities.find(
+                    (pair) => pair.label === label,
+                  ),
+                  b = after.probabilities.find((pair) => pair.label === label);
+                return (
+                  <tr key={`${typeof label}:${label}`}>
+                    <th scope="row">{label}</th>
+                    <td>{a ? percent(a.probability) : "Нет в снимке"}</td>
+                    <td>{b ? percent(b.probability) : "Нет в снимке"}</td>
+                    <td>
+                      {a && b
+                        ? `${delta((b.probability - a.probability) * 100)} п.п.`
+                        : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="field-note">
+          Использованы исходные метки модели, без медицинской расшифровки.
+          Разницы рассчитаны до округления вероятностей.
+        </p>
+      </section>
+    );
+  }
+  return (
+    <p role="status">Ответы разных типов нельзя сопоставить на одной шкале.</p>
+  );
+}

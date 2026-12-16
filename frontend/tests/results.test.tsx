@@ -1,0 +1,275 @@
+import { describe, it, expect } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Prediction, PairPlot } from "../src/Prediction";
+import { SavedInputs, InputChanges, SnapshotSummary } from "../src/Results";
+import { delta, percent, valueText } from "../src/presentation";
+import type {
+  Binary,
+  Regression,
+  Snapshot,
+  Multiclass,
+} from "../src/contracts";
+
+const regression = (value: number): Regression => ({
+  task: "regression",
+  value,
+  unit: "баллы",
+});
+const binary = (p: number, threshold = 0.5): Binary => ({
+  task: "classification",
+  positive_probability: p,
+  predicted_label: p >= threshold ? 1 : 0,
+  threshold,
+  source_class_labels: [0, 1],
+});
+const multi = (
+  pairs: Array<[string | number, number]>,
+  label: string | number,
+): Multiclass => ({
+  task: "multiclass",
+  predicted_label: label,
+  probabilities: pairs.map(([label, probability]) => ({ label, probability })),
+  top3: [],
+});
+
+describe("readable saved results", () => {
+  it("preserves saved input precision while rounding prediction differences separately", () => {
+    expect(valueText(1.23456789)).toBe("1,23456789");
+    expect(valueText(1e-7)).toBe("1e-7");
+    expect(delta(1.23456789)).toBe("+1,23");
+  });
+  it("keeps the direction of tiny nonzero differences and true zeros", () => {
+    expect(delta(0)).toBe("0");
+    expect(delta(-0)).toBe("0");
+    expect(delta(0.001)).toBe("+<0,01");
+    expect(delta(-0.001)).toBe("−<0,01");
+    expect(delta(1.25)).toBe("+1,25");
+    expect(delta(-1.25)).toBe("−1,25");
+  });
+  it("does not round a nonzero probability to zero or a noncertain probability to certainty", () => {
+    expect(percent(0)).toBe("0%");
+    expect(percent(1)).toBe("100%");
+    expect(percent(0.0000001)).toBe("<0,01%");
+    expect(percent(0.9999999)).toBe(">99,99%");
+    expect(percent(0.125)).toBe("12,5%");
+  });
+  it("shows both binary probabilities and the decision threshold accessibly", () => {
+    render(<Prediction answer={binary(0.3, 0.4)} />);
+    expect(
+      screen
+        .getByRole("meter", { name: "Класс 0" })
+        .getAttribute("aria-valuenow"),
+    ).toBe("70");
+    expect(
+      screen
+        .getByRole("meter", { name: "Класс 1" })
+        .getAttribute("aria-valuetext"),
+    ).toBe("30%");
+    expect(screen.getByText(/не ниже 40%/)).toBeTruthy();
+  });
+  it("shows every supplied multiclass probability, beyond top three", () => {
+    render(
+      <Prediction
+        answer={multi(
+          [
+            ["A", 0.4],
+            ["B", 0.3],
+            ["C", 0.2],
+            ["D", 0.1],
+          ],
+          "A",
+        )}
+      />,
+    );
+    expect(screen.getAllByRole("meter")).toHaveLength(4);
+    expect(
+      screen
+        .getByRole("meter", { name: "Класс D" })
+        .getAttribute("aria-valuetext"),
+    ).toBe("10%");
+  });
+  it("makes equal regression answers explicit while preserving both plotted observations", () => {
+    render(<PairPlot before={regression(-2)} after={regression(-2)} />);
+    expect(screen.getByText("Ответ модели не изменился.")).toBeTruthy();
+    const svg = screen.getByRole("img", {
+      name: /Исходный ответ -2, сценарий -2/,
+    });
+    expect(svg.querySelectorAll("circle")).toHaveLength(2);
+    expect(screen.getByText("0", { selector: "strong" })).toBeTruthy();
+  });
+  it("calculates a signed scenario-minus-baseline difference for negative regression values", () => {
+    render(<PairPlot before={regression(-3)} after={regression(-1.5)} />);
+    expect(
+      screen.getByText("+1,5", { exact: false, selector: "strong" }),
+    ).toBeTruthy();
+  });
+  it("compares binary probabilities in percentage points with each snapshot's threshold", () => {
+    render(<PairPlot before={binary(0.2, 0.4)} after={binary(0.6, 0.55)} />);
+    expect(
+      screen.getByText("+40", { exact: false, selector: "strong" }),
+    ).toBeTruthy();
+    expect(screen.getByText(/Класс 0 → класс 1/)).toBeTruthy();
+    expect(screen.getByText(/Исходный: 40%; сценарий: 55%/)).toBeTruthy();
+  });
+  it("joins multiclass snapshots by label, not position, and never invents absent probabilities", () => {
+    render(
+      <PairPlot
+        before={multi(
+          [
+            ["A", 0.8],
+            ["B", 0.2],
+          ],
+          "A",
+        )}
+        after={multi(
+          [
+            ["B", 0.5],
+            ["A", 0.4],
+            ["C", 0.1],
+          ],
+          "B",
+        )}
+      />,
+    );
+    const table = screen.getByRole("table");
+    const a = within(table)
+      .getByRole("rowheader", { name: "A" })
+      .closest("tr")!;
+    expect(a.textContent).toContain("80%40%−40 п.п.");
+    const c = within(table)
+      .getByRole("rowheader", { name: "C" })
+      .closest("tr")!;
+    expect(c.textContent).toContain("Нет в снимке10%—");
+  });
+  it("keeps numeric and string class labels distinct in historical snapshots", () => {
+    render(
+      <PairPlot
+        before={multi(
+          [
+            [1, 0.7],
+            ["1", 0.3],
+          ],
+          1,
+        )}
+        after={multi(
+          [
+            ["1", 0.8],
+            [1, 0.2],
+          ],
+          "1",
+        )}
+      />,
+    );
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain("70%20%−50 п.п.");
+    expect(rows[1].textContent).toContain("30%80%+50 п.п.");
+  });
+  it("does not compare different prediction tasks on a common scale", () => {
+    render(<PairPlot before={regression(2)} after={binary(0.5)} />);
+    expect(screen.getByRole("status").textContent).toContain("разных типов");
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+  it("filters saved inputs without treating zero as a missing value and searches Cyrillic names", async () => {
+    render(
+      <SavedInputs
+        values={{ Возраст: 0, Давление: 120, Пусто: null, Пробел: " " }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Со значением" }));
+    expect(screen.getByRole("rowheader", { name: "Возраст" })).toBeTruthy();
+    expect(screen.queryByRole("rowheader", { name: "Пусто" })).toBeNull();
+    await userEvent.type(screen.getByRole("searchbox"), "ВОЗРАСТ");
+    expect(screen.getByRole("status").textContent).toContain("Найдено: 1");
+    await userEvent.clear(screen.getByRole("searchbox"));
+    await userEvent.click(screen.getByRole("button", { name: "Пропуски" }));
+    expect(
+      screen.getAllByRole("rowheader").map((el) => el.textContent),
+    ).toEqual(["Пусто", "Пробел"]);
+  });
+  it("paginates long saved inputs and resets the page when a filter changes", async () => {
+    render(
+      <SavedInputs
+        values={Object.fromEntries(
+          Array.from({ length: 25 }, (_, i) => [`Поле-${i}`, i]),
+        )}
+      />,
+    );
+    expect(screen.getAllByRole("rowheader")).toHaveLength(24);
+    await userEvent.click(screen.getByRole("button", { name: "Далее" }));
+    expect(screen.getAllByRole("rowheader")).toHaveLength(1);
+    expect(screen.getByRole("rowheader", { name: "Поле-24" })).toBeTruthy();
+    await userEvent.type(screen.getByRole("searchbox"), "Поле-0");
+    expect(screen.getByRole("rowheader", { name: "Поле-0" })).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+  it("distinguishes absent, missing, categorical and numeric changes", () => {
+    render(
+      <InputChanges
+        before={{ Ноль: 0, Удалён: 1, Категория: "A", Пропуск: 2 }}
+        after={{ Ноль: 2, Добавлен: 3, Категория: "B", Пропуск: null }}
+        normalized
+      />,
+    );
+    const row = (name: string) =>
+      screen.getByRole("rowheader", { name }).closest("tr")!.textContent;
+    expect(row("Ноль")).toContain("02+2");
+    expect(row("Удалён")).toContain("1Не передано—");
+    expect(row("Добавлен")).toContain("Не передано3—");
+    expect(row("Пропуск")).toContain("2Пропуск—");
+    expect(row("Категория")).toContain("AB—");
+  });
+  it("uses the server's normalized change list instead of raw decimal-comma edits", () => {
+    render(
+      <InputChanges
+        before={{ Возраст: 2.5 }}
+        after={{ Возраст: 2.5 }}
+        normalized
+        names={[]}
+      />,
+    );
+    expect(screen.getByText("Изменений показателей нет.")).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+  it("lets the user reveal all changes without a huge default table", async () => {
+    render(
+      <InputChanges
+        before={{}}
+        after={Object.fromEntries(
+          Array.from({ length: 13 }, (_, i) => [`Поле-${i}`, i]),
+        )}
+        normalized={false}
+      />,
+    );
+    expect(screen.getAllByRole("rowheader")).toHaveLength(12);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Показать все изменения (13)" }),
+    );
+    expect(screen.getAllByRole("rowheader")).toHaveLength(13);
+  });
+  it("preserves a zero observed reference separately from model inputs and exposes warnings", async () => {
+    const snapshot = {
+      input: { reference: { sofa: 0 } },
+      model: { target_col: "SOFA" },
+      prediction: regression(2.5),
+      quality: {
+        filled_count: 1,
+        total_count: 74,
+        issues: [
+          { severity: "warning", field: null, message: "Неполный профиль" },
+        ],
+      },
+    } as Snapshot;
+    render(<SnapshotSummary snapshot={snapshot} />);
+    expect(screen.getByText(/Наблюдаемая SOFA/).textContent).toContain("0");
+    expect(screen.getByText(/Прогноз − наблюдаемая/).textContent).toContain(
+      "+2,5",
+    );
+    expect(
+      screen.getByText("Не заполнено в схеме").nextElementSibling?.textContent,
+    ).toBe("73");
+    await userEvent.click(screen.getByText("Примечания к входным данным · 1"));
+    expect(screen.getByText("Неполный профиль")).toBeTruthy();
+  });
+});

@@ -1,0 +1,21 @@
+﻿analysis_id,kind,case_id,cohort,created_at,model_id,section,name,value
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,Возраст,4.03
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,Шкала Глазго,8.17
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,HGB Гемоглобин,6.45
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,HCT Гематокрит,5.36
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCV Средний объем эритроцитов,3.45
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCH Среднее содержание гемоглобина в эритр.,9.34
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCHC Средняя концентрация гемоглобина в эритр.,7.11
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.,9.58
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,output,Шкала SOFA,"{""task"": ""regression"", ""value"": 6.332305724046921, ""unit"": ""баллы""}"
+67b4fc477fe78eface6a4e892ea0f37d,baseline,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:30:55.003578+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,reference,SOFA,
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,Возраст,65.5
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,Шкала Глазго,8.17
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,HGB Гемоглобин,6.45
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,HCT Гематокрит,5.36
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCV Средний объем эритроцитов,3.45
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCH Среднее содержание гемоглобина в эритр.,9.34
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,MCHC Средняя концентрация гемоглобина в эритр.,7.11
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,input,RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.,9.58
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,output,Шкала SOFA,"{""task"": ""regression"", ""value"": 6.005179233852025, ""unit"": ""баллы""}"
+150e41baeaefe29cd9ae417b11349eea,scenario,DEMO-SEPSIS-MINIMAL,sepsis,2026-12-16T10:31:12.737116+00:00,2bc5cb1184c1d17540a8fdb1c5df79e7b0fb18ee3cf85cfc9ffa7e4bf2a479c2,reference,SOFA,
