@@ -1,5 +1,7 @@
 """Run the integrated, local-first web application from any current directory."""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -7,6 +9,25 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
+
+
+def check_frontend(frontend):
+    dist = frontend / "dist"
+    if not (dist / "index.html").is_file():
+        raise ValueError("Интерфейс не собран.")
+    try:
+        expected = json.loads((dist / "sources.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("Не удалось проверить версию интерфейса.") from exc
+    files = [frontend / name for name in (
+        "index.html", "package.json", "package-lock.json", "vite.config.ts", "tsconfig.json"
+    )]
+    for folder in ("src", "public"):
+        files.extend(p for p in (frontend / folder).rglob("*") if p.is_file())
+    actual = {p.relative_to(frontend).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in files if p.is_file()}
+    if not actual or actual != expected:
+        raise ValueError("Сборка интерфейса не соответствует исходным файлам.")
 
 
 def main():
@@ -27,8 +48,10 @@ def main():
             parser.error("Node.js/npm is not on PATH. Install Node.js 22.12+ or 24+.")
         subprocess.run([npm, "ci"], cwd=ROOT / "frontend", check=True)
         subprocess.run([npm, "run", "build"], cwd=ROOT / "frontend", check=True)
-    if not (ROOT / "frontend" / "dist" / "index.html").is_file():
-        parser.error("Frontend is not built. Run with --build or run npm ci and npm run build in frontend/.")
+    try:
+        check_frontend(ROOT / "frontend")
+    except (OSError, ValueError) as exc:
+        parser.error(f"{exc} Выполните python run_web.py --build")
     if not 1<=args.port<=65535:
         parser.error("Port must be between 1 and 65535.")
     try:

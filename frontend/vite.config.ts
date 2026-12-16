@@ -1,7 +1,57 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+
+// Use content, not modification times: archives can reset file timestamps.
+function sourceHashes(root: string) {
+  const files = [
+    "index.html",
+    "package.json",
+    "package-lock.json",
+    "vite.config.ts",
+    "tsconfig.json",
+  ];
+  for (const dir of ["src", "public"]) {
+    for (const entry of readdirSync(join(root, dir), {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      if (entry.isFile()) {
+        files.push(
+          relative(root, join(entry.parentPath, entry.name))
+            .split(sep)
+            .join("/"),
+        );
+      }
+    }
+  }
+  return Object.fromEntries(
+    files.sort().map((file) => [
+      file,
+      createHash("sha256")
+        .update(readFileSync(join(root, file)))
+        .digest("hex"),
+    ]),
+  );
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "studio-build-sources",
+      apply: "build",
+      buildStart() {
+        this.emitFile({
+          type: "asset",
+          fileName: "sources.json",
+          source: JSON.stringify(sourceHashes(process.cwd())),
+        });
+      },
+    },
+  ],
   server: {
     strictPort: true,
     proxy: {
