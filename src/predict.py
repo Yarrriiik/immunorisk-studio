@@ -13,7 +13,7 @@ import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRegressor
 
 from src.cohorts.targets import get_cohort_config
-from src.pipeline.feature_cleaning import make_unique_columns, sanitize_for_catboost
+from src.pipeline.feature_cleaning import sanitize_for_catboost
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +79,13 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def _binary_threshold(metrics: dict[str, Any]) -> float:
+    value = metrics.get("best_thr", 0.5)
+    if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 <= value <= 1:
+        raise ArtifactError("Порог best_thr должен быть числом от 0 до 1.")
+    return float(value)
+
+
 def _validate_meta(meta: dict[str, Any], requested_cohort: str) -> None:
     required = {"cohort", "task", "target_col", "features", "cat_features"}
     missing = sorted(required - meta.keys())
@@ -141,6 +148,8 @@ def _load_artifacts_cached(
 
     model_path = art_dir / "model.cbm"
     task = str(meta["task"])
+    if task == "classification":
+        _binary_threshold(metrics)
     model = CatBoostRegressor() if task == "regression" else CatBoostClassifier()
     try:
         model.load_model(str(model_path))
@@ -149,6 +158,10 @@ def _load_artifacts_cached(
     model_features = list(getattr(model, "feature_names_", []) or [])
     if model_features and model_features != meta["features"]:
         raise ArtifactError("Порядок признаков model.cbm не совпадает с meta.json")
+    categorical = set(meta["cat_features"])
+    expected_indices = [i for i, name in enumerate(meta["features"]) if name in categorical]
+    if model.get_cat_feature_indices() != expected_indices:
+        raise ArtifactError("Типы признаков model.cbm не совпадают с meta.json")
 
     try:
         config_minimum = get_cohort_config(cohort).min_present_features
@@ -185,25 +198,58 @@ def load_artifacts(cohort: str, artifacts_dir: Path = ARTIFACTS_DIR) -> Artifact
     return _load_artifacts_cached(cohort, str(Path(artifacts_dir).resolve()), *mtimes)
 
 
-def validate_input(df_raw: pd.DataFrame, meta: Artifacts) -> InputValidation:
+def _parse_number(value: str) -> float:
+    # Match the web input parser, including small fractions rounded to 0 by pd.to_numeric.
+    try:
+        return float(value.replace(",", "."))
+    except ValueError:
+        return np.nan
+
+
+def _aligned_input(df_raw: pd.DataFrame, meta: Artifacts) -> tuple[pd.DataFrame, InputValidation]:
     if not isinstance(df_raw, pd.DataFrame):
         raise InputDataError("Входные данные должны быть таблицей pandas.DataFrame")
     if df_raw.empty:
         raise InputDataError("Входная таблица не содержит строк")
 
-    columns = make_unique_columns(df_raw.columns)
+    columns = df_raw.columns.map(str)
+    if not columns.is_unique:
+        duplicates = columns[columns.duplicated()].unique()
+        raise InputDataError(f"Повторяются названия столбцов: {', '.join(duplicates[:10])}")
     present = [name for name in meta.features if name in columns]
     missing = [name for name in meta.features if name not in columns]
     extra = [name for name in columns if name not in meta.features]
-    aligned = df_raw.copy()
-    aligned.columns = columns
-    populated = aligned.reindex(columns=meta.features).notna().sum(axis=1).astype(int).tolist()
+    aligned = df_raw.set_axis(columns, axis=1).reindex(columns=meta.features)
+    categorical = set(meta.cat_features)
+    # Count usable values before CatBoost replaces missing categories with "NA".
+    for name in present:
+        series = aligned[name]
+        if name in categorical:
+            aligned[name] = series.astype("string").str.strip().replace("", pd.NA)
+            continue
+        if pd.api.types.is_numeric_dtype(series) and series.dtype.kind in "iuf":
+            numbers = series.to_numpy(dtype=float, na_value=np.nan)
+            invalid = np.isinf(numbers)
+        else:
+            text = series.astype("string").str.strip().replace("", pd.NA)
+            parsed = text.map(_parse_number, na_action="ignore")
+            numbers = parsed.to_numpy(dtype=float, na_value=np.nan)
+            invalid = text.notna().to_numpy() & ~np.isfinite(numbers)
+        if invalid.any():
+            rows = np.flatnonzero(invalid)[:10].tolist()
+            raise InputDataError(f"Столбец «{name}», строки {rows}: требуется конечное число.")
+        aligned[name] = numbers
+    populated = aligned.notna().sum(axis=1).astype(int).tolist()
     warnings: list[str] = []
     if missing:
         warnings.append(f"Отсутствующие признаки заполнены пропусками: {len(missing)}")
     if extra:
         warnings.append(f"Лишние признаки проигнорированы: {len(extra)}")
-    return InputValidation(missing, extra, present, populated, meta.min_present_features, warnings)
+    return aligned, InputValidation(missing, extra, present, populated, meta.min_present_features, warnings)
+
+
+def validate_input(df_raw: pd.DataFrame, meta: Artifacts) -> InputValidation:
+    return _aligned_input(df_raw, meta)[1]
 
 
 def prepare_features(
@@ -212,7 +258,7 @@ def prepare_features(
     *,
     strict_missing: bool = False,
 ) -> tuple[pd.DataFrame, InputValidation]:
-    validation = validate_input(df_raw, meta)
+    X, validation = _aligned_input(df_raw, meta)
     if strict_missing and validation.missing_columns:
         preview = ", ".join(validation.missing_columns[:10])
         raise InputDataError(
@@ -224,13 +270,6 @@ def prepare_features(
             f"Строки {bad_rows[:10]} содержат меньше {meta.min_present_features} заполненных признаков"
         )
 
-    df = df_raw.copy()
-    df.columns = make_unique_columns(df.columns)
-    X = df.reindex(columns=meta.features).copy()
-    cat_set = set(meta.cat_features)
-    for column in X.columns:
-        if column not in cat_set:
-            X[column] = pd.to_numeric(X[column], errors="coerce")
     return sanitize_for_catboost(X, meta.cat_features), validation
 
 
@@ -269,7 +308,7 @@ def predict_df(
     if art.task == "classification":
         positive_index = classes.index(1) if 1 in classes else (classes.index("1") if "1" in classes else 1)
         positive_proba = proba[:, positive_index].reshape(-1)
-        threshold = float(art.metrics.get("best_thr", 0.5))
+        threshold = _binary_threshold(art.metrics)
         pred = (positive_proba >= threshold).astype(int)
         return {
             **common,

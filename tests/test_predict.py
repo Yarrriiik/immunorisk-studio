@@ -11,6 +11,7 @@ from src.predict import (
     load_artifacts,
     predict_df,
     prepare_features,
+    validate_input,
 )
 
 
@@ -49,8 +50,8 @@ def test_prepare_features_aligns_columns_and_coerces_numeric_values():
     assert list(frame.columns) == ["age", "sex", "value"]
     assert np.isnan(frame.loc[0, "age"])
     assert frame.loc[0, "sex"] == "NA"
-    # Decimal comma is invalid in a raw model column and is safely converted to NaN.
-    assert np.isnan(frame.loc[0, "value"])
+    assert frame.loc[0, "value"] == 12.5
+    assert validation.populated_per_row == [1]
     assert validation.missing_columns == ["age"]
     assert validation.extra_columns == ["extra"]
 
@@ -92,3 +93,52 @@ def test_committed_artifacts_load(cohort):
     loaded = load_artifacts(cohort)
     assert loaded.features
     assert set(loaded.cat_features).issubset(loaded.features)
+
+
+@pytest.mark.parametrize("value", ["abc", "inf", "-Infinity", np.inf, "NaN", True])
+def test_invalid_numeric_input_is_not_silently_counted(value):
+    with pytest.raises(InputDataError, match="age"):
+        prepare_features(pd.DataFrame([{"age": value, "value": 0}]), artifacts())
+
+
+def test_blank_values_do_not_satisfy_minimum_and_zero_survives():
+    df = pd.DataFrame([{"age": " ", "sex": "  "}, {"age": 0, "sex": pd.NA}])
+    assert validate_input(df, artifacts()).populated_per_row == [0, 1]
+    with pytest.raises(InputDataError, match=r"Строки \[0\]"):
+        prepare_features(df, artifacts())
+
+
+def test_mixed_numeric_column_preserves_tiny_value_and_missing_cells():
+    df = pd.DataFrame({"value": ["0,00000000000000001", pd.NA, "  "], "age": [0, 0, 0]})
+    frame, quality = prepare_features(df, artifacts())
+    assert frame["value"].iloc[0] == 1e-17
+    assert frame["value"].iloc[1:].isna().all()
+    assert quality.populated_per_row == [2, 1, 1]
+
+
+def test_duplicate_feature_is_ambiguous():
+    with pytest.raises(InputDataError, match="age"):
+        prepare_features(pd.DataFrame([[30, 50]], columns=["age", "age"]), artifacts())
+
+
+@pytest.mark.parametrize("cohort", ["sepsis", "peritonitis", "ihd", "il2_postcovid"])
+def test_real_model_ignores_column_order_and_preserves_input(cohort):
+    import json
+    root = Path(__file__).resolve().parents[1]
+    example = json.loads((root / "demo_cases" / f"{cohort}_minimal.json").read_text(encoding="utf-8"))
+    raw = pd.DataFrame([example])
+    original = raw.copy()
+    result = predict_df(cohort, raw)
+    reordered = predict_df(cohort, raw.iloc[:, ::-1])
+    pd.testing.assert_frame_equal(raw, original)
+    assert result["pred"] == reordered["pred"]
+    assert result.get("proba") == reordered.get("proba")
+
+
+@pytest.mark.parametrize("threshold", [-0.1, 1.5, "invalid", float("nan")])
+def test_invalid_saved_threshold_is_rejected(monkeypatch, threshold):
+    art = artifacts("classification", BinaryModel())
+    art.metrics["best_thr"] = threshold
+    monkeypatch.setattr("src.predict.load_artifacts", lambda *args, **kwargs: art)
+    with pytest.raises(ArtifactError, match="best_thr"):
+        predict_df("demo", pd.DataFrame([{"age": 0}]))
