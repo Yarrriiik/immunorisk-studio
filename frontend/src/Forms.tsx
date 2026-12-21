@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type {
   CohortSchema,
   Input,
@@ -15,7 +22,9 @@ export function Modal({
   title,
   close,
   children,
+  returnFocus,
 }: {
+  returnFocus?: RefObject<HTMLElement | null>;
   title: string;
   close: () => void;
   children: ReactNode;
@@ -23,13 +32,13 @@ export function Modal({
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
-    const previous = document.activeElement;
+    const previous = returnFocus?.current ?? document.activeElement;
     dialog.current?.showModal();
     return () => {
       dialog.current?.close();
       if (previous instanceof HTMLElement) previous.focus();
     };
-  }, []);
+  }, [returnFocus]);
   return (
     <dialog
       ref={dialog}

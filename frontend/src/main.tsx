@@ -89,6 +89,8 @@ export function App() {
     [preview, setPreview] = useState<ScenarioPreview | null>(null),
     [previewFingerprint, setPreviewFingerprint] = useState(""),
     [savedScenario, setSavedScenario] = useState<Analysis | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [pending, setPending] = useState(false),
     [error, setError] = useState(""),
     [issues, setIssues] = useState<Issue[]>([]),
@@ -110,6 +112,7 @@ export function App() {
   );
   // A first autosave assigns a server ID without changing the open editor.
   const [editorVersion, setEditorVersion] = useState(0);
+  const caseTrigger = useRef<HTMLButtonElement>(null);
   const caseIds = useRef<Record<string, string | null>>({});
   const caseCreation = useRef<{ id: string; signature: string } | null>(null);
   const [history, setHistory] = useState<AnalysisPage>({
@@ -400,6 +403,14 @@ export function App() {
   useEffect(() => {
     if (!booted || !session) return;
     let live = true;
+    setLoadError("");
+    const failLoad = (cause: unknown) => {
+      if (!live) return;
+      setDraftStatus("");
+      setLoadError(
+        cause instanceof Error ? cause.message : "Не удалось загрузить данные.",
+      );
+    };
     if (route.screen === "studio" && route.cohort) {
       const cohort = route.cohort;
       setLoaded(false);
@@ -454,9 +465,7 @@ export function App() {
                 : "Новый кейс",
           );
         })
-        .catch((e) => {
-          if (live) report(e);
-        });
+        .catch(failLoad);
     } else if (
       (route.screen === "result" || route.screen === "compare") &&
       route.id
@@ -489,14 +498,19 @@ export function App() {
             ),
           );
         })
-        .catch((e) => {
-          if (live) report(e);
-        });
+        .catch(failLoad);
     }
     return () => {
       live = false;
     };
-  }, [route.screen, route.id, route.cohort, booted, session?.user.username]);
+  }, [
+    route.screen,
+    route.id,
+    route.cohort,
+    booted,
+    session?.user.username,
+    loadAttempt,
+  ]);
 
   const historyUrl = (cursor?: string) => {
     const params = new URLSearchParams({ limit: "20" });
@@ -758,6 +772,31 @@ export function App() {
           : "Проверьте ошибки в профиле",
       );
     });
+  const loading = (message: string) => (
+    <section className="workspace">
+      {loadError ? (
+        <>
+          <p role="alert">{loadError}</p>
+          <div className="result-actions">
+            <button
+              className="primary"
+              onClick={() => setLoadAttempt((n) => n + 1)}
+            >
+              Повторить загрузку
+            </button>
+            <button
+              className="secondary"
+              onClick={() => go({ screen: "history" })}
+            >
+              К истории
+            </button>
+          </div>
+        </>
+      ) : (
+        <p role="status">{message}</p>
+      )}
+    </section>
+  );
   const nav = (active: string) => (
     <nav className="work-nav" aria-label="Разделы студии">
       <button
@@ -932,7 +971,7 @@ export function App() {
         <div className="sr-only" aria-live="polite">
           {pending ? "Выполняем запрос" : draftStatus}
         </div>
-        {error && (
+        {error && modal !== "login" && (
           <div className="global-error" role="alert">
             <p>{error}</p>
             <button onClick={() => setError("")} aria-label="Скрыть сообщение">
@@ -979,9 +1018,7 @@ export function App() {
         {route.screen === "studio" &&
           session &&
           (!schema || !input ? (
-            <section className="workspace">
-              <p role="status">Загружаем профиль…</p>
-            </section>
+            loading("Загружаем профиль…")
           ) : (
             <section className="workspace">
               <div className="work-top">
@@ -1061,6 +1098,7 @@ export function App() {
                     <button
                       className="secondary"
                       disabled={pending}
+                      ref={caseTrigger}
                       onClick={openCaseLibrary}
                     >
                       Кейсы / переключить
@@ -1247,9 +1285,7 @@ export function App() {
         {route.screen === "result" &&
           session &&
           (!result ? (
-            <section className="workspace">
-              <p role="status">Загружаем сохранённый снимок…</p>
-            </section>
+            loading("Загружаем сохранённый снимок…")
           ) : (
             <section className="workspace">
               <div className="work-top">
@@ -1349,9 +1385,7 @@ export function App() {
         {route.screen === "compare" &&
           session &&
           (!result || !candidate || !schema ? (
-            <section className="workspace">
-              <p role="status">Загружаем сравнение…</p>
-            </section>
+            loading("Загружаем сравнение…")
           ) : (
             <section className="workspace compare-workspace">
               <div className="work-top">
@@ -1710,6 +1744,7 @@ export function App() {
       {modal === "cases" && schema && input && (
         <Modal
           title="Кейсы и черновики"
+          returnFocus={caseTrigger}
           close={() => {
             if (!pending) setModal(null);
           }}
@@ -1811,7 +1846,11 @@ export function App() {
       {modal === "login" && (
         <Modal
           title={session ? "Аккаунт и сессия" : "Войти в студию"}
-          close={() => setModal(null)}
+          close={() => {
+            if (pending) return;
+            setError("");
+            setModal(null);
+          }}
         >
           {session && (
             <div className="account-summary">
