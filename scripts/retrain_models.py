@@ -97,8 +97,25 @@ def build_comparison(
         baseline_meta = read_meta(baseline_root, cohort)
         candidate_meta = read_meta(candidate_root, cohort)
         comparison = compare_metrics(baseline, candidate)
+        # Legacy bundles have no partition fingerprint. Their historical score
+        # cannot certify a different model evaluated on an unknown test set.
+        same_model = ((baseline_root / cohort / "model.cbm").read_bytes()
+                      == (candidate_root / cohort / "model.cbm").read_bytes())
+        split = baseline_meta.get("split", {})
+        other = candidate_meta.get("split", {})
+        source = baseline_meta.get("data_source", {}).get("sha256")
+        comparable = bool(
+            source and source == candidate_meta.get("data_source", {}).get("sha256")
+            and split.get("protocol") and split.get("protocol") == other.get("protocol")
+            and split.get("partition_sha256")
+            and split["partition_sha256"] == other.get("partition_sha256")
+        )
+        unchanged = same_model and all(item["baseline"] == item["candidate"] for item in comparison["checks"])
+        comparison["passed"] = comparison["passed"] and (comparable or unchanged)
         rows.append(
             {
+                "comparable_split": comparable,
+                "same_model": same_model,
                 "cohort": cohort,
                 "task": candidate["task"],
                 "schema_version": candidate.get("schema_version"),

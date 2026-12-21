@@ -106,3 +106,10 @@ def test_publication_rolls_back_every_rename(publication, monkeypatch, position)
     assert load_artifacts("sepsis", live).min_present_features == 1
     assert (reports / "summary.csv").read_bytes() == b"old"
     assert not (reports / "added.csv").exists()
+
+
+def test_new_model_cannot_pass_on_historical_scores_without_split(publication):
+    _, live, candidate, _ = publication
+    (candidate / "sepsis/model.cbm").write_bytes(b"different model")
+    result = retrain.build_comparison(live, candidate, ["sepsis"])
+    assert not result["passed"] and not result["cohorts"][0]["comparable_split"]
