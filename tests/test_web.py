@@ -373,3 +373,26 @@ def test_journal_cleanup_failure_does_not_hide_committed_analysis(tmp_path, monk
         assert store.get("owner", "analysis", analysis["id"]) == analysis
     assert store.recover_operation(*args)["calculation"] == result
     assert not list(store.journals.glob("*.json"))
+
+
+@pytest.mark.parametrize("missing", ["minimal", "extended", "both"])
+def test_optional_demo_files_do_not_block_manual_input_or_history(web, tmp_path, monkeypatch, missing):
+    _, client = web
+    inp = example(client)
+    directory = tmp_path / "demo_cases"
+    directory.mkdir()
+    if missing != "both":
+        other = "minimal" if missing == "extended" else "extended"
+        filename = f"sepsis_{other}.json"
+        (directory / filename).write_bytes((ROOT / "demo_cases" / filename).read_bytes())
+    else:
+        (directory / "sepsis_minimal.json").write_text("{}", encoding="utf-8")
+        (directory / "sepsis_extended.json").write_text("invalid", encoding="utf-8")
+    monkeypatch.setattr("src.web.app.ROOT", tmp_path)
+    examples = client.get("/api/v1/examples?cohort=sepsis").json()
+    assert [item["variant"] for item in examples] == ([] if missing == "both" else [other])
+    inp.update(case_id="MANUAL", values={"Возраст": 45})
+    result = run(client, inp)
+    assert result["snapshot"]["quality"]["profile_total_count"] == 8
+    assert client.get("/api/v1/analyses").json()["items"][0]["id"] == result["id"]
+    assert client.get(f"/api/v1/analyses/{result['id']}/export?format=pdf").content.startswith(b"%PDF")

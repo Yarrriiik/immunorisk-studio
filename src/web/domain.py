@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
 from src.predict import load_artifacts, predict_df, PredictionError
+from src.synthetic import VARIANTS
 from .models import Input
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,8 +91,8 @@ def normalize(inp: Input, artifacts):
         message = ("Заполните хотя бы один признак." if minimum == 1
                    else f"Минимальное число заполненных признаков: {minimum}.")
         issues.append(issue("insufficient_input", None, message))
-    example = json.loads((ROOT / "demo_cases" / f"{inp.cohort}_minimal.json").read_text(encoding="utf-8"))
-    profile = [k for k in example if k in fields]
+    # The minimal profile follows schema order. Manual inputs never require a demo file.
+    profile = list(fields)[:VARIANTS["minimal"]]
     if filled and len(filled) < len(fields):
         issues.append(issue("partial_input", None, "Пропуски передаются модели. Количество полей не является оценкой надёжности.", "warning"))
     normalized = inp.model_dump(); normalized["values"] = values

@@ -47,6 +47,11 @@ type Route = {
   id?: string;
   cohort?: Cohort["cohort"];
 };
+// Examples are optional. A failed request must not lock users out of their work.
+function loadExamples(cohort: Input["cohort"]) {
+  return api<Example[]>(`/examples?cohort=${cohort}`).catch(() => []);
+}
+
 function readRoute(): Route {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   if (
@@ -398,7 +403,7 @@ export function App() {
       setDraftStatus("Загружаем черновик…");
       Promise.all([
         api<CohortSchema>(`/cohorts/${cohort}/schema`),
-        api<Example[]>(`/examples?cohort=${cohort}`),
+        loadExamples(cohort),
         drafts.current[cohort] && versions.current[cohort] !== undefined
           ? Promise.resolve(null)
           : api<Draft>(`/drafts/${cohort}`).catch((e) => {
@@ -416,7 +421,16 @@ export function App() {
             caseIds.current[cohort] = d.id ?? null;
             savedDrafts.current[cohort] = fingerprint(d.input);
           }
-          const restored = cached ?? d?.input ?? clone(e[0].input);
+          const restored: Input = cached ??
+            d?.input ??
+            e[0]?.input ?? {
+              cohort,
+              case_id: "CASE-" + crypto.randomUUID().slice(0, 8),
+              contract_hash: s.contract_hash,
+              revision: 0,
+              values: {},
+              reference: { sofa: null },
+            };
           setInput(clone(restored));
           setSelected(
             Math.max(
@@ -428,7 +442,9 @@ export function App() {
           setDraftStatus(
             d || cached
               ? "Черновик восстановлен"
-              : "Синтетический пример загружен",
+              : e.length
+                ? "Синтетический пример загружен"
+                : "Новый кейс",
           );
         })
         .catch((e) => {
@@ -448,7 +464,7 @@ export function App() {
         .then(async (r) => {
           const [s, e, p] = await Promise.all([
             api<CohortSchema>(`/cohorts/${r.snapshot.input.cohort}/schema`),
-            api<Example[]>(`/examples?cohort=${r.snapshot.input.cohort}`),
+            loadExamples(r.snapshot.input.cohort),
             r.parent_id
               ? api<Analysis>(`/analyses/${r.parent_id}`)
               : Promise.resolve(null),
@@ -975,6 +991,14 @@ export function App() {
                     <p>Соберите вход для своей модели.</p>
                   </div>
                   {notice}
+                  {examples.length < 2 && (
+                    <p role="status">
+                      {examples.length
+                        ? "Доступен один учебный пример."
+                        : "Учебные примеры недоступны."}{" "}
+                      Можно ввести показатели вручную или импортировать файл.
+                    </p>
+                  )}
                   {needsMigration && (
                     <SchemaMigration
                       key={input.contract_hash}
@@ -1042,7 +1066,7 @@ export function App() {
                     </button>
                     <button
                       className="text-link"
-                      disabled={pending || needsMigration}
+                      disabled={pending || needsMigration || !examples.length}
                       onClick={() => setModal("examples")}
                     >
                       Синтетический пример ↗

@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from scripts.generate_synthetic_demo import build_record
+from src.synthetic import VARIANTS, build_record
 from src.predict import load_artifacts, predict_df
 from src.cohorts.targets import COHORT_TARGETS
 from src.pipeline.train_all import ARTIFACTS, REPORTS, train_many
@@ -81,7 +81,7 @@ def _verify_candidate(root: Path, cohort: str) -> None:
                   "input_contract", "class_labels", "schema_version", "trained_at"):
         if art.meta.get(field) != art.metrics.get(field):
             raise ValueError(f"{cohort}: metrics.json и meta.json расходятся по полю {field}")
-    for variant in ("minimal", "extended"):
+    for variant in VARIANTS:
         example = build_record(art.meta, variant)
         result = predict_df(cohort, pd.DataFrame([example]), root)
         json.dumps(result, allow_nan=False)

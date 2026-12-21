@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from src.synthetic import VARIANTS, read_example
 from auth_service import verify_password, hash_password
 from .domain import ROOT, NAMES, Problem, schema, identity, normalize, calculate, utcnow
 from .models import Input, Login, ScenarioInput, ScenarioSave, DraftWrite, ImportText, ImportSelection, ProfileUpdate, CohortName
@@ -121,12 +122,17 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
     @app.get("/api/v1/examples", response_model=list[dto.Example])
     def examples(cohort: CohortName):
         s = schema(cohort, artifacts)
-        known = {f["name"] for f in s["features"]}
+        meta = {"features": [f["name"] for f in s["features"]],
+                "cat_features": [f["name"] for f in s["features"] if f["type"] == "categorical"]}
         result = []
-        for variant in ("minimal", "extended"):
-            source = json.loads((ROOT / "demo_cases" / f"{cohort}_{variant}.json").read_text(encoding="utf-8"))
+        for variant in VARIANTS:
+            try:
+                values = read_example(ROOT / "demo_cases", cohort, variant, meta)
+            except ValueError as exc:
+                log.warning("%s", exc)
+                continue
             result.append({"id": f"{cohort}-{variant}", "synthetic": True, "title": "Синтетический пример · " + ("основной" if variant=="minimal" else "расширенный"), "variant": variant,
-                           "input": {"cohort": cohort, "case_id": f"DEMO-{cohort.upper()}-{variant.upper()}", "contract_hash": s["contract_hash"], "revision": 0, "reference": {"sofa": None}, "values": {k:v for k,v in source.items() if k in known}}})
+                           "input": {"cohort": cohort, "case_id": f"DEMO-{cohort.upper()}-{variant.upper()}", "contract_hash": s["contract_hash"], "revision": 0, "reference": {"sofa": None}, "values": values}})
         return result
 
     @app.post("/api/v1/auth/demo", response_model=dto.Session)

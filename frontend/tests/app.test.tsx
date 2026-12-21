@@ -782,3 +782,47 @@ describe("History filters", () => {
     expect(screen.getByText(/Записи не найдены/)).toBeTruthy();
   });
 });
+
+describe("Optional examples", () => {
+  function missingExamples() {
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    mock.mockImplementation(async (path, options) => {
+      if (path.startsWith("/examples")) throw new Error("offline");
+      if (path === "/drafts/sepsis" && !options?.method)
+        throw new network.ApiError(404, {
+          code: "draft_not_found",
+          message: "No draft",
+          issues: [],
+          request_id: "test",
+        });
+      return original(path, options);
+    });
+  }
+
+  it("offers a blank manual profile if examples fail", async () => {
+    location.hash = "/studio/sepsis";
+    missingExamples();
+    render(<App />);
+    await screen.findByText(/Учебные примеры недоступны/);
+    const field = screen.getByLabelText(
+      "Идентификатор кейса",
+    ) as HTMLInputElement;
+    expect(field.value).toMatch(/^CASE-/);
+    expect(
+      screen.getByRole("button", { name: /Синтетический пример/ }),
+    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: /Импорт/ })).toHaveProperty(
+      "disabled",
+      false,
+    );
+  });
+
+  it("still opens a stored calculation if examples fail", async () => {
+    location.hash = "/result/" + record.id;
+    missingExamples();
+    render(<App />);
+    await screen.findByRole("button", { name: /Сравнить сценарий/ });
+    expect(screen.getByRole("link", { name: /PDF/ })).toBeTruthy();
+  });
+});
