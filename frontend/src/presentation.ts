@@ -2,7 +2,7 @@ export const number = (value: number) =>
   new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 }).format(value);
 export function magnitude(value: number) {
   return value !== 0 && Math.abs(value) < 0.005
-    ? `${value < 0 ? "−" : ""}<0,01`
+    ? new Intl.NumberFormat("ru-RU", { maximumSignificantDigits: 3 }).format(value)
     : number(value);
 }
 export function delta(value: number) {

@@ -278,8 +278,11 @@ export function FeatureEditor({
                   {f.type === "numeric"
                     ? f.unit_status === "reviewed" && f.unit
                       ? `Единица: ${f.unit}`
-                      : "Числовой признак · единица требует проверки"
+                      : f.hint?.includes("код") || f.hint?.startsWith("Код")
+                        ? "Числовой признак"
+                        : "Единица не подтверждена"
                     : "Категория · значение по исходной схеме, словарь не подтверждён"}
+                  {f.hint && ` · ${f.hint}`}
                 </span>
               </div>
             );

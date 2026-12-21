@@ -1133,9 +1133,9 @@ export function App() {
                     </button>
                   </div>
                   <p className="units-note">
-                    Названия и типы берутся из схемы модели. Пропуски допустимы;
-                    единицы измерения и словари категорий требуют предметной
-                    проверки.
+                    Единицы указаны там, где их удалось подтвердить. Значения
+                    передаются без пересчёта. Если единица или код неизвестны,
+                    оставьте поле пустым.
                   </p>
                   <form
                     onSubmit={(e) => {
@@ -1154,8 +1154,7 @@ export function App() {
                     {cohorts[selected]?.task === "regression" && (
                       <label className="field reference-input">
                         <span className="field-label">
-                          Наблюдаемая SOFA (необязательно; не является входным
-                          признаком)
+                          Наблюдаемая SOFA, баллы (необязательно, вне расчёта)
                         </span>
                         <input
                           type="number"
@@ -1341,6 +1340,7 @@ export function App() {
                         after={result.snapshot.prediction}
                       />
                       <InputChanges
+                        units={{ ...parent.snapshot.quality.units, ...result.snapshot.quality.units }}
                         before={parent.snapshot.input.values}
                         after={result.snapshot.input.values}
                         normalized
@@ -1356,6 +1356,7 @@ export function App() {
                   <div className="result-details">
                     <SavedInputs
                       key={result.id}
+                      units={result.snapshot.quality.units}
                       values={result.snapshot.input.values}
                     />
                     <div>
@@ -1518,6 +1519,7 @@ export function App() {
                 />
               )}
               <InputChanges
+                units={{ ...result.snapshot.quality.units, ...(currentPreview ? preview!.snapshot.quality.units : {}) }}
                 before={result.snapshot.input.values}
                 after={
                   currentPreview

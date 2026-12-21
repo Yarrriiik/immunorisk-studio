@@ -109,7 +109,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         <p>
           {difference === 0
             ? "Ответ модели не изменился."
-            : "Числовая разница двух прогнозов."}
+            : "Разница рассчитана до округления прогнозов."}
         </p>
         <dl className="comparison-values">
           <div>

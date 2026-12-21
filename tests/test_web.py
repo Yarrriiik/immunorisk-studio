@@ -434,3 +434,28 @@ def test_duplicate_age_conflict_and_snapshot_units(web):
     inp["values"]["age"] = 0.5
     record = run(client, inp)
     assert record["snapshot"]["quality"]["units"] == dict.fromkeys(inp["values"], "лет")
+
+
+def test_export_units_coverage_and_legacy_snapshot(web):
+    import csv
+    import io
+    from src.web.exporting import export, difference_text, percent
+    _, client = web
+    record = run(client, example(client))
+    def rows():
+        data, _ = export(record, None, "csv")
+        return {r["name"]: r for r in csv.DictReader(io.StringIO(data.decode("utf-8-sig")))}
+    content = rows()
+    assert content["Возраст"]["unit"] == "лет"
+    assert content["Шкала Глазго"]["unit"] == "баллы"
+    assert content["HGB Гемоглобин"]["unit"] == ""
+    assert {r["filled_count"] for r in content.values()} == {"8"}
+    assert {r["total_count"] for r in content.values()} == {"74"}
+    record["snapshot"]["quality"].pop("units")
+    assert rows()["Возраст"]["unit"] == ""
+    assert export(record, None, "pdf")[0].startswith(b"%PDF")
+    base = record["snapshot"]["prediction"]
+    assert difference_text(base, dict(base, value=6.005179234)) == "-0,33 балла"
+    assert percent(0.9999999) == ">99,99%" and percent(0.0000001) == "<0,01%"
+    binary = dict(task="classification", positive_probability=0.1)
+    assert difference_text(binary, dict(binary, positive_probability=0.3)) == "20,00 п. п."

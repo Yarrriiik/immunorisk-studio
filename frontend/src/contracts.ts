@@ -28,6 +28,7 @@ export type Input = {
 };
 
 export type Validation = {
+  units?: Record<string, string>;
   valid: boolean;
   normalized_input: Input;
   filled_count: number;
@@ -208,6 +209,7 @@ export type Field = {
   type: "numeric" | "categorical";
   required: boolean;
   unit: string | null;
+  hint?: string | null;
   unit_status: "reviewed" | "needs_review";
   section: string;
   options: Array<string> | null;

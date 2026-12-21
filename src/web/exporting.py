@@ -18,6 +18,41 @@ def csv_cell(value):
     return "'"+text if text.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")) else text
 
 
+def display_number(value):
+    if 0 < abs(value) < 0.005:
+        return ("−" if value < 0 else "") + f"{abs(value):.3g}".replace(".", ",")
+    return f"{value:.2f}".replace(".", ",")
+
+
+def percent(value):
+    if 0 < value < 0.00005:
+        return "<0,01%"
+    if 0.99995 <= value < 1:
+        return ">99,99%"
+    return display_number(value * 100) + "%"
+
+
+def prediction_text(pred):
+    if pred["task"] == "regression":
+        return f"Прогноз SOFA (баллы): {display_number(pred['value'])}"
+    if pred["task"] == "classification":
+        return (f"Класс: {pred['predicted_label']}. Вероятность класса 1: "
+                f"{percent(pred['positive_probability'])}. Порог: {percent(pred['threshold'])}. "
+                "Сравнение выполнено до округления.")
+    distribution = ", ".join(f"{p['label']} — {percent(p['probability'])}" for p in pred["probabilities"])
+    return f"Класс: {pred['predicted_label']}. Вероятности: {distribution}"
+
+
+def difference_text(before, after):
+    if after["task"] == "regression":
+        return display_number(after["value"] - before["value"]) + " балла"
+    if after["task"] == "classification":
+        return display_number((after["positive_probability"] - before["positive_probability"]) * 100) + " п. п."
+    old = {item["label"]: item["probability"] for item in before["probabilities"]}
+    return ", ".join(f"{item['label']}: {display_number((item['probability'] - old[item['label']]) * 100)} п. п."
+                     for item in after["probabilities"])
+
+
 def export(analysis, parent, format):
     package = {"schema_version": 1, "analysis": analysis, "parent": parent}
     if format == "json":
@@ -26,14 +61,16 @@ def export(analysis, parent, format):
     if format == "csv":
         stream = io.StringIO(newline="")
         writer = csv.writer(stream)
-        writer.writerow(["analysis_id", "kind", "case_id", "cohort", "created_at", "model_id", "section", "name", "value"])
+        writer.writerow(["analysis_id", "kind", "case_id", "cohort", "created_at", "model_id", "section", "name", "value", "unit", "filled_count", "total_count"])
         for record in records:
             s = record["snapshot"]
             prefix = [record["id"], record["kind"], s["input"]["case_id"], s["input"]["cohort"], s["created_at"], s["model"]["id"]]
+            quality = s["quality"]
+            coverage = [quality["filled_count"], quality["total_count"]]
             for key, value in s["input"]["values"].items():
-                writer.writerow([csv_cell(v) for v in [*prefix, "input", key, value]])
-            writer.writerow([csv_cell(v) for v in [*prefix, "output", s["model"]["target_col"], json.dumps(s["prediction"], ensure_ascii=False)]])
-            writer.writerow([csv_cell(v) for v in [*prefix, "reference", "SOFA", s["input"]["reference"].get("sofa")]])
+                writer.writerow([csv_cell(v) for v in [*prefix, "input", key, value, quality.get("units", {}).get(key), *coverage]])
+            writer.writerow([csv_cell(v) for v in [*prefix, "output", s["model"]["target_col"], json.dumps(s["prediction"], ensure_ascii=False), s["prediction"].get("unit"), *coverage]])
+            writer.writerow([csv_cell(v) for v in [*prefix, "reference", "SOFA", s["input"]["reference"].get("sofa"), "баллы", *coverage]])
         return stream.getvalue().encode("utf-8-sig"), "text/csv; charset=utf-8"
     normal, bold = _register_cyrillic_fonts()
     if normal == "Helvetica":
@@ -50,11 +87,19 @@ def export(analysis, parent, format):
         story += [Paragraph("Исходный анализ" if record["kind"]=="baseline" else "Сценарий", title),
                   p(f"Кейс: {s['input']['case_id']} · {s['input']['cohort']} · {s['created_at']}"), p(f"ID: {record['id']}"), p(f"Модель: {s['model']['id']}"),
                   p(f"Схема: {s['model']['contract_hash']}"),
-                  p(f"Цель: {s['model']['target_col']}"), p(json.dumps(s["prediction"], ensure_ascii=False)),
-                  p(f"Наблюдаемая SOFA (не вход модели): {s['input']['reference'].get('sofa') if s['input']['reference'].get('sofa') is not None else 'не указана'}"),
+                  p(f"Цель: {s['model']['target_col']}"), p(prediction_text(s["prediction"])),
                   p(f"Заполнено: {s['quality']['filled_count']} / {s['quality']['total_count']} признаков. Количество не является оценкой надёжности."), Spacer(1, 12)]
+        reference = s["input"]["reference"].get("sofa")
+        if reference is not None:
+            story += [p(f"Наблюдаемая SOFA (не вход модели): {display_number(reference)} балла")]
+        if parent and record is analysis:
+            change = difference_text(parent["snapshot"]["prediction"], s["prediction"])
+            story += [p(f"Сценарий минус исходный прогноз (до округления): {change}"), Spacer(1, 8)]
+        if s["quality"]["filled_count"] < s["quality"]["total_count"]:
+            story += [p("Неполный профиль. Модель получила пропуски."), Spacer(1, 8)]
+        units = s["quality"].get("units", {})
         rows = [[p("Признак (название в модели)"), p("Значение")]]
-        rows += [[p(k), p("Пропуск" if v is None else v)] for k, v in s["input"]["values"].items()]
+        rows += [[p(k), p("Пропуск" if v is None else f"{v} {units.get(k, '')}".rstrip())] for k, v in s["input"]["values"].items()]
         table = Table(rows, colWidths=[365, 145], repeatRows=1, hAlign="LEFT")
         table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.HexColor("#eeeee8")), ("VALIGN", (0,0), (-1,-1), "TOP"), ("LINEBELOW", (0,0), (-1,-1), .3, colors.HexColor("#cccccc")), ("BOTTOMPADDING", (0,0), (-1,-1), 8)]))
         story += [table, Spacer(1, 20)]

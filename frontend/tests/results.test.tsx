@@ -42,8 +42,8 @@ describe("readable saved results", () => {
   it("keeps the direction of tiny nonzero differences and true zeros", () => {
     expect(delta(0)).toBe("0");
     expect(delta(-0)).toBe("0");
-    expect(delta(0.001)).toBe("+<0,01");
-    expect(delta(-0.001)).toBe("−<0,01");
+    expect(delta(0.001)).toBe("+0,001");
+    expect(delta(-0.001)).toBe("−0,001");
     expect(delta(1.25)).toBe("+1,25");
     expect(delta(-1.25)).toBe("−1,25");
   });

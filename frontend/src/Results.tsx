@@ -33,6 +33,8 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
         </div>
       </dl>
       <p className="field-note">
+        {snapshot.quality.filled_count < snapshot.quality.total_count &&
+          "Неполный профиль. Модель получила пропуски. "}
         Количество заполненных полей описывает вход, а не надёжность прогноза.
       </p>
       {snapshot.prediction.task === "regression" && reference != null && (
@@ -66,7 +68,13 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
     </section>
   );
 }
-export function SavedInputs({ values }: { values: Input["values"] }) {
+export function SavedInputs({
+  values,
+  units,
+}: {
+  values: Input["values"];
+  units?: Record<string, string>;
+}) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState<"all" | "filled" | "empty">("all"),
     [page, setPage] = useState(0);
@@ -145,7 +153,7 @@ export function SavedInputs({ values }: { values: Input["values"] }) {
               .slice(index * 24, (index + 1) * 24)
               .map(([name, value]) => (
                 <tr key={name}>
-                  <th scope="row">{name}</th>
+                  <th scope="row">{name}{units?.[name] && ` (${units[name]})`}</th>
                   <td>{valueText(value)}</td>
                 </tr>
               ))}
@@ -183,7 +191,9 @@ export function InputChanges({
   after,
   normalized,
   names,
+  units,
 }: {
+  units?: Record<string, string>;
   before: Input["values"];
   after: Input["values"];
   normalized: boolean;
@@ -229,7 +239,7 @@ export function InputChanges({
                     b = after[name];
                   return (
                     <tr key={name}>
-                      <th scope="row">{name}</th>
+                      <th scope="row">{name}{units?.[name] && ` (${units[name]})`}</th>
                       <td>{valueText(a, Object.hasOwn(before, name))}</td>
                       <td>{valueText(b, Object.hasOwn(after, name))}</td>
                       <td>

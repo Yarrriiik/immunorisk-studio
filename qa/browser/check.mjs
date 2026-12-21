@@ -111,6 +111,8 @@ tests.demo = async () => {
   await click("Проверить профиль");
   await calc();
   await text("6,33").first().waitFor();
+  await text(/Неполный профиль/).first().waitFor();
+  await text("Возраст (лет)").first().waitFor();
   await shot("result");
   await click(/Сравнить сценарий/);
   await click(/К результату/);
@@ -312,6 +314,10 @@ tests.fileReset = async () => {
 };
 tests.validation = async () => {
   await open();
+  await text(/Единица: лет/).first().waitFor();
+  await age().fill("-1");
+  await click("Проверить профиль");
+  await text(/Проверьте значение.*от 0/).first().waitFor();
   await age().fill("oops");
   await click("Проверить профиль");
   await click(/С ошибками/);
