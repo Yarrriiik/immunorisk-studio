@@ -11,12 +11,14 @@ Immunorisk Studio — учебный многокогортный ML-проек�
 Нужны Python 3.11 и Node.js 22.12+ или 24+. Из корня проекта:
 
 ```powershell
+py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
-.\.venv\Scripts\python.exe run_web.py --build
+.\.venv\Scripts\python.exe run_web.py --build --check
+.\.venv\Scripts\python.exe run_web.py
 ```
 
 Откройте <http://127.0.0.1:8767/>. После первой сборки достаточно
-`.\.venv\Scripts\python.exe run_web.py`. Кнопка «В студию» открывает локальную
+`.\.venv\Scripts\python.exe run_web.py`. Кнопка «Открыть студию» открывает локальную
 синтетическую сессию. Для постоянной истории аккаунта войдите с существующими
 логином и паролем приложения. Подключены все четыре модели, полные формы,
 черновики, история, сценарии, импорт CSV/JSON/XLSX и экспорт PDF/CSV/JSON.
@@ -81,7 +83,7 @@ private_data/    игнорируемые локальные raw/prepared дан
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
@@ -100,7 +102,7 @@ py -3.11 -m venv .venv
 Для локального переобучения путь к закрытым данным передаётся явно:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.pipeline.train_all --data-dir private_data\prepared
+.\.venv\Scripts\python.exe -m src.pipeline.train_all --data-dir private_data\prepared --artifacts-dir drafts/candidate/artifacts --reports-dir drafts/candidate/reports
 ```
 
 ## Streamlit
@@ -118,13 +120,23 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m scripts.check_project --predict
 ```
 
+Публичная проверка сверяет модели, шаблоны и восемь синтетических примеров.
+Отчёт записывается в `drafts/system_check.json`. Для проверки контрольных сумм
+обучающих Parquet добавьте `--verify-training`. Этот режим требует закрытых
+файлов по путям из метаданных. Для собранной студии команда `run_web.py --check`
+проверяет также JavaScript, CSS, публичные ресурсы и выполняет восемь расчётов.
+Порядок обновления описан в [руководстве по моделям](docs/ARTIFACT_CONTRACT.md).
+
+Для проверки клиента из каталога `frontend` выполните `npm ci`, `npm test` и `npm run build`.
+
+
 Проверяются реестр когорт, артефакты, выравнивание признаков, сервисы, шаблоны, synthetic demo и отсутствие пересечений групп пациентов.
 
 ## Контракт артефактов
 
 - `model.cbm` — модель CatBoost;
-- `meta.json` — задача, порядок признаков, категории, runtime, split и параметры обучения;
-- `metrics.json` — финальная оценка и простой baseline;
+- `meta.json` — задача, порядок признаков, категории, runtime и параметры обучения, в новых комплектах также стратегия разбиения;
+- `metrics.json` — метрики модели, в новых комплектах также результат базовой модели;
 - `schema.json` — метаданные входной схемы.
 
 Правила совместимости: [docs/ARTIFACT_CONTRACT.md](docs/ARTIFACT_CONTRACT.md).

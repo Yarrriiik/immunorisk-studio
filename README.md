@@ -11,11 +11,13 @@ Immunorisk Studio is an educational multi-cohort ML project with a React + FastA
 Requires Python 3.11 and Node.js 22.12+ or 24+. On Windows, from the repository root:
 
 ```powershell
+py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
-.\.venv\Scripts\python.exe run_web.py --build
+.\.venv\Scripts\python.exe run_web.py --build --check
+.\.venv\Scripts\python.exe run_web.py
 ```
 
-Open <http://127.0.0.1:8767/>. Subsequent starts only require `python run_web.py`.
+Open <http://127.0.0.1:8767/>. Subsequent starts only require `.\.venv\Scripts\python.exe run_web.py`.
 The studio supports all four models, canonical schema-driven forms, synthetic
 examples, persistent drafts/history, scenario comparisons, bounded file imports,
 and PDF/CSV/JSON exports. Existing credentials can be used without modifying
@@ -79,7 +81,7 @@ Python 3.11 is the tested runtime.
 
 ```powershell
 py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-web.txt
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 ```
 
@@ -100,7 +102,7 @@ The CLI accepts JSON, CSV, and XLSX. Missing model features are filled with `NaN
 Private retraining data must be supplied explicitly or placed in the ignored `private_data/prepared` directory:
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.pipeline.train_all --data-dir private_data\prepared
+.\.venv\Scripts\python.exe -m src.pipeline.train_all --data-dir private_data\prepared --artifacts-dir drafts/candidate/artifacts --reports-dir drafts/candidate/reports
 ```
 
 ## Streamlit usage
@@ -117,6 +119,14 @@ Use records from `demo_cases/` for demonstrations. Every generated case contains
 .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
 .\.venv\Scripts\python.exe -m scripts.check_project --predict
 ```
+
+The public check uses the shipped templates, models and eight synthetic examples.
+It writes `drafts/system_check.json`. To verify local training files and their
+checksums too, append `--verify-training`. This strict mode requires the private
+Parquet files at the locations recorded in each model. For the built studio,
+`run_web.py --check` also verifies the JavaScript, CSS, public assets and runs
+the eight examples. See [model updates and backups](docs/ARTIFACT_CONTRACT.md).
+
 
 The suite covers cohort configuration, artifact loading, feature alignment, service behavior, template generation, candidate promotion checks, synthetic demo generation, and patient-group separation.
 
