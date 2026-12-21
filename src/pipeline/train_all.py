@@ -90,21 +90,9 @@ def _baseline_metrics(task: str, X_train, y_train, X_test, y_test) -> dict[str, 
 
 
 def _clean_binary_target(s: pd.Series) -> pd.Series:
-    # 0/1, да/нет, жив/умер -> 0/1
-    if s.dtype.name in ("string", "object"):
-        s2 = s.astype("string").str.strip().str.lower()
-        repl = {
-            "да": "1",
-            "нет": "0",
-            "умер": "1",
-            "жив": "0",
-            "смерть": "1",
-            "благоприятный": "0",
-            "неблагоприятный": "1",
-        }
-        s2 = s2.replace(repl)
-        return pd.to_numeric(s2, errors="coerce")
-    return pd.to_numeric(s, errors="coerce")
+    # The IHD endpoint is resistance. Outcome labels from other tasks are invalid.
+    normalized = s.astype("string").str.strip().str.lower().replace({"да": "1", "нет": "0"})
+    return pd.to_numeric(normalized, errors="coerce").astype(float)
 
 
 def _clean_multiclass_target(s: pd.Series) -> pd.Series:

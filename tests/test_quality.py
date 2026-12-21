@@ -114,3 +114,22 @@ def test_published_evaluation_matches_active_registry():
         assert len(entry["test_sizes"]) == 5
         if "labels" in entry:
             assert np.sum(entry["model"]["confusion"]) == entry["n"]
+
+
+def test_binary_resistance_does_not_accept_unrelated_outcomes():
+    from src.pipeline.train_all import _clean_binary_target
+    parsed = _clean_binary_target(pd.Series(["да", "нет", "1.0", "умер", "жив"]))
+    assert parsed[:3].tolist() == [1, 0, 1]
+    assert parsed[3:].isna().all()
+
+
+def test_dense_control_ignores_holdout_coverage():
+    from scripts.check_dense_features import dense_numeric
+    frame = pd.DataFrame({"dense": list(range(10)) + [None] * 10,
+                          "sparse": [None] * 5 + list(range(15))})
+    assert list(dense_numeric(frame, range(10))) == ["dense"]
+
+
+def test_audit_distinguishes_unparsed_ranges_from_changed_numbers():
+    from scripts.audit_sources import compare_column
+    assert compare_column(pd.Series(["1,5", "70-80", "2"]), pd.Series([1.5, np.nan, 3])) == (1, 1)
