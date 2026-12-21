@@ -38,7 +38,7 @@ export function Modal({
         if (e.key !== "Tab") return;
         const controls = Array.from(
           dialog.current?.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            'button:not([disabled]), a[href], summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
           ) ?? [],
         ).filter((element) => element.getClientRects().length > 0);
         const first = controls[0],
@@ -355,6 +355,7 @@ export function Importer({
   apply: (values: Input["values"]) => void;
   chooseDestination?: boolean;
 }) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(""),
     [source, setSource] = useState<"json" | "text">("json"),
     [upload, setUpload] = useState<Upload | null>(null),
@@ -421,6 +422,7 @@ export function Importer({
       <label className="upload-control">
         Выбрать файл
         <input
+          ref={fileInput}
           type="file"
           accept=".csv,.json,.txt,.xlsx"
           disabled={busy}
@@ -505,6 +507,7 @@ export function Importer({
             className="text-link"
             disabled={busy}
             onClick={() => {
+              if (fileInput.current) fileInput.current.value = "";
               setUpload(null);
               setRow("1");
               reset();

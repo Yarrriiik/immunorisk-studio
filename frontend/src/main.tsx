@@ -108,6 +108,8 @@ export function App() {
   const [importValues, setImportValues] = useState<Input["values"] | null>(
     null,
   );
+  // A first autosave assigns a server ID without changing the open editor.
+  const [editorVersion, setEditorVersion] = useState(0);
   const caseIds = useRef<Record<string, string | null>>({});
   const caseCreation = useRef<{ id: string; signature: string } | null>(null);
   const [history, setHistory] = useState<AnalysisPage>({
@@ -197,6 +199,11 @@ export function App() {
     setPreview(null);
     setSavedScenario(null);
     setHistory({ items: [], next_cursor: null });
+    setHistoryCohort("");
+    setHistoryQuery("");
+    setStart("");
+    setEnd("");
+    setHistoryLoading(false);
     setIssues([]);
     setRecovery(null);
     versions.current = {};
@@ -547,6 +554,7 @@ export function App() {
     setRecovery(null);
   };
   const acceptDraft = (saved: Draft) => {
+    setEditorVersion((version) => version + 1);
     versions.current[saved.input.cohort] = saved.version;
     caseIds.current[saved.input.cohort] = saved.id ?? null;
     savedDrafts.current[saved.input.cohort] = fingerprint(saved.input);
@@ -1098,7 +1106,7 @@ export function App() {
                     }}
                   >
                     <FeatureEditor
-                      key={caseIds.current[input.cohort] ?? input.cohort}
+                      key={editorVersion}
                       schema={schema}
                       input={input}
                       change={updateInput}
@@ -1412,6 +1420,8 @@ export function App() {
                     <button
                       className="secondary"
                       onClick={() => {
+                        setIssues([]);
+                        setError("");
                         setCandidate(clone(result.snapshot.input));
                         setPreview(null);
                         setSavedScenario(null);
@@ -1489,6 +1499,8 @@ export function App() {
                   schema={schema}
                   input={candidate}
                   change={(next) => {
+                    setIssues([]);
+                    setError("");
                     setCandidate(next);
                     setSavedScenario(null);
                     setRecovery(null);
