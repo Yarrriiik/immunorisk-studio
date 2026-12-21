@@ -91,6 +91,13 @@ Generate deterministic public examples without reading private datasets:
 .\.venv\Scripts\python.exe -m scripts.generate_synthetic_demo
 ```
 
+## Data and model quality
+
+The [four-cohort audit](qa/STAGE4.md) documents source checks, leakage risks and grouped evaluation.
+[Historical scores](reports/train_summary.csv) belong to the deployed bundles.
+[Grouped scores](reports/grouped_evaluation.json) belong to separately trained candidates.
+The private conversion and training commands write outside the live model directory by default.
+
 ## CLI usage
 
 ```powershell

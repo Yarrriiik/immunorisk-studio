@@ -107,6 +107,7 @@ tests.demo = async () => {
   await open();
   await shot("profile");
   await click("Методология");
+  await text(/Модель может учитывать сам факт пропуска/).waitFor();
   await close();
   await click("Проверить профиль");
   await calc();
