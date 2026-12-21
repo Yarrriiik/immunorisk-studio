@@ -5,7 +5,7 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
-from src.predict import load_artifacts, predict_df, PredictionError
+from src.predict import load_artifacts, predict_df, PredictionError, ArtifactError
 from src.indicators import ALIASES, describe, rule
 from src.synthetic import VARIANTS
 from .models import Input
@@ -117,6 +117,8 @@ def calculate(inp, artifacts, expected_model=None):
         raise Problem(409, "model_changed", "Модель исходного анализа обновилась. Создайте новый исходный анализ.")
     try:
         raw = predict_df(inp.cohort, pd.DataFrame([quality["normalized_input"]["values"]]), Path(artifacts))
+    except ArtifactError:
+        raise Problem(503, "invalid_prediction", "Проверьте модель и её метаданные.")
     except PredictionError:
         raise Problem(422, "prediction_failed", "Модель не смогла обработать профиль. Проверьте значения категорий.")
     if identity(inp.cohort, artifacts) != model:
