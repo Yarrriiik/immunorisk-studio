@@ -6,10 +6,15 @@ import argparse
 import json
 import os
 import shutil
+import tempfile
+
+import pandas as pd
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from scripts.generate_synthetic_demo import build_record
+from src.predict import load_artifacts, predict_df
 from src.cohorts.targets import COHORT_TARGETS
 from src.pipeline.train_all import ARTIFACTS, REPORTS, train_many
 
@@ -61,6 +66,27 @@ def compare_metrics(
     return {"passed": all(check["passed"] for check in checks), "checks": checks}
 
 
+def _contract(root: Path, cohort: str) -> dict:
+    schema = json.loads((root / cohort / "schema.json").read_text(encoding="utf-8"))
+    meta = read_meta(root, cohort)
+    return {"schema": schema, "class_labels": meta.get("class_labels")}
+
+
+def _verify_candidate(root: Path, cohort: str) -> None:
+    art = load_artifacts(cohort, root)
+    config = COHORT_TARGETS[cohort]
+    if (art.task, art.target_col) != (config.task, config.target_col):
+        raise ValueError(f"{cohort}: задача или цель не соответствует реестру")
+    for field in ("cohort", "task", "target_col", "features", "cat_features",
+                  "input_contract", "class_labels", "schema_version", "trained_at"):
+        if art.meta.get(field) != art.metrics.get(field):
+            raise ValueError(f"{cohort}: metrics.json и meta.json расходятся по полю {field}")
+    for variant in ("minimal", "extended"):
+        example = build_record(art.meta, variant)
+        result = predict_df(cohort, pd.DataFrame([example]), root)
+        json.dumps(result, allow_nan=False)
+
+
 def build_comparison(
     baseline_root: Path, candidate_root: Path, cohorts: list[str]
 ) -> dict[str, Any]:
@@ -78,7 +104,7 @@ def build_comparison(
                 "schema_version": candidate.get("schema_version"),
                 "feature_count_baseline": len(baseline_meta["features"]),
                 "feature_count_candidate": len(candidate_meta["features"]),
-                "feature_contract_equal": baseline_meta["features"] == candidate_meta["features"],
+                "feature_contract_equal": _contract(baseline_root, cohort) == _contract(candidate_root, cohort),
                 **comparison,
             }
         )
@@ -111,28 +137,62 @@ def promote_candidates(
             "Изменился контракт признаков; требуется явное разрешение: "
             + ", ".join(unexpected_changes)
         )
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup = PROJECT_ROOT / "drafts" / f"artifacts_backup_{timestamp}"
-    backup.mkdir(parents=True, exist_ok=False)
+    cohorts = [row["cohort"] for row in comparison["cohorts"]]
+    if not cohorts or len(set(cohorts)) != len(cohorts) or not set(cohorts) <= COHORT_TARGETS.keys():
+        raise ValueError("Ожидается непустой список уникальных активных когорт")
 
-    for row in comparison["cohorts"]:
-        cohort = row["cohort"]
-        shutil.copytree(artifacts_root / cohort, backup / cohort)
-        target_dir = artifacts_root / cohort
-        target_dir.mkdir(parents=True, exist_ok=True)
-        for filename in ("model.cbm", "meta.json", "metrics.json"):
-            source = candidate_root / cohort / filename
-            temporary = target_dir / f".{filename}.candidate"
-            shutil.copy2(source, temporary)
-            os.replace(temporary, target_dir / filename)
+    # Publish offline. Keep the old tree intact until the entire batch has passed.
+    drafts = PROJECT_ROOT / "drafts"
+    drafts.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=drafts, prefix="candidate_") as temp:
+        stage = Path(temp)
+        models = stage / "artifacts"
+        shutil.copytree(artifacts_root, models)
+        for cohort in cohorts:
+            for filename in ("model.cbm", "meta.json", "metrics.json", "schema.json"):
+                shutil.copyfile(candidate_root / cohort / filename, models / cohort / filename)
+            _verify_candidate(models, cohort)
 
-    reports_root.mkdir(parents=True, exist_ok=True)
-    for source in candidate_reports.glob("*"):
-        if source.is_file():
-            temporary = reports_root / f".{source.name}.candidate"
-            shutil.copy2(source, temporary)
-            os.replace(temporary, reports_root / source.name)
-    return backup
+        # Re-evaluate the exact staged bytes, even for --reuse-candidate.
+        verified = build_comparison(artifacts_root, models, cohorts)
+        if not verified["passed"]:
+            raise RuntimeError("Кандидаты не прошли повторную проверку метрик")
+        for row in verified["cohorts"]:
+            if not row["feature_contract_equal"] and row["cohort"] not in allowed_changes:
+                raise RuntimeError(f"Изменился контракт признаков: {row['cohort']}")
+
+        reports_root.mkdir(parents=True, exist_ok=True)
+        updates = [(models, artifacts_root)]
+        for source in sorted(candidate_reports.glob("*")):
+            if source.is_file():
+                staged = stage / "reports" / source.name
+                staged.parent.mkdir(exist_ok=True)
+                shutil.copy2(source, staged)
+                updates.append((staged, reports_root / source.name))
+
+        backup = Path(tempfile.mkdtemp(dir=drafts, prefix="artifacts_backup_"))
+        (backup / "reports").mkdir()
+        # Each rename is reversible. Undo in reverse order, including new reports.
+        undo = []
+        try:
+            for staged, target in updates:
+                previous = backup / staged.relative_to(stage)
+                if target.exists():
+                    os.replace(target, previous)
+                    undo.append((previous, target))
+                os.replace(staged, target)
+                undo.append((target, staged))
+        except BaseException:
+            failed = []
+            for source, target in reversed(undo):
+                try:
+                    os.replace(source, target)
+                except OSError:
+                    failed.append(str(source))
+            if failed:
+                raise RuntimeError(f"Откат неполный. Резервная копия: {backup}. Ошибки: {failed}")
+            raise
+        return backup
 
 
 def main() -> None:
