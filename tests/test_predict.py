@@ -208,3 +208,12 @@ def test_direct_catboost_parity_on_both_examples_and_full_template(cohort):
             assert [v["label"] for v in result["probabilities"]] == list(model.classes_)
             assert [v["probability"] for v in result["probabilities"]] == pytest.approx(probabilities, abs=1e-12)
             assert result["predicted_label"] == result["top3"][0]["label"] == model.classes_[probabilities.argmax()]
+
+
+def test_public_indicator_catalog_matches_active_models(tmp_path):
+    from scripts.indicator_catalog import write_catalog
+
+    generated = tmp_path / "indicators.csv"
+    write_catalog(generated)
+    published = Path(__file__).resolve().parents[1] / "docs" / generated.name
+    assert generated.read_text("utf-8-sig") == published.read_text("utf-8-sig")
