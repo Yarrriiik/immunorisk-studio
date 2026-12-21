@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
 from src.predict import load_artifacts, predict_df, PredictionError
+from src.indicators import ALIASES, describe, rule
 from src.synthetic import VARIANTS
 from .models import Input
 
@@ -38,7 +39,7 @@ def schema(cohort, artifacts):
     return {"cohort": cohort, "schema_version": source.get("schema_version", 1), "contract_hash": hashlib.sha256(raw).hexdigest(),
             "min_present_features": meta.get("input_contract", {}).get("min_present_features", 1),
             "features": [{"name": f["name"], "label": f["name"], "type": f["type"], "required": f.get("required", False),
-                          "unit": None, "unit_status": "needs_review", "section": "additional", "options": None} for f in source["features"]]}
+                          **describe(cohort, f["name"]), "section": "additional", "options": None} for f in source["features"]]}
 
 
 def identity(cohort, artifacts):
@@ -73,7 +74,10 @@ def normalize(inp: Input, artifacts):
                 number = float(str(value).strip().replace(",", "."))
                 if not math.isfinite(number):
                     raise ValueError()
-                values[name] = number
+                if reason := rule(inp.cohort, name).error(number):
+                    issues.append(issue("invalid_value", name, reason))
+                else:
+                    values[name] = number
             except (ValueError, OverflowError):
                 issues.append(issue("invalid_number", name, "Введите конечное число; допустима десятичная запятая."))
         else:
@@ -82,6 +86,9 @@ def normalize(inp: Input, artifacts):
                 issues.append(issue("too_long", name, "Значение длиннее 500 символов."))
             else:
                 values[name] = text
+    for first, second in ALIASES.get(inp.cohort, ()):
+        if values.get(first) is not None and values.get(second) is not None and values[first] != values[second]:
+            issues.append(issue("alias_conflict", second, f"Значения «{first}» и «{second}» расходятся."))
     filled = [k for k, v in values.items() if v is not None]
     for name, f in fields.items():
         if f["required"] and name not in filled:
@@ -97,6 +104,7 @@ def normalize(inp: Input, artifacts):
         issues.append(issue("partial_input", None, "Пропуски передаются модели. Количество полей не является оценкой надёжности.", "warning"))
     normalized = inp.model_dump(); normalized["values"] = values
     return {"valid": not any(i["severity"] == "error" for i in issues), "normalized_input": normalized, "filled_count": len(filled), "total_count": len(fields),
+            "units": {k: fields[k]["unit"] for k in filled if fields[k]["unit"]},
             "filled_feature_names": filled, "profile_filled_count": len(set(profile) & set(filled)), "profile_total_count": len(profile), "issues": issues}
 
 

@@ -4722,6 +4722,17 @@
             ],
             "title": "Unit"
           },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
           "unit_status": {
             "type": "string",
             "enum": [
@@ -5575,6 +5586,13 @@
       },
       "Validation": {
         "properties": {
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Units"
+          },
           "valid": {
             "type": "boolean",
             "title": "Valid"

@@ -25,8 +25,10 @@ def make_example_row(features: list[str], cat_features: list[str] | None = None)
         normalized = str(column).lower()
         if column in categorical or normalized in {"sex", "пол", "gender"}:
             row[column] = "NA"
-        elif normalized == "age" or "возраст" in normalized:
+        elif normalized in {"age", "возраст", "возраст.1", "лет"}:
             row[column] = 50
+        elif normalized in {"шкала глазго", "шкала глазго.1"}:
+            row[column] = 15
         else:
             row[column] = 0
     return row

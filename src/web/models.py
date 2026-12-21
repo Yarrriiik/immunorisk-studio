@@ -92,6 +92,7 @@ class PublicError(WireModel):
 
 
 class Validation(WireModel):
+    units: dict[str, str] = Field(default_factory=dict)
     valid: bool
     normalized_input: Input
     filled_count: int
@@ -251,6 +252,7 @@ class FieldInfo(WireModel):
     type: Literal["numeric", "categorical"]
     required: bool
     unit: str | None
+    hint: str | None = None
     unit_status: Literal["reviewed", "needs_review"]
     section: str
     options: list[str] | None

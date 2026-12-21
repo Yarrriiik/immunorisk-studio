@@ -27,16 +27,18 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_training_data(meta: dict, root: Path) -> None:
+def verify_training_data(meta: dict, root: Path, data_dir: Path | None = None) -> None:
     data_source = meta.get("data_source") or {}
     path = root / str(data_source.get("path", ""))
+    if data_dir is not None:
+        path = data_dir / path.name
     if not path.is_file():
         raise ArtifactError("meta.data_source указывает на отсутствующий Parquet")
     if file_sha256(path) != data_source.get("sha256"):
         raise ArtifactError("SHA-256 обучающего Parquet не совпадает с meta.json")
 
 
-def check_project(*, run_predictions: bool = False, verify_training: bool = False) -> dict[str, Any]:
+def check_project(*, run_predictions: bool = False, verify_training: bool = False, data_dir: Path | None = None) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     for cohort, config in COHORTS.items():
         record: dict[str, Any] = {
@@ -90,7 +92,7 @@ def check_project(*, run_predictions: bool = False, verify_training: bool = Fals
             record["training_data"] = "not_checked"
             if verify_training:
                 record["training_data"] = "error"
-                verify_training_data(artifacts.meta, PROJECT_ROOT)
+                verify_training_data(artifacts.meta, PROJECT_ROOT, data_dir)
                 record["training_data"] = "verified"
         except Exception as exc:
             record["status"] = "error"
@@ -119,8 +121,11 @@ def main() -> None:
         default=str(PROJECT_ROOT / "drafts" / "system_check.json"),
         help="Путь для JSON-отчета",
     )
+    parser.add_argument("--data-dir", type=Path, help="Каталог перенесённых обучающих Parquet")
     args = parser.parse_args()
-    result = check_project(run_predictions=args.predict, verify_training=args.verify_training)
+    if args.data_dir and not args.verify_training:
+        parser.error("--data-dir требует --verify-training")
+    result = check_project(run_predictions=args.predict, verify_training=args.verify_training, data_dir=args.data_dir)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

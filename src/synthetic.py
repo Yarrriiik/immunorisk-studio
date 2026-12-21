@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from src.indicators import rule
+
 
 VARIANTS = {"minimal": 8, "extended": 24}
 
@@ -22,7 +24,18 @@ def build_record(meta: dict, variant: str) -> dict[str, object]:
         "_demo_variant": variant,
     }
     for feature in selected:
-        record[feature] = "synthetic-category" if feature in categorical else _numeric_value(feature, variant)
+        if feature in categorical:
+            record[feature] = "synthetic-category"
+            continue
+        item = rule(meta.get("cohort", ""), feature)
+        value = _numeric_value(feature, variant)
+        if item.integer:
+            value = round(value)
+            if item.minimum is not None:
+                value = max(value, item.minimum)
+            if item.maximum is not None:
+                value = min(value, item.maximum)
+        record[feature] = value
     return record
 
 
@@ -33,6 +46,6 @@ def read_example(directory: Path, cohort: str, variant: str, meta: dict) -> dict
     except (OSError, ValueError, RecursionError) as exc:
         raise ValueError(f"Не удалось прочитать пример {path.name}") from exc
     if (not isinstance(record, dict) or record.get("_synthetic") is not True
-            or record != build_record(meta, variant)):
+            or record != build_record({**meta, "cohort": cohort}, variant)):
         raise ValueError(f"Пример {path.name} не соответствует схеме или синтетическим данным")
     return {name: record[name] for name in meta["features"] if name in record}

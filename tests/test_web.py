@@ -306,16 +306,16 @@ def test_import_xlsx_gap_and_zero(web):
 
 
 @pytest.mark.parametrize("content", [
-    "Возраст: 0,0001\nШкала Глазго: 8,1789",
-    "Возраст;Шкала Глазго\n0,0001;8,1789",
-    'Возраст,Шкала Глазго\n"0,0001","8,1789"',
-    "Возраст\tШкала Глазго\n0,0001\t8,1789",
+    "Возраст: 0,0001\nHGB Гемоглобин: 8,1789",
+    "Возраст;HGB Гемоглобин\n0,0001;8,1789",
+    'Возраст,HGB Гемоглобин\n"0,0001","8,1789"',
+    "Возраст\tHGB Гемоглобин\n0,0001\t8,1789",
 ])
 def test_precise_import_formats(web, content):
     _, client = web
     response = client.post("/api/v1/imports/preview", json=dict(source="text", cohort="sepsis",
         contract_hash=example(client)["contract_hash"], content=content))
-    assert response.json()["values"] == {"Возраст": 0.0001, "Шкала Глазго": 8.1789}
+    assert response.json()["values"] == {"Возраст": 0.0001, "HGB Гемоглобин": 8.1789}
 
 
 def test_pasted_mapping_and_empty_hint(web):
@@ -396,3 +396,41 @@ def test_optional_demo_files_do_not_block_manual_input_or_history(web, tmp_path,
     assert result["snapshot"]["quality"]["profile_total_count"] == 8
     assert client.get("/api/v1/analyses").json()["items"][0]["id"] == result["id"]
     assert client.get(f"/api/v1/analyses/{result['id']}/export?format=pdf").content.startswith(b"%PDF")
+
+
+@pytest.mark.parametrize("cohort,field,value", [
+    ("sepsis", "Возраст", -1), ("sepsis", "Возраст.1", -1), ("ihd", "age", -1),
+    ("il2_postcovid", "лет", -1), ("sepsis", "Шкала Глазго", 8.5),
+    ("sepsis", "Шкала Глазго.1", 16), ("peritonitis", "Количество операций", 0.5),
+    ("peritonitis", "Продолжительность ИВЛ (Ч.)", -1), ("ihd", "Возраст старше 75 лет", 50),
+    ("il2_postcovid", "Лимфоциты, %_2", 101), ("ihd", "Mon+Tromb%_1", -1),
+])
+def test_indicator_validation_everywhere(web, cohort, field, value):
+    from src.predict import InputDataError
+    _, client = web
+    inp = example(client, cohort)
+    parent = run(client, inp)
+    inp["values"][field] = value
+    with pytest.raises(InputDataError):
+        predict_df(cohort, pd.DataFrame([inp["values"]]))
+    responses = [
+        client.post("/api/v1/inputs/validate", json=inp),
+        client.post("/api/v1/imports/preview", json=dict(source="text", cohort=cohort,
+                    contract_hash=inp["contract_hash"], content=f"{field}: {value}")),
+        client.post("/api/v1/analyses", json=inp, headers={"idempotency-key": "invalid"}),
+        client.post(f"/api/v1/analyses/{parent['id']}/scenarios/preview", json={"input": inp}),
+    ]
+    assert [r.status_code for r in responses] == [200, 200, 422, 422]
+    for response in responses:
+        assert any(i["field"] == field and i["code"] == "invalid_value" for i in response.json()["issues"])
+
+
+def test_duplicate_age_conflict_and_snapshot_units(web):
+    _, client = web
+    inp = example(client)
+    inp["values"] = {"Возраст": "0,5", "age": 2, "Возраст.1": 10}
+    check = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert not check["valid"] and check["issues"][0]["code"] == "alias_conflict"
+    inp["values"]["age"] = 0.5
+    record = run(client, inp)
+    assert record["snapshot"]["quality"]["units"] == dict.fromkeys(inp["values"], "лет")
