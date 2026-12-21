@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 // Use content, not modification times: archives can reset file timestamps.
@@ -43,6 +43,21 @@ export default defineConfig({
     {
       name: "studio-build-sources",
       apply: "build",
+      writeBundle(options, bundle) {
+        const dist = options.dir!;
+        const files = Object.keys(bundle).filter(
+          (file) => file !== "sources.json",
+        );
+        const hashes = Object.fromEntries(
+          files.map((name) => [
+            name,
+            createHash("sha256")
+              .update(readFileSync(join(dist, name)))
+              .digest("hex"),
+          ]),
+        );
+        writeFileSync(join(dist, "bundle.json"), JSON.stringify(hashes));
+      },
       buildStart() {
         this.emitFile({
           type: "asset",
