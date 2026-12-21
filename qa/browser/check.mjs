@@ -1,0 +1,705 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { mkdirSync, readFileSync } from "node:fs";
+
+const [port, tmp, ...only] = process.argv.slice(2);
+assert(/^\d+$/.test(port));
+const url = "http://127.0.0.1:" + port;
+const out = ".web-runtime/browser-qa";
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({
+  channel: process.env.QA_BROWSER || "chrome",
+  headless: true,
+});
+const failures = [];
+const tests = {};
+let p;
+const b = (name, root = p) =>
+  root.getByRole("button", { name, exact: typeof name === "string" });
+const click = async (name, root = p) => b(name, root).click();
+const text = (name) => p.getByText(name, { exact: typeof name === "string" });
+const label = (name) => p.getByLabel(name, { exact: typeof name === "string" });
+const dialog = () => p.getByRole("dialog");
+const shot = async (name) =>
+  p.screenshot({ path: join(out, name + ".png"), animations: "disabled" });
+const home = () => click(/главная/);
+const go = async () => {
+  await p.goto(url);
+  await b(/Открыть студию —/).waitFor();
+};
+const open = async () => {
+  await click(/Открыть студию —/);
+  await b(/Получить результат/).waitFor();
+};
+const close = async () => {
+  await click("Закрыть панель");
+  await dialog().waitFor({ state: "hidden" });
+};
+const calc = async () => {
+  await click(/Получить результат/);
+  await b(/Сравнить сценарий/).waitFor();
+};
+const noOverflow = async () =>
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    0,
+    "Page wider than viewport",
+  );
+
+const profile = () => label("Идентификатор кейса");
+const age = () => p.getByRole("textbox", { name: "Возраст", exact: true });
+const waitSaved = async () =>
+  p.locator(".case-status").filter({ hasText: "Черновик сохранён" }).waitFor();
+const demo = async (variant) => {
+  await click("Примеры");
+  await click(variant, dialog());
+  await dialog().waitFor({ state: "hidden" });
+};
+tests.landing = async () => {
+  await shot("landing");
+  await noOverflow();
+  await click("О проекте");
+  await close();
+  await click(/Метод и ограничения/);
+  await p.keyboard.press("Escape");
+  await click("Настройки просмотра");
+  await click("Светлая");
+  await click("Тёмная");
+  assert.equal(await p.locator("html").getAttribute("data-theme"), "dark");
+  await shot("dark");
+  for (const name of [
+    "Меньше движения",
+    "Лёгкая графика",
+    "Полупрозрачная оболочка",
+  ]) {
+    await label(name).click();
+    await label(name).click();
+  }
+  await click("Закрыть настройки");
+  await click(/Остановить движение/);
+  await click(/Продолжить движение/);
+  for (const group of ["Направление исследования", "Этап исследования"]) {
+    for (const el of await p
+      .getByRole("group", { name: group })
+      .getByRole("button")
+      .all()) {
+      await el.click();
+      assert.equal(await el.getAttribute("aria-pressed"), "true");
+    }
+  }
+  for (const name of [
+    /Открыть направление/,
+    /Исследовать пример/,
+    /В студию/,
+  ]) {
+    await click(name);
+    await profile().waitFor();
+    await home();
+  }
+  await click("Сменить аккаунт");
+  await click("Выйти из сессии");
+  await click("Войти в аккаунт");
+  await click(/Начать с синтетических/);
+  await profile().waitFor();
+};
+tests.demo = async () => {
+  await open();
+  await shot("profile");
+  await click("Методология");
+  await close();
+  await click("Проверить профиль");
+  await calc();
+  await text("6,33").first().waitFor();
+  await shot("result");
+  await click(/Сравнить сценарий/);
+  await click(/К результату/);
+  await click(/Сравнить сценарий/);
+  await age().fill("42");
+  await click("Сбросить изменения");
+  assert.equal(await age().inputValue(), "4.03");
+  await age().fill("65,5");
+  await click(/Пересчитать/);
+  await text("6,01").first().waitFor();
+  await shot("comparison");
+  await click("Сохранить сценарий");
+  await click(/Открыть сохранённый/);
+  await p.getByText("Сравнение с исходным анализом").waitFor();
+  for (const ext of ["PDF", "CSV", "JSON"]) {
+    const [file] = await Promise.all([
+      p.waitForEvent("download"),
+      p.getByRole("link", { name: new RegExp(ext) }).click(),
+    ]);
+    const data = readFileSync(await file.path());
+    assert(data.length > 100);
+    if (ext === "PDF") assert.equal(data.slice(0, 4).toString(), "%PDF");
+    if (ext === "JSON")
+      assert.equal(
+        JSON.parse(data).parent.snapshot.input.values["Возраст"],
+        4.03,
+      );
+  }
+  await click("История");
+  await p.locator(".history-row").nth(1).waitFor();
+  await shot("history");
+  await p.locator(".history-row button").first().click();
+  await text("Сравнение с исходным анализом").waitFor();
+};
+
+tests.account = async () => {
+  await click("Войти в аккаунт");
+  await label("Логин").fill("qa_researcher");
+  await label("Пароль").fill("synthetic-qa-only");
+  await click("Войти", dialog());
+  await text("СХЕМА ОБНОВИЛАСЬ").waitFor();
+  await p.locator(".migration-confirm input").first().check();
+  await click("Сохранить оригинал и перенести профиль");
+  await b("Сохранить оригинал и перенести профиль").waitFor({
+    state: "hidden",
+  });
+  await click("Архивы переноса");
+  await dialog().locator("summary").first().click();
+  await Promise.all([
+    p.waitForEvent("download"),
+    text(/Скачать оригинал/).click(),
+  ]);
+  await close();
+  await click("Сменить аккаунт");
+  await label("Имя для отображения").fill("Контрольный профиль");
+  await label("Специализация").fill("QA");
+  await click("Сохранить профиль");
+  await text("Контрольный профиль").first().waitFor();
+  await close();
+  await p.reload();
+  await click("Сменить аккаунт");
+  assert.equal(
+    await label("Имя для отображения").inputValue(),
+    "Контрольный профиль",
+  );
+  await click("Выйти из сессии");
+  await dialog().waitFor({ state: "hidden" });
+  await b("Войти в аккаунт").waitFor();
+};
+tests.cases = async () => {
+  await open();
+  await profile().fill("Тест-А");
+  await age().fill("24");
+  await click("Кейсы / переключить");
+  await text("Создать новый кейс или копию").click();
+  await label("Обезличенный ID нового кейса").fill("Тест-Б");
+  await click("Копия текущего кейса");
+  await dialog().waitFor({ state: "hidden" });
+  assert.equal(await age().inputValue(), "24");
+  await age().fill("48");
+  await click("Кейсы / переключить");
+  await text("Создать новый кейс или копию").click();
+  await click("Новый пустой кейс");
+  await dialog().waitFor({ state: "hidden" });
+  assert.equal(await age().inputValue(), "");
+  await click("Кейсы / переключить");
+  await label("Найти сохранённый кейс").fill("тест-а");
+  await click(/Тест-А/, dialog());
+  await dialog().waitFor({ state: "hidden" });
+  assert.equal(await age().inputValue(), "24");
+  await click("Загрузить сохранённый черновик");
+  await p.locator("main[aria-busy=false]").waitFor();
+  await p.reload();
+  assert.equal(await age().inputValue(), "24");
+  await click("Архивы переноса");
+  await text("Переносов схемы ещё не было.").waitFor();
+  await close();
+  await click("Выйти");
+  await b("Войти в аккаунт").waitFor();
+};
+tests.mobile = async () => {
+  for (const width of [320, 390, 768, 911, 1024, 1093, 1280]) {
+    await p.setViewportSize({ width, height: 800 });
+    await shot("home" + width);
+    await noOverflow();
+    await click("Настройки просмотра");
+    await noOverflow();
+    await click("Закрыть настройки");
+    await open();
+    await noOverflow();
+    await shot("studio" + width);
+    if (width <= 390)
+      assert((await p.locator(".work-heading h1").boundingBox()).y < 640);
+    await click(/Импорт/);
+    await noOverflow();
+    await close();
+    await calc();
+    await noOverflow();
+    await click(/Сравнить сценарий/);
+    await age().fill("65");
+    await click(/Пересчитать/);
+    await b("Сохранить сценарий").waitFor();
+    await noOverflow();
+    await click(/К результату/);
+    await click("История");
+    await p.locator(".history-row").first().waitFor();
+    await noOverflow();
+    await home();
+  }
+};
+tests.imports = async () => {
+  await open();
+  const upload = async (file) => {
+    await p.locator("input[type=file]").setInputFiles(file);
+    await label("Лист").waitFor();
+  };
+  const preview = async () => {
+    await click("Проверить выбранную строку");
+    await text(/Предпросмотр \/ строка/).waitFor();
+  };
+  await click(/Импорт/);
+  await upload("qa/fixtures/two-rows.csv");
+  await label(/Строка данных/).fill("2");
+  await preview();
+  await label("Точное название признака").fill("HGB Гемоглобин");
+  await click(/Добавить сопоставление/);
+  await click("Сбросить сопоставления");
+  await preview();
+  await click("Выбрать кейс для импорта");
+  await label("Обезличенный ID нового кейса").fill("CSV");
+  await click("Импортировать в новый кейс");
+  await dialog().waitFor({ state: "hidden" });
+  assert.equal(await age().inputValue(), "35.5");
+  await click(/Импорт/);
+  await upload(join(tmp, "sample.xlsx"));
+  await label("Лист").selectOption("Данные");
+  await label(/Строка данных/).fill("2");
+  await preview();
+  await click("Выбрать кейс для импорта");
+  await label(/Заменить показатели текущего/).check();
+  await label(/Я подтверждаю замену/).check();
+  await click("Заменить показатели");
+  await dialog().waitFor({ state: "hidden" });
+  assert.equal(await age().inputValue(), "55");
+  for (const file of ["profile.json", "profile.txt", "single-column.csv"]) {
+    await click(/Импорт/);
+    await upload("qa/fixtures/" + file);
+    await preview();
+    await click("Вставить текст вместо файла");
+    await label("Содержимое").fill('{"Возраст":0}');
+    await preview();
+    await label("Формат вставки").selectOption("text");
+    await label("Содержимое").fill("Возраст: 35,5");
+    await preview();
+    await close();
+  }
+};
+
+tests.isolation = async () => {
+  await open();
+  await click("История");
+  await label("Найти кейс").fill("предыдущий-кейс");
+  await label("С даты").fill("2025-01-01");
+  await click("Выйти");
+  await open();
+  await click("История");
+  assert.equal(await label("Найти кейс").inputValue(), "");
+  assert.equal(await label("С даты").inputValue(), "");
+};
+tests.fileReset = async () => {
+  await open();
+  await click(/Импорт/);
+  const file = p.locator("input[type=file]");
+  await file.setInputFiles("qa/fixtures/profile.json");
+  await click(/Вставить текст вместо файла/);
+  assert.equal(await file.inputValue(), "");
+  await file.setInputFiles("qa/fixtures/profile.json");
+  await label("Лист").waitFor();
+};
+tests.validation = async () => {
+  await open();
+  await age().fill("oops");
+  await click("Проверить профиль");
+  await click(/С ошибками/);
+  await age().fill("25");
+  await click(/Все поля/);
+  await click(/Пустые/);
+  await click(/Заполненные/);
+  await click(/Все поля/);
+  await click("Убрать поле Возраст");
+  const search = label("Найти показатель в полной схеме");
+  await search.fill("Возраст");
+  await click("Возраст Добавить +", p.locator(".feature-picker"));
+  await age().fill("0");
+  await label(/Наблюдаемая SOFA/).fill("5");
+  await calc();
+  await text(/Примечания к входным/).click();
+  await text("Идентификаторы модели и снимка").click();
+  await label("Найти показатель в снимке").fill("возраст");
+  await click("Пропуски");
+  await click("Со значением");
+  await click("Все");
+  await b("Методология").last().click();
+  await close();
+  await click(/Сравнить сценарий/);
+  await age().fill("abc");
+  await click(/Пересчитать/);
+  await p.locator("[aria-invalid=true]").waitFor();
+  await click("Сбросить изменения");
+  assert.equal(await p.locator("[aria-invalid=true]").count(), 0);
+  assert.equal(await p.getByRole("alert").count(), 0);
+};
+tests.staleSearch = async () => {
+  await open();
+  await label("Найти показатель в полной схеме").fill("xyzzy");
+  await demo(/расширенный/);
+  assert.equal(await label("Найти показатель в полной схеме").inputValue(), "");
+};
+tests.models = async () => {
+  await open();
+  for (const cohort of ["sepsis", "ihd", "peritonitis", "il2_postcovid"]) {
+    await p.locator(".profile-meta select").selectOption(cohort);
+    await p
+      .locator(".profile-meta select")
+      .getByRole("option", { selected: true })
+      .first()
+      .waitFor({ state: "attached" });
+    for (const which of [/основной/, /расширенный/]) {
+      await click(/Синтетический пример/);
+      await click(which, dialog());
+      await dialog().waitFor({ state: "hidden" });
+      assert((await profile().inputValue()).includes(cohort.toUpperCase()));
+      await calc();
+      await noOverflow();
+      await shot("result-" + cohort);
+      await click(/Сравнить сценарий/);
+      await p.locator(".scenario-editor .fields input").first().fill("30");
+      await click(/Пересчитать/);
+      await click("Сохранить сценарий");
+      await click(/Открыть сохранённый/);
+      await click(/Открыть исходный снимок/);
+      await click("Редактировать копию входа");
+      await profile().waitFor();
+    }
+  }
+};
+
+tests.focus = async () => {
+  await open();
+  const search = label("Найти показатель в полной схеме");
+  await search.fill("возр");
+  await waitSaved();
+  assert.equal(await search.inputValue(), "возр");
+  assert(await search.evaluate((el) => document.activeElement === el));
+};
+tests.tabs = async () => {
+  await open();
+  await waitSaved();
+  const second = await p.context().newPage();
+  await second.goto(p.url());
+  await second
+    .locator(".case-status")
+    .filter({ hasText: "Черновик сохранён" })
+    .waitFor();
+  await age().fill("37");
+  await waitSaved();
+  const other = second.getByRole("textbox", { name: "Возраст", exact: true });
+  await other.fill("48");
+  await second.getByRole("alert").waitFor({ timeout: 5000 });
+  assert.equal(await other.inputValue(), "48");
+  // The alert clears on click, before the saved draft reaches the other tab.
+  const [response] = await Promise.all([
+    second.waitForResponse(
+      (r) =>
+        r.url().endsWith("/drafts/sepsis") && r.request().method() === "GET",
+    ),
+    second
+      .getByRole("button", { name: "Загрузить сохранённый черновик" })
+      .click(),
+  ]);
+  assert.equal((await response.json()).input.values["Возраст"], "37");
+  await second.locator("main[aria-busy=false]").waitFor();
+  assert.equal(await second.getByRole("alert").count(), 0);
+  assert.equal(await other.inputValue(), "37");
+  await second.close();
+};
+tests.recovery = async () => {
+  await open();
+  for (const mode of ["dismiss", "retry", "lost"]) {
+    await p.route(
+      "**/api/v1/analyses",
+      async (route) => {
+        if (mode === "lost") await route.fetch();
+        await route.fulfill({
+          status: 503,
+          json: {
+            code: "simulated",
+            message: "Сбой тестовой сети",
+            issues: [],
+            request_id: "fixture",
+          },
+        });
+      },
+      { times: 1 },
+    );
+    await click(/Получить результат/);
+    await click("Скрыть сообщение");
+    await click("Проверить результат");
+    if (mode === "dismiss") {
+      await click(/Завершить попытку/);
+      await label(/Я проверил историю/).check();
+      await click("Завершить попытку", dialog());
+      await dialog().waitFor({ state: "hidden" });
+      continue;
+    }
+    if (mode === "retry") await click("Повторить исходный запрос");
+    await b(/Сравнить сценарий/).waitFor();
+    await click("Анализ");
+  }
+  await click("История");
+  await p.locator(".history-row").nth(1).waitFor();
+  assert.equal(await p.locator(".history-row").count(), 2);
+};
+tests.pagination = async () => {
+  await open();
+  await demo(/расширенный/);
+  const feature = JSON.parse(readFileSync("artifacts/sepsis/meta.json", "utf8"))
+    .features[24];
+  await label("Найти показатель в полной схеме").fill(feature);
+  await click(feature + " Добавить +", p.locator(".feature-picker"));
+  await click("Предыдущая страница показателей");
+  await click("Следующая страница показателей");
+  await calc();
+  await click("Далее");
+  await click("Назад");
+  await click(/Сравнить сценарий/);
+  await p.locator(".scenario-editor .fields input").first().waitFor();
+  for (const field of (
+    await p.locator(".scenario-editor .fields input").all()
+  ).slice(0, 13))
+    await field.fill("40");
+  await click(/Показать все изменения/);
+  await click("Свернуть список");
+};
+
+tests.deepLink = async () => {
+  await p.goto(url + "/#/history");
+  await p
+    .locator(".result-actions")
+    .getByRole("button", { name: "Войти в аккаунт" })
+    .click();
+  await close();
+  await click(/Открыть локальную сессию/);
+  await profile().waitFor();
+  await click("История");
+  await click(/Открыть студию/);
+  await profile().waitFor();
+  await p.goto(url + "/#/result/" + "f".repeat(32));
+  await p.getByRole("alert").waitFor();
+  assert.equal(await text(/Загружаем сохранённый снимок/).count(), 0);
+  await click("К истории");
+  await click(/Открыть студию/);
+  await calc();
+  const saved = p.url();
+  await p.route(
+    "**/api/v1/analyses/*",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        json: {
+          code: "busy",
+          issues: [],
+          message: "Проверка",
+          request_id: "fixture",
+        },
+      }),
+    { times: 1 },
+  );
+  await p.reload();
+  await click("Повторить загрузку");
+  await b(/Сравнить сценарий/).waitFor();
+  assert.equal(p.url(), saved);
+};
+tests.sqlite = async () => {
+  await open();
+  for (const id of ["QA-RETRY-A", "QA-RETRY-B"]) {
+    await profile().fill(id);
+    await click(/Получить результат/);
+    await text("Ответ вычислен, сохранение ожидает повтора.").waitFor();
+    if (id.endsWith("A")) await click(/Повторить сохранение/);
+    else {
+      await p.reload();
+      await click("Проверить результат");
+      await click("Повторить сохранение", p.locator(".operation-recovery"));
+    }
+    await b(/Сравнить сценарий/).waitFor();
+    await click("Анализ");
+  }
+  await click("История");
+  await p.locator(".history-row").nth(1).waitFor();
+  assert.equal(await p.locator(".history-row").count(), 2);
+};
+tests.history = async () => {
+  const api = p.context().request;
+  const base = url + "/api/v1";
+  const headers = {
+    "x-csrf-token": (await (await api.post(base + "/auth/demo")).json())
+      .csrf_token,
+  };
+  const input = (
+    await (await api.get(base + "/examples?cohort=sepsis")).json()
+  )[0].input;
+  for (let i = 0; i < 21; i++) {
+    input.case_id = "QA-" + i;
+    const r = await api.post(base + "/cases", {
+      headers,
+      data: {
+        input,
+        id: i.toString(16).padStart(32, "0"),
+        expected_version: i,
+      },
+    });
+    assert(r.ok(), await r.text());
+    const a = await api.post(base + "/analyses", {
+      headers: { ...headers, "idempotency-key": "fill-" + i },
+      data: input,
+    });
+    assert(a.ok(), await a.text());
+  }
+  await p.reload();
+  await open();
+  await click("Кейсы / переключить");
+  await click("Показать ещё");
+  await click(/QA-0 /, dialog());
+  await dialog().waitFor({ state: "hidden" });
+  await click("История");
+  await click("Загрузить ещё");
+  await p.locator(".history-row").nth(20).waitFor();
+  await p.getByRole("combobox", { name: "Направление" }).selectOption("ihd");
+  await text(/Записи не найдены/).waitFor();
+  await p.getByRole("combobox", { name: "Направление" }).selectOption("sepsis");
+  await label("С даты").fill("2020-01-01");
+  await label("По дату").fill("2099-12-31");
+  await label("Найти кейс").fill("qa-20");
+  await click(/QA-20/);
+  await b(/Сравнить сценарий/).waitFor();
+  await p.goBack();
+  await text("История исследования.").waitFor();
+  await p.goForward();
+  await b(/Сравнить сценарий/).waitFor();
+};
+tests.keyboard = async () => {
+  await open();
+  await click("Кейсы / переключить");
+  await dialog().locator(".case-item").first().waitFor();
+  await b("Закрыть панель").focus();
+  await p.keyboard.press("Tab");
+  assert(
+    await dialog()
+      .locator("summary")
+      .evaluate((e) => e === document.activeElement),
+  );
+  await p.keyboard.press("Enter");
+  await label("Обезличенный ID нового кейса").waitFor();
+  await p.keyboard.press("Escape");
+  await dialog().waitFor({ state: "hidden" });
+  assert(
+    await b("Кейсы / переключить").evaluate(
+      (e) => e === document.activeElement,
+    ),
+  );
+  await click("Сменить аккаунт");
+  await label("Логин").fill("qa_researcher");
+  await label("Пароль").fill("incorrect-fixture");
+  await click("Войти", dialog());
+  await dialog().getByRole("alert").waitFor();
+  await close();
+  assert.equal(await p.getByRole("alert").count(), 0);
+};
+
+tests.offlineExamples = async () => {
+  await p.route("**/api/v1/examples?*", (route) =>
+    route.fulfill({
+      status: 503,
+      json: {
+        code: "busy",
+        issues: [],
+        message: "Примеры недоступны",
+        request_id: "fixture",
+      },
+    }),
+  );
+  await open();
+  assert(await b("Примеры").isDisabled());
+  assert(await b(/Синтетический пример/).isDisabled());
+  await label("Найти показатель в полной схеме").fill("Возраст");
+  await click("Возраст Добавить +");
+  await age().fill("33");
+  await calc();
+  await p.reload();
+  await click("История");
+  await p.locator(".history-row button").first().click();
+  await b(/Сравнить сценарий/).waitFor();
+};
+tests.scenarioRetry = async () => {
+  await open();
+  await profile().fill("QA-SCENARIO");
+  await calc();
+  await click(/Сравнить сценарий/);
+  await age().fill("xyz");
+  await click(/Пересчитать/);
+  await p.locator("[aria-invalid=true]").waitFor();
+  await age().fill("41");
+  assert.equal(await p.locator("[aria-invalid=true]").count(), 0);
+  await click(/Пересчитать/);
+  await click("Сохранить сценарий");
+  await click(/Повторить сохранение/);
+  await click(/Открыть сохранённый/);
+  await b(/Открыть исходный/).waitFor();
+};
+for (const name of only)
+  assert(Object.hasOwn(tests, name), "Unknown browser test " + name);
+let clicks = 0;
+try {
+  for (const [name, test] of Object.entries(tests)) {
+    if (only.length && !only.includes(name)) continue;
+    const context = await browser.newContext({
+      viewport: { width: 1366, height: 768 },
+      acceptDownloads: true,
+    });
+    p = await context.newPage();
+    p.setDefaultTimeout(8000);
+    await p.exposeFunction("countClick", () => clicks++);
+    await p.addInitScript(() =>
+      document.addEventListener(
+        "click",
+        (e) => {
+          if (e.target.closest?.("button,a,summary")) window.countClick();
+        },
+        true,
+      ),
+    );
+    p.on("pageerror", (e) => {
+      console.error("page error", e.message);
+      failures.push(name);
+    });
+    try {
+      await go();
+      await test();
+      console.log("PASS", name);
+    } catch (e) {
+      console.error(
+        "FAIL",
+        name,
+        e.message.slice(0, 500),
+        e.stack
+          .split("\n")
+          .filter((l) => l.includes("check.mjs"))
+          .slice(0, 2),
+      );
+      await shot(name + "-failure");
+      console.log((await p.locator("body").innerText()).slice(0, 250));
+      failures.push(name);
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
+console.log("Browser actions", clicks, "failures", failures);
+if (failures.length) process.exitCode = 1;
