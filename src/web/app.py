@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from src.synthetic import VARIANTS, read_example
 from auth_service import verify_password, hash_password
+from .sensitivity import sweep
 from .domain import ROOT, NAMES, Problem, schema, identity, normalize, calculate, utcnow
 from .models import Input, Login, ScenarioInput, ScenarioSave, DraftWrite, ImportText, ImportSelection, ProfileUpdate, CohortName
 from .storage import Store
@@ -212,6 +213,10 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
     @app.get("/api/v1/analyses/{identifier}", response_model=dto.Analysis)
     def get_analysis(identifier: str, s: SessionDep):
         return store.get(s[0], "analysis", identifier)
+
+    @app.post("/api/v1/analyses/{identifier}/sensitivity", response_model=dto.Sweep)
+    def sensitivity(identifier: str, data: dto.SweepRequest, s: SessionDep):
+        return sweep(store.get(s[0], "analysis", identifier)["snapshot"], data, artifacts)
 
     @app.post("/api/v1/analyses/{identifier}/scenarios/preview", response_model=dto.ScenarioPreview)
     def scenario(identifier: str, data: ScenarioInput, s: SessionDep):

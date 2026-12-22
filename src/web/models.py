@@ -342,3 +342,23 @@ class Upload(WireModel):
     upload_id: str
     sheets: list[Sheet]
     expires_at: str
+
+
+class SweepRequest(WireModel):
+    feature: str | None = Field(default=None, max_length=500)
+    low: float | None = Field(default=None, strict=True)
+    high: float | None = Field(default=None, strict=True)
+
+
+class SweepPoint(WireModel):
+    x: float
+    primary: Prediction
+    secondary: Prediction | None
+
+
+class Sweep(WireModel):
+    features: list[str]
+    feature: str
+    linked: list[str]
+    baseline: float
+    points: list[SweepPoint]

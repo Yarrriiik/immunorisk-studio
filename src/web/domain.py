@@ -169,22 +169,30 @@ def calculate(inp, artifacts, expected_model=None):
 
 
 def _predict(cohort, artifacts, values):
+    return predict_rows(cohort, artifacts, [values])[0]
+
+
+def predict_rows(cohort, artifacts, rows):
     try:
-        raw = predict_df(cohort, pd.DataFrame([values]), Path(artifacts))
+        raw = predict_df(cohort, pd.DataFrame(rows), Path(artifacts))
     except ArtifactError:
         raise Problem(503, "invalid_prediction", "Проверьте модель и её метаданные.")
     except PredictionError:
         raise Problem(422, "prediction_failed", "Модель не смогла обработать профиль. Проверьте значения категорий.")
+    return [_prediction(raw, i) for i in range(len(rows))]
+
+
+def _prediction(raw, i):
     task = raw["task"]
     if task == "regression":
-        pred = {"task": task, "value": raw["pred"][0], "unit": "баллы"}
+        pred = {"task": task, "value": raw["pred"][i], "unit": "баллы"}
         numbers = [pred["value"]]
     elif task == "classification":
-        pred = {"task": task, "predicted_label": raw["pred"][0], "positive_probability": raw["proba"][0], "threshold": raw["best_thr"], "source_class_labels": raw["class_labels"]}
+        pred = {"task": task, "predicted_label": raw["pred"][i], "positive_probability": raw["proba"][i], "threshold": raw["best_thr"], "source_class_labels": raw["class_labels"]}
         numbers = [pred["positive_probability"], pred["threshold"]]
     else:
-        pairs = [{"label": label, "probability": p} for label, p in zip(raw["class_labels"], raw["proba"][0])]
-        pred = {"task": task, "predicted_label": raw["pred"][0], "probabilities": pairs, "top3": sorted(pairs, key=lambda x: x["probability"], reverse=True)[:3]}
+        pairs = [{"label": label, "probability": p} for label, p in zip(raw["class_labels"], raw["proba"][i])]
+        pred = {"task": task, "predicted_label": raw["pred"][i], "probabilities": pairs, "top3": sorted(pairs, key=lambda x: x["probability"], reverse=True)[:3]}
         numbers = [p["probability"] for p in pairs]
         if abs(sum(numbers) - 1) > 1e-6:
             raise Problem(503, "invalid_prediction", "Модель вернула некорректное распределение.")

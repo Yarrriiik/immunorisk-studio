@@ -90,6 +90,10 @@ def candidate_frame(candidate, values):
 
 def infer(candidate, values):
     scores = candidate.scores(candidate_frame(candidate, values))[0]
+    return score_answer(candidate, scores)
+
+
+def score_answer(candidate, scores):
     task = candidate.task
     if task == "regression":
         return {"task": task, "value": float(scores), "unit": "баллы"}

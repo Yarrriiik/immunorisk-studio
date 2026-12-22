@@ -199,3 +199,48 @@ def test_inconsistent_decomposition_omitted(client, monkeypatch):
     monkeypatch.setattr(explanations, "catboost_explanation", fail)
     result = submit(client, dict(profile(client), model_mode="original")).json()["analysis"]["snapshot"]
     assert "prediction" in result and "explanation" not in result
+
+
+@pytest.mark.parametrize("cohort", NAMES)
+def test_graph_matches_normal_calculations(client, cohort):
+    if not (versions.DIRECTORY / f"{cohort}.joblib").exists():
+        pytest.skip("Optional private bundle")
+    data = client.get("/api/v1/examples", params={"cohort": cohort}).json()[-1]["input"]
+    for mode, shared in [("original", False), ("experimental", False), ("both", False), ("both", True)]:
+        inp = dict(data, model_mode=mode, shared_only=shared)
+        saved = submit(client, inp, f"{cohort}-{mode}-{shared}").json()["analysis"]
+        path = f"/api/v1/analyses/{saved['id']}/sensitivity"
+        response = client.post(path, json={})
+        assert response.status_code == 200, response.text
+        graph = response.json()
+        xs = [p["x"] for p in graph["points"]]
+        assert xs == sorted(set(xs)) and 2 <= len(xs) <= 22
+        for i in [0, xs.index(graph["baseline"]), -1]:
+            point = graph["points"][i]
+            values = {**inp["values"], **dict.fromkeys([graph["feature"], *graph["linked"]], point["x"])}
+            check = submit(client, dict(inp, values=values), f"{cohort}-{mode}-{shared}-{i}").json()["analysis"]["snapshot"]
+            for answer, expected in [(point["primary"], check["prediction"]),
+                                     (point["secondary"], check["experiment"]["prediction"] if mode == "both" else None)]:
+                if expected is None:
+                    assert answer is None
+                elif expected["task"] == "multiclass":
+                    assert [p["label"] for p in answer["probabilities"]] == [p["label"] for p in expected["probabilities"]]
+                    assert [p["probability"] for p in answer["probabilities"]] == pytest.approx(
+                        [p["probability"] for p in expected["probabilities"]])
+                else:
+                    k = "value" if expected["task"] == "regression" else "positive_probability"
+                    assert answer[k] == pytest.approx(expected[k])
+        assert client.get(path.removesuffix("/sensitivity")).json() == saved
+
+
+def test_graph_bounds_aliases_and_ownership(client):
+    data = dict(profile(client), model_mode="original", values={"Возраст": 35, "age": 35, "Шкала Глазго": 8})
+    saved = submit(client, data).json()["analysis"]
+    path = f"/api/v1/analyses/{saved['id']}/sensitivity"
+    assert client.post(path, json={"feature": "Возраст"}).json()["linked"] == ["age"]
+    body = {"feature": "Шкала Глазго", "low": 7, "high": 10}
+    assert [p["x"] for p in client.post(path, json=body).json()["points"]] == [7, 8, 9, 10]
+    for override in [{"low": 7.5}, {"high": 16}, {"low": 9}, {"low": 10}, {"feature": "unknown"}, {"low": True}]:
+        assert client.post(path, json={**body, **override}).status_code == 422
+    client.headers["x-csrf-token"] = client.post("/api/v1/auth/demo").json()["csrf_token"]
+    assert client.post(path, json={}).status_code == 404
