@@ -1,0 +1,136 @@
+import { useState } from "react";
+import type { Analysis, Prediction } from "./contracts";
+import { post, ApiError } from "./api";
+import { magnitude, delta, valueText, percent } from "./presentation";
+import "./sensitivity.css";
+
+type Sweep = {
+  features: string[]; feature: string; linked: string[]; baseline: number;
+  points: { x: number; primary: Prediction; secondary: Prediction | null }[];
+};
+
+export function Sensitivity({ analysis }: { analysis: Analysis }) {
+  const [data, setData] = useState<Sweep>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [bounds, setBounds] = useState(["", ""]);
+  const snapshot = analysis.snapshot;
+  async function load(feature?: string, custom = false) {
+    setError("");
+    const [low, high] = bounds.map(s => Number(s.trim().replace(",", ".")));
+    if (custom && (!bounds.every(s => s.trim()) || ![low, high].every(Number.isFinite))) {
+      setError("Введите две числовые границы диапазона.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await post<Sweep>("/analyses/" + analysis.id + "/sensitivity",
+        custom ? { feature, low, high } : { feature });
+      setData(result);
+      setBounds([valueText(result.points[0].x), valueText(result.points.at(-1)!.x)]);
+      setOpen(true);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Не удалось получить график. Проверьте соединение.");
+    } finally { setBusy(false); }
+  }
+  const unit = data && snapshot.quality.units?.[data.feature];
+  return <section className="sensitivity" aria-label="Чувствительность прогноза">
+    <div className="explain-head">
+      <h2>Как меняется прогноз</h2>
+      <button className="text-link" type="button" disabled={busy} aria-expanded={open}
+        onClick={() => data ? setOpen(!open) : load()}>{busy ? "Расчёт…" : open ? "Скрыть график" : "Показать график"}</button>
+    </div>
+    <p>Меняем один показатель, остальные оставляем как в сохранённом расчёте. История не изменится.</p>
+    {error && <p role="alert">{error} {data && "Показан предыдущий график."}</p>}
+    {open && data && <>
+      <div className="sweep-controls">
+        <label>Показатель{unit && ", " + unit}<select value={data.feature} disabled={busy} onChange={e => load(e.target.value)}>
+          {data.features.map(k => <option key={k}>{k}</option>)}
+        </select></label>
+        {bounds.map((v, i) => <label key={i}>{i ? "До" : "От"}
+          <input disabled={busy} inputMode="decimal" value={v} onChange={e =>
+            setBounds(bounds.map((old,j) => i === j ? e.target.value : old))} />
+        </label>)}
+        <button type="button" disabled={busy} onClick={() => load(data.feature, true)}>Применить</button>
+      </div>
+      <p>Исходное значение — {valueText(data.baseline)}.
+        {data.linked.length > 0 && " Вместе меняется дублирующее поле «" + data.linked.join(", ") + "»."}
+        {" "}Диапазон для исследования модели можно изменить. Он не задаёт норму.
+        {" "}<button className="text-link" type="button" disabled={busy} onClick={() => load(data.feature)}>Сбросить диапазон</button></p>
+      {snapshot.input.model_mode === "both" && ![data.feature, ...data.linked].some(k => snapshot.experiment!.used.includes(k))
+        && <p>Этот показатель использует только CatBoost. Ответ второй модели остаётся постоянным.</p>}
+      <Graph key={JSON.stringify([data.feature, data.points[0].x, data.points.at(-1)!.x])}
+        data={data} analysis={analysis} />
+    </>}
+  </section>;
+}
+
+function score(pred: Prediction, label: string) {
+  if (pred.task === "regression") return pred.value;
+  if (pred.task === "classification") return pred.positive_probability * 100;
+  return pred.probabilities.find(p => String(p.label) === label)!.probability * 100;
+}
+
+function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
+  const { points, baseline, feature } = data;
+  const { prediction, experiment, input, quality } = analysis.snapshot;
+  const ref = points.findIndex(p => p.x === baseline);
+  const [index, select] = useState(ref);
+  const [label, setLabel] = useState(prediction.task === "multiclass" ? String(prediction.predicted_label) : "1");
+  const regression = prediction.task === "regression";
+  const fmt = (y: number) => regression ? magnitude(y) : percent(y / 100);
+  const series = [{ name: input.model_mode === "experimental" ? experiment!.name : "CatBoost",
+    values: points.map(p => score(p.primary, label)) }];
+  if (points[0].secondary) series.push({name: experiment!.name, values: points.map(p => score(p.secondary!, label))});
+  const all = series.flatMap(s => s.values);
+  const lo = Math.min(...all), hi = Math.max(...all);
+  const pad = Math.max((hi - lo) * .12, regression ? .05 : .1);
+  const bottom = regression ? lo - pad : Math.max(0, lo - pad);
+  const top = regression ? hi + pad : Math.min(100, hi + pad);
+  const x = (i: number) => 100 * (points[i].x - points[0].x) / (points.at(-1)!.x - points[0].x);
+  const y = (v: number) => 100 * (top - v) / (top - bottom);
+  function pick(e: React.PointerEvent<HTMLDivElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pos = (e.clientX - rect.left) / rect.width * 100;
+    select(points.reduce((best, _, i) => Math.abs(x(i)-pos) < Math.abs(x(best)-pos) ? i : best, 0));
+  }
+  const unit = quality.units?.[feature] ?? "";
+  const axis = unit ? feature + ", " + unit : feature;
+  return <>
+    <div className="explain-head">
+      <h3>{regression ? "Прогноз SOFA, баллы" : "Вероятность класса " + label + ", %"}</h3>
+      {prediction.task === "multiclass" && <label>Класс <select value={label} onChange={e => setLabel(e.target.value)}>
+        {prediction.probabilities.map(p => <option key={p.label}>{p.label}</option>)}</select></label>}
+    </div>
+    <div className="score-strip" aria-live="polite">
+      <div>{axis}<b>{valueText(points[index].x)}</b>{index === ref ? "Исходная точка" : "Выбрано"}</div>
+      {series.map((s, j) => <div key={s.name}><span className={"legend line" + j}>{s.name}</span>
+        <b>{fmt(s.values[index])}</b>{"Δ "}{delta(s.values[index] - s.values[ref])}{!regression && " п. п."}</div>)}
+    </div>
+    <div className="sweep-plot" aria-hidden="true" onPointerDown={pick}
+      onPointerMove={e => { if (e.pointerType === "mouse" || e.buttons) pick(e); }}>
+      {[0,1,2,3,4].map(t => <div className="gridline" key={t} style={{top:t*25+"%"}}>
+        <span>{fmt(top - (top-bottom)*t/4)}</span></div>)}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d={"M"+x(ref)+" 0v100"} stroke="currentColor" strokeDasharray="4 4" vectorEffect="non-scaling-stroke"/>
+        <path d={"M"+x(index)+" 0v100"} stroke="currentColor" vectorEffect="non-scaling-stroke"/>
+        {series.map((s,j) => <polyline key={j} className={"line"+j} vectorEffect="non-scaling-stroke"
+          points={s.values.map((v,i)=>x(i)+","+y(v)).join(" ")} />)}
+      </svg>
+      {series.map((s,j) => s.values.map((v,i) =>
+        <i key={j+"-"+i} className={"line"+j+(i === index ? " selected" : "")}
+          style={{left:x(i)+"%",top:y(v)+"%"}} />))}
+    </div>
+    <div className="sweep-axis"><span>{valueText(points[0].x)}</span><span>{axis}</span><span>{valueText(points.at(-1)!.x)}</span></div>
+    <input type="range" min={0} max={points.length-1} value={index} aria-label="Точка на графике"
+      aria-valuetext={valueText(points[index].x)+" "+unit} onChange={e => select(Number(e.target.value))} />
+    <p>Выберите точку мышью или ползунком. Пунктир отмечает исходное значение. Изменения рассчитаны относительно него. Линии соединяют отдельные расчёты и не показывают эффект лечения.</p>
+    <details><summary>Все точки графика ({points.length})</summary>
+      <table><thead><tr><th>{axis}</th>{series.map(s => <th key={s.name}>{s.name}</th>)}</tr></thead>
+        <tbody>{points.map((p,i) => <tr key={i} className={i===ref ? "baseline" : ""}>
+          <td>{valueText(p.x)}</td>{series.map(s => <td key={s.name}>{fmt(s.values[i])}</td>)}
+        </tr>)}</tbody></table>
+    </details>
+  </>;
+}

@@ -17,7 +17,7 @@
   color:var(--bg);
   border-color:var(--ink);
 }
-.scope-check, .explain {
+.scope-check, .explain, .sensitivity {
   container-type:inline-size;
   background:var(--surface);
   color:var(--ink);
@@ -31,8 +31,8 @@
 .scope-check b, .score-strip b {display:block;font-size:clamp(18px,2.5vw,26px);font-weight:500;line-height:1.35;color:var(--ink)}
 .version-answers .comparison-scope {font-weight:600;color:var(--ink);margin-bottom:14px}
 .explain-head, .effect-tools {justify-content:space-between}
-.explain h2 {font-size:clamp(22px,3vw,30px);margin:0}
-.explain p, .effect-list small, .scope-check .version-meta, .score-strip {font-size:13px;color:var(--muted);margin:8px 0;line-height:1.55}
+.sensitivity h2, .explain h2 {font-size:clamp(22px,3vw,30px);margin:0}
+.sensitivity p, .explain p, .effect-list small, .scope-check .version-meta, .score-strip {font-size:13px;color:var(--muted);margin:8px 0;line-height:1.55}
 .score-strip {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));

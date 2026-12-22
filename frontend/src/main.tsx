@@ -20,6 +20,7 @@ import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
+import { Sensitivity } from "./Sensitivity";
 import { ExplanationPanel } from "./ExplanationPanel";
 import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
 import { Prediction, PairPlot, number } from "./Prediction";
@@ -1349,6 +1350,7 @@ export function App() {
                   </div>
                   {exports(result)}
                   <ExplanationPanel key={result.id} snapshot={result.snapshot} />
+                  <Sensitivity key={"curve-" + result.id} analysis={result} />
                   {parent && (
                     <div className="parent-comparison">
                       <h3>Сравнение с исходным анализом</h3>

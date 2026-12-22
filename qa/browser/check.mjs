@@ -396,6 +396,37 @@ tests.versions = async () => {
     await panel.locator(".explain-head button").last().click();
     assert(await panel.locator(".effect-list li").count() > 0);
     await click("CatBoost", panel);
+    const graph = p.locator(".sensitivity");
+    await click("Показать график", graph);
+    await graph.locator(".sweep-plot").waitFor();
+    assert.equal(await graph.locator("polyline").count(), 2);
+    const slider = graph.getByRole("slider");
+    await slider.press("End");
+    assert.equal(await slider.inputValue(), await slider.getAttribute("max"));
+    await graph.locator("summary").click();
+    assert(await graph.locator("tbody tr").count() >= 2);
+    await graph.locator("summary").click();
+    if (cohort === "il2_postcovid") await graph.locator("select").last().selectOption({index:1});
+    await graph.screenshot({path:join(out, cohort + "-graph.png"), animations:"disabled"});
+    await graph.getByLabel("От", {exact:true}).fill("abc");
+    await click("Применить", graph);
+    await graph.getByRole("alert").waitFor();
+    await click("Сбросить диапазон", graph);
+    await graph.getByRole("alert").waitFor({state:"hidden"});
+    await b("Скрыть график", graph).waitFor();
+    if (cohort === "sepsis") {
+      await graph.getByLabel("От", {exact:true}).fill("5");
+      await click("Применить", graph);
+      await graph.locator(".sweep-axis span").first().filter({hasText:/^5$/}).waitFor();
+      await graph.locator("select").first().selectOption({index:1});
+      await b("Скрыть график", graph).waitFor();
+      assert.equal(await graph.getByRole("alert").count(), 0);
+    }
+    await p.setViewportSize({width:390,height:844});
+    await noOverflow();
+    await graph.screenshot({path:join(out, cohort + "-graph-mobile.png"), animations:"disabled"});
+    await p.setViewportSize({width:1366,height:850});
+    await click("Скрыть график", graph);
     await p.locator(".version-answers").screenshot({path:join(out, cohort + "-versions.png")});
     if (cohort === "sepsis") {
       await p.reload();
