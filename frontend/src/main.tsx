@@ -20,6 +20,7 @@ import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
+import { InputQuality } from "./InputQuality";
 import { Sensitivity } from "./Sensitivity";
 import { ExplanationPanel } from "./ExplanationPanel";
 import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
@@ -96,6 +97,7 @@ export function App() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [pending, setPending] = useState(false),
     [error, setError] = useState(""),
+    [checked, setChecked] = useState<{ source: Input; quality: Validation } | null>(null),
     [issues, setIssues] = useState<Issue[]>([]),
     [modal, setModal] = useState<
       | "method"
@@ -180,6 +182,7 @@ export function App() {
   };
   const work = async (fn: () => Promise<void>) => {
     setPending(true);
+    setChecked(null);
     setError("");
     setIssues([]);
     try {
@@ -566,6 +569,7 @@ export function App() {
   const updateInput = (next: Input) => {
     drafts.current[next.cohort] = clone(next);
     setInput(next);
+    setChecked(null);
     setIssues([]);
     setError("");
     setRecovery(null);
@@ -769,6 +773,7 @@ export function App() {
     work(async () => {
       if (!input) return;
       const v = await post<Validation>("/inputs/validate", input);
+      setChecked(v.valid ? { source: input, quality: v } : null);
       setIssues(v.issues);
       setDraftStatus(
         v.valid
@@ -1236,6 +1241,8 @@ export function App() {
                       </span>
                     </div>
                   </form>
+                  {checked?.source === input && <InputQuality quality={checked.quality} edit={updateInput}
+                    input={input} available={cohorts[selected].versions?.features} />}
                   {recovery?.persistence === "pending_retry" && (
                     <div className="recovery" role="status">
                       <h3>Ответ вычислен, сохранение ожидает повтора.</h3>
@@ -1349,6 +1356,7 @@ export function App() {
                     </button>
                   </div>
                   {exports(result)}
+                  <InputQuality quality={result.snapshot.quality} />
                   <ExplanationPanel key={result.id} snapshot={result.snapshot} />
                   <Sensitivity key={"curve-" + result.id} analysis={result} />
                   {parent && (
@@ -1569,6 +1577,7 @@ export function App() {
                 names={currentPreview ? preview!.changed_features : undefined}
               />
               <div className="scenario-editor">
+                {currentPreview && <InputQuality quality={preview!.snapshot.quality} />}
                 {currentPreview && <ExplanationPanel key={preview!.preview_id} snapshot={preview!.snapshot} />}
                 <h2>Изменить входные данные</h2>
                 {candidate.shared_only && <p>В сравнении участвуют только общие поля. Остальные сохраняются в профиле.</p>}

@@ -332,7 +332,10 @@ tests.validation = async () => {
   await search.fill("Возраст");
   await click("Возраст Добавить +", p.locator(".feature-picker"));
   await age().fill("0");
+  await click("Проверить профиль");
+  await p.locator(".input-quality").waitFor();
   await label(/Наблюдаемая SOFA/).fill("5");
+  assert.equal(await p.locator(".input-quality").count(), 0);
   await calc();
   await text(/Примечания к входным/).click();
   await text("Идентификаторы модели и снимка").click();
@@ -385,6 +388,16 @@ tests.versions = async () => {
     await noOverflow();
     const scope = shared ? "Только общие поля" : "Все доступные поля";
     assert.equal(await p.locator(".comparison-scope").innerText(), scope);
+    const quality = p.locator(".input-quality");
+    assert.equal(await quality.locator("article").count(), 2);
+    await quality.locator("summary").first().click();
+    assert.equal(await quality.locator("ol li:visible").count(), 5);
+    await quality.locator("summary").first().click();
+    if (await quality.locator(".quality-flags").count()) {
+      await quality.locator(".quality-flags summary").first().click();
+      assert(await quality.locator(".quality-flags li:visible").count() > 0);
+    }
+    await quality.screenshot({path:join(out, cohort + "-input-quality.png"),animations:"disabled"});
     const panel = p.locator(".explain");
     assert.equal(await panel.locator(".effect-list li").count(), 5);
     await panel.screenshot({path:join(out, cohort + "-explain.png"),animations:"disabled"});
@@ -424,6 +437,7 @@ tests.versions = async () => {
     }
     await p.setViewportSize({width:390,height:844});
     await noOverflow();
+    await quality.screenshot({path:join(out, cohort + "-quality-mobile.png"), animations:"disabled"});
     await graph.screenshot({path:join(out, cohort + "-graph-mobile.png"), animations:"disabled"});
     await p.setViewportSize({width:1366,height:850});
     await click("Скрыть график", graph);
@@ -448,6 +462,7 @@ tests.versions = async () => {
     await calc();
     await p.locator(".version-answers").waitFor();
     assert.equal(await p.locator(".version-answers article").count(), 1);
+    assert.equal(await p.locator(".input-quality article").count(), 1);
     await click("Сравнить модели на копии");
     await profile().waitFor();
     assert.equal(await b("Сравнить обе").getAttribute("aria-pressed"), "true");

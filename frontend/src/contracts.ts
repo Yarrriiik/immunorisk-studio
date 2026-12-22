@@ -30,7 +30,23 @@ export type Input = {
   reference: Reference;
 };
 
+export type InputReport = {
+  name: string;
+  method: "catboost" | "coefficient" | "trees";
+  used: number;
+  total: number;
+  excluded: number;
+  priority: string[];
+  missing: string[];
+  withheld: string[];
+  reference_rows: number | null;
+  unchecked: string[];
+  below: string[];
+  above: string[];
+};
+
 export type Validation = {
+  reports?: InputReport[];
   units?: Record<string, string>;
   valid: boolean;
   normalized_input: Input;
