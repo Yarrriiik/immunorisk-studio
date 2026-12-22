@@ -5284,6 +5284,105 @@
         ],
         "title": "Input"
       },
+      "InputReport": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "catboost",
+              "coefficient",
+              "trees"
+            ],
+            "title": "Method"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "excluded": {
+            "type": "integer",
+            "title": "Excluded"
+          },
+          "priority": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Priority"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "withheld": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Withheld"
+          },
+          "reference_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Rows"
+          },
+          "unchecked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unchecked"
+          },
+          "below": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Below"
+          },
+          "above": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Above"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "method",
+          "used",
+          "total",
+          "excluded",
+          "priority",
+          "missing",
+          "withheld",
+          "reference_rows",
+          "unchecked",
+          "below",
+          "above"
+        ],
+        "title": "InputReport"
+      },
       "Issue": {
         "properties": {
           "code": {
@@ -6105,6 +6204,13 @@
       },
       "Validation": {
         "properties": {
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/InputReport"
+            },
+            "type": "array",
+            "title": "Reports"
+          },
           "units": {
             "additionalProperties": {
               "type": "string"

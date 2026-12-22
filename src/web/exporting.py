@@ -90,6 +90,10 @@ def export(analysis, parent, format):
                                  json.dumps(s["other_scope"], ensure_ascii=False), "", alt_count, coverage[1]]])
                 writer.writerow([csv_cell(v) for v in [*prefix, "comparison_scope", "scope",
                                  "shared" if shared else "full", "", *coverage]])
+            for report in quality.get("reports", []):
+                identifier = s["model"]["id"] if report["method"] == "catboost" else exp["id"]
+                writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "input_quality", report["name"],
+                                 json.dumps(report, ensure_ascii=False), "", report["used"], report["total"]]])
             for title, identifier, explanation, used, total in explanations(s):
                 writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "explanation", title,
                                  json.dumps(explanation, ensure_ascii=False), "", len(used), total]])
@@ -153,6 +157,19 @@ def export(analysis, parent, format):
             story += [p(f"Сценарий минус исходный прогноз (до округления): {change}"), Spacer(1, 8)]
         if count < total:
             story += [p("Неполный профиль. Модель получила пропуски."), Spacer(1, 8)]
+        for report in s["quality"].get("reports", []):
+            story += [p(f"Качество входных данных · {report['name']} · {report['used']} из {report['total']}")]
+            for key, label in [("missing", "Пропуски среди ведущих полей"), ("withheld", "Вне режима сравнения"),
+                               ("below", "Ниже наблюдаемого диапазона"), ("above", "Выше наблюдаемого диапазона")]:
+                if report[key]:
+                    story.append(p(label + " — " + ", ".join(report[key])))
+            if report["reference_rows"] is None:
+                story.append(p("Диапазоны не проверены."))
+            else:
+                source = "Размеченная часть исходной таблицы" if report["method"] == "catboost" else "Обучающая таблица"
+                checked = report["used"] - len(report["unchecked"])
+                story.append(p(f"{source} · строк {report['reference_rows']}. Сверено полей {checked} из {report['used']}. "
+                               "Диапазоны описывают выборку и не задают медицинские нормы."))
         for name, _, explanation, used, _ in explanations(s):
             label = explanation["label"]
             scale = "баллы SOFA" if label is None else f"оценка класса {label} до преобразования в вероятность"

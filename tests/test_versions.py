@@ -73,6 +73,7 @@ def test_modes_snapshot_replay_scenario_and_exports(client, synthetic):
     csv_data = client.get(url + "/export?format=csv").content.decode("utf-8-sig")
     rows = list(csv.DictReader(io.StringIO(csv_data)))
     assert {r["model_id"] for r in rows} == {exp["id"], original["model"]["id"]}
+    assert [json.loads(r["value"]) for r in rows if r["section"] == "input_quality"] == snapshot["quality"]["reports"]
     assert json.loads(next(r["value"] for r in rows if r["section"] == "experimental_output")) == exp["prediction"]
     assert client.get(f"/api/v1/analyses/{saved['id']}/export?format=pdf").content.startswith(b"%PDF")
     assert submit(client, data, "missing").status_code == 503
@@ -244,3 +245,59 @@ def test_graph_bounds_aliases_and_ownership(client):
         assert client.post(path, json={**body, **override}).status_code == 422
     client.headers["x-csrf-token"] = client.post("/api/v1/auth/demo").json()["csrf_token"]
     assert client.post(path, json={}).status_code == 404
+
+
+@pytest.mark.parametrize("cohort,rows", [("sepsis", 55), ("peritonitis", 50), ("ihd", 101), ("il2_postcovid", 59)])
+def test_quality_across_modes(client, cohort, rows):
+    from src.web import input_quality
+    if not (versions.DIRECTORY / f"{cohort}.joblib").exists() or not (input_quality.DIRECTORY / f"{cohort}.parquet").exists():
+        pytest.skip("Optional private data")
+    data = profile(client, cohort)
+    full = client.post("/api/v1/inputs/validate", json=data).json()
+    snap = submit(client, data).json()["analysis"]["snapshot"]
+    assert full == snap["quality"]
+    cat, candidate = full["reports"]
+    assert cat["used"] == full["filled_count"]
+    assert candidate["used"] == len(snap["experiment"]["used"])
+    assert candidate["total"] == snap["experiment"]["total"]
+    for report in [cat, candidate]:
+        assert report["reference_rows"] == rows
+        assert len(report["priority"]) == 5
+        assert set(report["missing"]) == set(report["priority"]) - set(full["filled_feature_names"])
+        assert report["used"] > len(report["unchecked"])
+        assert not set(report["below"]) & set(report["above"])
+    shared = client.post("/api/v1/inputs/validate", json=dict(data, shared_only=True)).json()["reports"]
+    assert shared[1] == candidate
+    assert shared[0]["used"] == candidate["used"]
+    assert shared[0]["excluded"] == cat["used"] - candidate["used"]
+    assert not set(shared[0]["missing"]) & set(shared[0]["withheld"])
+    for key in ["above", "below", "unchecked"]:
+        assert set(shared[0][key]) == set(cat[key]) & set(snap["experiment"]["used"])
+    for mode, expected in [("original", cat), ("experimental", candidate)]:
+        assert client.post("/api/v1/inputs/validate", json=dict(data, model_mode=mode)).json()["reports"] == [expected]
+
+
+def test_input_limits_and_invalid_references(client, monkeypatch, tmp_path):
+    from src.web import input_quality
+    monkeypatch.setattr(input_quality, "DIRECTORY", tmp_path)
+    data = dict(profile(client), model_mode="original", values={"Возраст": 0})
+    for file_missing in [True, False]:
+        if not file_missing:
+            (tmp_path / "sepsis.parquet").write_bytes(b"wrong")
+        q = client.post("/api/v1/inputs/validate", json=data).json()
+        report = q["reports"][0]
+        assert q["valid"] and report["reference_rows"] is None
+        assert report["unchecked"] == ["Возраст"] and not report["above"] and not report["below"]
+    limits = input_quality._limits(pd.DataFrame({"Возраст": [10, 20, 30, 40, 50],
+                                               "rare": [1, 2, 3, 4, None], "code": list("abcde")}))
+    assert limits == {"Возраст": (10, 50)}
+    monkeypatch.setattr(input_quality, "reference", lambda *args: (5, limits))
+    for value, below, above in [(0, True, False), (10, False, False), (50, False, False), (51, False, True)]:
+        data["values"]["Возраст"] = value
+        q = client.post("/api/v1/inputs/validate", json=data).json()
+        report = q["reports"][0]
+        assert q["valid"] and bool(report["below"]) == below and bool(report["above"]) == above
+        assert report["used"] == 1 and not report["unchecked"]
+    data["values"]["Возраст"] = -1
+    invalid = client.post("/api/v1/inputs/validate", json=data).json()
+    assert not invalid["valid"] and "reports" not in invalid

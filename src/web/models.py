@@ -94,7 +94,23 @@ class PublicError(WireModel):
     issues: list[Issue]
 
 
+class InputReport(WireModel):
+    name: str
+    method: Literal["catboost", "coefficient", "trees"]
+    used: int
+    total: int
+    excluded: int
+    priority: list[str]
+    missing: list[str]
+    withheld: list[str]
+    reference_rows: int | None
+    unchecked: list[str]
+    below: list[str]
+    above: list[str]
+
+
 class Validation(WireModel):
+    reports: list[InputReport] = Field(default_factory=list, exclude_if=lambda items: not items)
     units: dict[str, str] = Field(default_factory=dict)
     valid: bool
     normalized_input: Input

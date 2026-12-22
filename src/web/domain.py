@@ -9,7 +9,7 @@ from src.predict import load_artifacts, predict_df, PredictionError, ArtifactErr
 from src.indicators import ALIASES, describe, rule
 from src.synthetic import VARIANTS
 from .models import Input
-from . import explanations, versions
+from . import explanations, input_quality, versions
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"sepsis": "Сепсис", "peritonitis": "Перитонит", "ihd": "Ишемическая болезнь сердца", "il2_postcovid": "IL-2 / постковид"}
@@ -102,7 +102,8 @@ def normalize(inp: Input, artifacts, *, resolved=None):
     if inp.shared_only and inp.model_mode != "both":
         issues.append(issue("invalid_scope", None, "Общие поля доступны только при сравнении двух моделей."))
     if inp.model_mode != "original":
-        info, candidate = resolved or versions.resolve(inp.cohort, identity(inp.cohort, artifacts), s)
+        resolved = resolved or versions.resolve(inp.cohort, identity(inp.cohort, artifacts), s)
+        info, candidate = resolved
         if candidate is None:
             raise Problem(503, "experiment_unavailable", info["unavailable"])
         used = set(filled).intersection(candidate.features)
@@ -121,9 +122,15 @@ def normalize(inp: Input, artifacts, *, resolved=None):
     if inp.model_mode != "experimental" and filled and len(filled) < len(fields):
         issues.append(issue("partial_input", None, "Пропуски передаются модели. Количество полей не является оценкой надёжности.", "warning"))
     normalized = inp.model_dump(); normalized["values"] = values
-    return {"valid": not any(i["severity"] == "error" for i in issues), "normalized_input": normalized, "filled_count": len(filled), "total_count": len(fields),
+    result = {"valid": not any(i["severity"] == "error" for i in issues), "normalized_input": normalized, "filled_count": len(filled), "total_count": len(fields),
             "units": {k: fields[k]["unit"] for k in filled if fields[k]["unit"]},
             "filled_feature_names": filled, "profile_filled_count": len(set(profile) & set(filled)), "profile_total_count": len(profile), "issues": issues}
+    if result["valid"]:
+        try:
+            result["reports"] = input_quality.reports(inp, artifacts, values, resolved)
+        except Exception as exc:
+            input_quality.LOG.warning("Input report unavailable (%s)", type(exc).__name__)
+    return result
 
 
 def calculate(inp, artifacts, expected_model=None):

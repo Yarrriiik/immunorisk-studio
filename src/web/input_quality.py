@@ -1,0 +1,107 @@
+"""Descriptive coverage and range flags. Never export reference rows or extrema."""
+from functools import lru_cache
+import hashlib
+from io import BytesIO
+import logging
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from src.indicators import CODES
+from src.predict import load_artifacts
+
+DIRECTORY = Path(__file__).resolve().parents[2] / "private_data" / "prepared"
+LOG = logging.getLogger("immunorisk.web")
+
+
+def _limits(frame):
+    numbers = frame.select_dtypes(include="number").replace([np.inf, -np.inf], np.nan)
+    counts, low, high = numbers.count(), numbers.min(), numbers.max()
+    return {k: (float(low[k]), float(high[k])) for k in numbers if counts[k] >= 5 and k not in CODES}
+
+
+@lru_cache(maxsize=8)
+def _reference(path, cohort, digest, stamp, experimental):
+    from src.pipeline.train_all import COHORT_TARGETS, _clean_binary_target, _clean_multiclass_target
+    from src.pipeline.quality import prepare_table
+
+    payload = path.read_bytes()
+    if hashlib.sha256(payload).hexdigest() != digest:
+        return None
+    raw = pd.read_parquet(BytesIO(payload))
+    cfg = COHORT_TARGETS[cohort]
+    target = raw[cfg.target_col]
+    if cfg.task == "classification":
+        target = _clean_binary_target(target)
+    elif cfg.task == "multiclass":
+        target = _clean_multiclass_target(target)
+    if experimental:
+        frame, *_ = prepare_table(raw, cfg, target)
+    else:
+        frame = raw.loc[target.notna()]
+    return len(frame), _limits(frame)
+
+
+def reference(cohort, meta, experimental):
+    try:
+        path = DIRECTORY / f"{cohort}.parquet"
+        stat = path.stat()
+        return _reference(path, cohort, meta["data_source"]["sha256"],
+                          (stat.st_mtime_ns, stat.st_size, stat.st_ino), experimental)
+    except FileNotFoundError:
+        return None
+    except Exception as exc:
+        LOG.warning("No input reference for %s (%s)", cohort, type(exc).__name__)
+        return None
+
+
+def _priorities(art, candidate):
+    if candidate is None:
+        weights = art.model.get_feature_importance(type="PredictionValuesChange", thread_count=1)
+        scores = dict(zip(art.features, weights, strict=True))
+        method = "catboost"
+    else:
+        estimator = candidate.model
+        if hasattr(estimator, "coef_"):
+            weights = np.abs(np.atleast_2d(estimator.coef_)).mean(axis=0)
+            method = "coefficient"
+        else:
+            weights = estimator.feature_importances_
+            method = "trees"
+        origins = candidate.numeric + [k for k, levels in candidate.categories.items() for _ in levels]
+        scores = dict.fromkeys(candidate.features, 0.)
+        for index, weight in zip(candidate.indices, weights, strict=True):
+            scores[origins[index]] += weight
+    ranking = sorted((k for k in scores if scores[k] > 0), key=scores.get, reverse=True)
+    return method, ranking[:5]
+
+
+def _report(inp, values, art, candidate, name, shared):
+    features = candidate.features if candidate else art.features
+    used = [k for k in features if values.get(k) is not None and (shared is None or k in shared)]
+    excluded = [k for k in features if values.get(k) is not None and k not in used]
+    method, priority = _priorities(art, candidate)
+    ref = reference(inp.cohort, art.meta, candidate is not None)
+    count, ranges = ref if ref else (None, {})
+    categories = candidate.categories if candidate else art.cat_features
+    checked = [k for k in used if k in ranges and k not in categories and isinstance(values[k], (float, int))]
+    below = [k for k in checked if values[k] < ranges[k][0]]
+    above = [k for k in checked if values[k] > ranges[k][1]]
+    withheld = [k for k in priority if shared is not None and k not in shared]
+    return dict(name=name, method=method, total=len(features), used=len(used), excluded=len(excluded),
+                priority=priority, missing=[k for k in priority if k not in withheld and values.get(k) is None],
+                withheld=withheld, reference_rows=count,
+                unchecked=[k for k in used if k not in checked], below=below, above=above)
+
+
+def reports(inp, artifacts, values, resolved):
+    art = load_artifacts(inp.cohort, Path(artifacts))
+    result = []
+    if inp.model_mode != "experimental":
+        shared = set(resolved[1].features) if inp.shared_only else None
+        result.append(_report(inp, values, art, None, "CatBoost", shared))
+    if resolved:
+        info, candidate = resolved
+        result.append(_report(inp, values, art, candidate, info["name"], None))
+    return result
