@@ -19,12 +19,13 @@ from auth_service import verify_password, hash_password
 from .domain import ROOT, NAMES, Problem, schema, identity, normalize, calculate, utcnow
 from .models import Input, Login, ScenarioInput, ScenarioSave, DraftWrite, ImportText, ImportSelection, ProfileUpdate, CohortName
 from .storage import Store
-from . import models as dto
+from . import models as dto, versions
 from .importing import MAX_BYTES, parse_text, parse_file, preview
 from .exporting import export
 
 log = logging.getLogger("immunorisk.web")
 COOKIE = "immunorisk_session"
+
 
 
 def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
@@ -110,7 +111,7 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
                 except Problem:
                     m = None
                 meta = json.loads((artifacts / cohort / "meta.json").read_text(encoding="utf-8"))
-                result.append({"cohort": cohort, "display_name": name, "task": meta["task"], "target_col": meta["target_col"], "feature_count": len(s["features"]), "available": m is not None, "model_id": m["id"] if m else None, "contract_hash": s["contract_hash"]})
+                result.append({"versions": versions.resolve(cohort, m, s)[0], "cohort": cohort, "display_name": name, "task": meta["task"], "target_col": meta["target_col"], "feature_count": len(s["features"]), "available": m is not None, "model_id": m["id"] if m else None, "contract_hash": s["contract_hash"]})
             except Problem:
                 continue
         return result
@@ -218,7 +219,11 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
         original = parent["snapshot"]
         if data.input.cohort != original["input"]["cohort"] or data.input.case_id != original["input"]["case_id"]:
             raise Problem(409, "scenario_mismatch", "Сценарий должен относиться к тому же кейсу и направлению.")
+        if data.input.model_mode != original["input"].get("model_mode", "original"):
+            raise Problem(409, "model_changed", "Для сценария сохраните исходный режим расчёта.")
         snapshot = calculate(data.input, artifacts, original["model"])
+        if snapshot.get("experiment", {}).get("id") != original.get("experiment", {}).get("id"):
+            raise Problem(409, "model_changed", "Экспериментальная модель изменилась. Создайте новый анализ.")
         keys = set(original["input"]["values"]) | set(snapshot["input"]["values"])
         changed = sorted(k for k in keys if original["input"]["values"].get(k) != snapshot["input"]["values"].get(k))
         expires = datetime.now(timezone.utc)+timedelta(minutes=30)

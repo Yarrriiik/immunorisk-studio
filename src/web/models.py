@@ -14,6 +14,8 @@ class Reference(WireModel):
 
 
 class Input(WireModel):
+    model_mode: Literal["original", "experimental", "both"] = Field(
+        default="original", exclude_if=lambda mode: mode == "original")
     cohort: CohortName
     case_id: str = Field(min_length=1, max_length=100)
     contract_hash: str = Field(min_length=64, max_length=64)
@@ -140,7 +142,16 @@ class Multiclass(WireModel):
 Prediction = Regression | Binary | Multiclass
 
 
+class Experiment(WireModel):
+    id: str
+    name: str
+    used: list[str]
+    total: int
+    prediction: Prediction = Field(discriminator="task")
+
+
 class Snapshot(WireModel):
+    experiment: Experiment | None = Field(default=None, exclude_if=lambda value: value is None)
     input: Input
     prediction: Prediction = Field(discriminator="task")
     model: ModelIdentity
@@ -258,7 +269,18 @@ class FieldInfo(WireModel):
     options: list[str] | None
 
 
+class ModelVersions(WireModel):
+    id: str
+    name: str
+    features: list[str]
+    unavailable: str | None
+    historical: str | None
+    evaluation: str
+    note: str
+
+
 class Cohort(WireModel):
+    versions: ModelVersions | None = None
     cohort: CohortName
     display_name: str
     task: Literal["regression", "classification", "multiclass"]

@@ -4439,6 +4439,16 @@
       },
       "Cohort": {
         "properties": {
+          "versions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelVersions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cohort": {
             "type": "string",
             "enum": [
@@ -4688,6 +4698,61 @@
           "input"
         ],
         "title": "Example"
+      },
+      "Experiment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "used": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Used"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "prediction": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Regression"
+              },
+              {
+                "$ref": "#/components/schemas/Binary"
+              },
+              {
+                "$ref": "#/components/schemas/Multiclass"
+              }
+            ],
+            "title": "Prediction",
+            "discriminator": {
+              "propertyName": "task",
+              "mapping": {
+                "classification": "#/components/schemas/Binary",
+                "multiclass": "#/components/schemas/Multiclass",
+                "regression": "#/components/schemas/Regression"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "used",
+          "total",
+          "prediction"
+        ],
+        "title": "Experiment"
       },
       "FieldInfo": {
         "properties": {
@@ -4946,6 +5011,16 @@
       },
       "Input": {
         "properties": {
+          "model_mode": {
+            "type": "string",
+            "enum": [
+              "original",
+              "experimental",
+              "both"
+            ],
+            "title": "Model Mode",
+            "default": "original"
+          },
           "cohort": {
             "type": "string",
             "enum": [
@@ -5107,6 +5182,67 @@
           "target_col"
         ],
         "title": "ModelIdentity"
+      },
+      "ModelVersions": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          },
+          "historical": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historical"
+          },
+          "evaluation": {
+            "type": "string",
+            "title": "Evaluation"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "features",
+          "unavailable",
+          "historical",
+          "evaluation",
+          "note"
+        ],
+        "title": "ModelVersions"
       },
       "Multiclass": {
         "properties": {
@@ -5445,6 +5581,16 @@
       },
       "Snapshot": {
         "properties": {
+          "experiment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Experiment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "input": {
             "$ref": "#/components/schemas/Input"
           },

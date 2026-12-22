@@ -1,0 +1,123 @@
+"""Model modes, persistence, trusted local artifacts and cross-version parity."""
+import csv
+import hashlib
+import io
+import json
+
+import joblib
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from src.pipeline.selection import Candidate, Recipe
+from src.web import versions
+from src.web.app import create_app
+from src.web.domain import NAMES
+
+
+@pytest.fixture
+def client(tmp_path):
+    with TestClient(create_app(runtime=tmp_path / "runtime", users_file=tmp_path / "users.json")) as session:
+        session.headers["x-csrf-token"] = session.post("/api/v1/auth/demo").json()["csrf_token"]
+        yield session
+
+
+def profile(client, cohort="sepsis"):
+    data = client.get("/api/v1/examples", params={"cohort": cohort}).json()[0]["input"]
+    return dict(data, model_mode="both")
+
+
+def submit(client, data, key="qa-version"):
+    return client.post("/api/v1/analyses", json=data, headers={"idempotency-key": key})
+
+
+@pytest.fixture
+def synthetic(tmp_path, monkeypatch):
+    folder = tmp_path / "models"
+    folder.mkdir()
+    monkeypatch.setattr(versions, "DIRECTORY", folder)
+    model = Candidate(Recipe("dense_ridge", .9), "regression")
+    model.fit(pd.DataFrame({"Возраст": range(20)}), list(range(20)))
+    path = folder / "sepsis.joblib"
+    joblib.dump(model, path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setitem(versions.BUNDLES, "sepsis", (digest, *versions.BUNDLES["sepsis"][1:]))
+    return path
+
+
+def test_modes_snapshot_replay_scenario_and_exports(client, synthetic):
+    data = profile(client)
+    original = submit(client, dict(data, model_mode="original"), "origin").json()["analysis"]["snapshot"]
+    assert "experiment" not in original and "model_mode" not in original["input"]
+    result = submit(client, data).json()["analysis"]
+    url = "/api/v1/analyses/" + result["id"]
+    snapshot = result["snapshot"]
+    exp = snapshot["experiment"]
+    assert exp["used"] == ["Возраст"] and exp["total"] == 1
+    assert snapshot["prediction"] == original["prediction"]
+    single = dict(data, model_mode="experimental")
+    assert submit(client, single).status_code == 409
+    experiment = submit(client, single, "single").json()["analysis"]["snapshot"]
+    assert experiment["prediction"] == exp["prediction"]
+    assert experiment["model"]["id"] == exp["id"] != original["model"]["id"]
+    assert client.post(url + "/scenarios/preview", json={"input": single}).status_code == 409
+    data["values"]["Возраст"] = 17
+    preview = client.post(url + "/scenarios/preview", json={"input": data}).json()
+    assert preview["snapshot"]["experiment"]["prediction"] != exp["prediction"]
+    saved = client.post(url + "/scenarios", json={"preview_id": preview["preview_id"]},
+                        headers={"idempotency-key": "scenario-versions"}).json()["analysis"]
+    assert saved["snapshot"] == preview["snapshot"]
+    synthetic.unlink()
+    assert client.get(url).json() == result
+    assert client.get(url + "/export?format=json").json()["analysis"] == result
+    csv_data = client.get(url + "/export?format=csv").content.decode("utf-8-sig")
+    rows = list(csv.DictReader(io.StringIO(csv_data)))
+    assert {r["model_id"] for r in rows} == {exp["id"], original["model"]["id"]}
+    assert json.loads(next(r["value"] for r in rows if r["section"] == "experimental_output")) == exp["prediction"]
+    assert client.get(f"/api/v1/analyses/{saved['id']}/export?format=pdf").content.startswith(b"%PDF")
+    assert submit(client, data, "missing").status_code == 503
+
+
+def test_refuse_unverified_files_and_no_silent_fallback(client, synthetic, monkeypatch):
+    data = profile(client)
+    synthetic.write_bytes(b"unknown")
+    monkeypatch.setattr(joblib, "load", lambda *_: pytest.fail("unverified payload"))
+    assert submit(client, data).json()["code"] == "experiment_unavailable"
+    assert submit(client, dict(data, model_mode="original"), "legacy").status_code == 200
+    assert submit(client, dict(data, model_mode="path")).status_code == 422
+
+
+def test_empty_overlap_and_zero(client, synthetic):
+    data = dict(profile(client), values={"Шкала Глазго": 7})
+    check = client.post("/api/v1/inputs/validate", json=data).json()
+    assert not check["valid"] and any(i["code"] == "no_shared_features" for i in check["issues"])
+    assert submit(client, data).status_code == 422
+    data["values"]["Возраст"] = 0
+    assert submit(client, data, "zero").status_code == 200
+
+
+@pytest.mark.parametrize("cohort", NAMES)
+def test_local_model_parity(client, cohort):
+    if not (versions.DIRECTORY / f"{cohort}.joblib").exists():
+        pytest.skip("Optional private bundle")
+    item = next(x for x in client.get("/api/v1/cohorts").json() if x["cohort"] == cohort)
+    info = item["versions"]
+    assert info["unavailable"] is None
+    model = versions._load_verified(cohort, (versions.DIRECTORY / f"{cohort}.joblib").read_bytes())
+    for example in client.get("/api/v1/examples", params={"cohort": cohort}).json():
+        data = dict(example["input"], model_mode="both")
+        snap = submit(client, data, example["id"]).json()["analysis"]["snapshot"]
+        exp = snap["experiment"]
+        assert exp["id"] == info["id"] and exp["total"] == len(info["features"])
+        assert set(exp["used"]) == set(info["features"]) & data["values"].keys()
+        frame = pd.DataFrame([snap["input"]["values"]])
+        prediction = exp["prediction"]
+        if model.task == "regression":
+            assert prediction["value"] == pytest.approx(model.predict(frame)[0], abs=1e-12)
+        else:
+            assert prediction["predicted_label"] == model.predict(frame)[0]
+            if model.task == "classification":
+                assert prediction["threshold"] == .6
+                assert prediction["positive_probability"] == pytest.approx(model.scores(frame)[0, 1])
+            else:
+                assert [v["probability"] for v in prediction["probabilities"]] == pytest.approx(model.scores(frame)[0])

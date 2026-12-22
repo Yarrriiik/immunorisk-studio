@@ -9,6 +9,7 @@ from src.predict import load_artifacts, predict_df, PredictionError, ArtifactErr
 from src.indicators import ALIASES, describe, rule
 from src.synthetic import VARIANTS
 from .models import Input
+from . import versions
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"sepsis": "Сепсис", "peritonitis": "Перитонит", "ihd": "Ишемическая болезнь сердца", "il2_postcovid": "IL-2 / постковид"}
@@ -58,7 +59,7 @@ def issue(code, name, message, severity="error"):
     return {"code": code, "field": name, "message": message, "severity": severity}
 
 
-def normalize(inp: Input, artifacts):
+def normalize(inp: Input, artifacts, *, resolved=None):
     s = schema(inp.cohort, artifacts)
     if inp.contract_hash != s["contract_hash"]:
         raise Problem(409, "contract_changed", "Схема входов обновилась. Откройте форму заново.")
@@ -98,6 +99,17 @@ def normalize(inp: Input, artifacts):
         message = ("Заполните хотя бы один признак." if minimum == 1
                    else f"Минимальное число заполненных признаков: {minimum}.")
         issues.append(issue("insufficient_input", None, message))
+    if inp.model_mode != "original":
+        info, candidate = resolved or versions.resolve(inp.cohort, identity(inp.cohort, artifacts), s)
+        if candidate is None:
+            raise Problem(503, "experiment_unavailable", info["unavailable"])
+        used = set(filled).intersection(candidate.features)
+        if not used:
+            issues.append(issue("no_shared_features", None, "Заполните хотя бы одно поле экспериментальной модели."))
+        elif len(used) < len(candidate.features):
+            issues.append(issue("partial_experiment", None,
+                                f"Для экспериментальной модели заполнено {len(used)} из {len(candidate.features)} полей. "
+                                "Для пропущенных числовых значений используются медианы обучения.", "warning"))
     # The minimal profile follows schema order. Manual inputs never require a demo file.
     profile = list(fields)[:VARIANTS["minimal"]]
     if filled and len(filled) < len(fields):
@@ -109,12 +121,31 @@ def normalize(inp: Input, artifacts):
 
 
 def calculate(inp, artifacts, expected_model=None):
-    quality = normalize(inp, artifacts)
+    resolved = None
+    if inp.model_mode != "original":
+        source = identity(inp.cohort, artifacts)
+        resolved = versions.resolve(inp.cohort, source, schema(inp.cohort, artifacts))
+    quality = normalize(inp, artifacts, resolved=resolved)
     if not quality["valid"]:
         raise Problem(422, "invalid_input", "Проверьте входные данные.", quality["issues"])
-    model = identity(inp.cohort, artifacts)
+    model = source if resolved else identity(inp.cohort, artifacts)
+    snapshot = {"input": quality["normalized_input"], "quality": quality, "created_at": utcnow()}
+    if resolved:
+        info, candidate = resolved
+        values = snapshot["input"]["values"]
+        try:
+            answer = versions.infer(candidate, values)
+        except Exception as exc:
+            raise Problem(422, "experiment_failed", "Экспериментальная модель не смогла обработать профиль.") from exc
+        snapshot["experiment"] = {"name": info["name"], "id": info["id"], "prediction": answer,
+                                  "used": [k for k in candidate.features if values.get(k) is not None],
+                                  "total": len(candidate.features)}
+        if inp.model_mode == "experimental":
+            model = {**model, "id": info["id"]}
     if expected_model and model != expected_model:
         raise Problem(409, "model_changed", "Модель исходного анализа обновилась. Создайте новый исходный анализ.")
+    if inp.model_mode == "experimental":
+        return {**snapshot, "model": model, "prediction": answer}
     try:
         raw = predict_df(inp.cohort, pd.DataFrame([quality["normalized_input"]["values"]]), Path(artifacts))
     except ArtifactError:
@@ -138,4 +169,4 @@ def calculate(inp, artifacts, expected_model=None):
             raise Problem(503, "invalid_prediction", "Модель вернула некорректное распределение.")
     if not all(math.isfinite(n) and (task == "regression" or 0 <= n <= 1) for n in numbers):
         raise Problem(503, "invalid_prediction", "Модель вернула некорректный ответ.")
-    return {"input": quality["normalized_input"], "prediction": pred, "model": model, "quality": quality, "created_at": utcnow()}
+    return {**snapshot, "prediction": pred, "model": model}

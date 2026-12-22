@@ -67,9 +67,21 @@ def export(analysis, parent, format):
             prefix = [record["id"], record["kind"], s["input"]["case_id"], s["input"]["cohort"], s["created_at"], s["model"]["id"]]
             quality = s["quality"]
             coverage = [quality["filled_count"], quality["total_count"]]
+            exp = s.get("experiment")
+            mode = s["input"].get("model_mode", "original")
+            if mode == "experimental":
+                coverage = [len(exp["used"]), exp["total"]]
             for key, value in s["input"]["values"].items():
                 writer.writerow([csv_cell(v) for v in [*prefix, "input", key, value, quality.get("units", {}).get(key), *coverage]])
             writer.writerow([csv_cell(v) for v in [*prefix, "output", s["model"]["target_col"], json.dumps(s["prediction"], ensure_ascii=False), s["prediction"].get("unit"), *coverage]])
+            if exp:
+                alternate = [*prefix[:-1], exp["id"]]
+                counts = [len(exp["used"]), exp["total"]]
+                if mode == "both":
+                    writer.writerow([csv_cell(v) for v in [*alternate, "experimental_output", s["model"]["target_col"],
+                                     json.dumps(exp["prediction"], ensure_ascii=False), exp["prediction"].get("unit"), *counts]])
+                writer.writerow([csv_cell(v) for v in [*alternate, "experimental_inputs", exp["name"],
+                                 json.dumps(exp["used"], ensure_ascii=False), "", *counts]])
             writer.writerow([csv_cell(v) for v in [*prefix, "reference", "SOFA", s["input"]["reference"].get("sofa"), "баллы", *coverage]])
         return stream.getvalue().encode("utf-8-sig"), "text/csv; charset=utf-8"
     normal, bold = _register_cyrillic_fonts()
@@ -89,6 +101,20 @@ def export(analysis, parent, format):
                   p(f"Схема: {s['model']['contract_hash']}"),
                   p(f"Цель: {s['model']['target_col']}"), p(prediction_text(s["prediction"])),
                   p(f"Заполнено: {s['quality']['filled_count']} / {s['quality']['total_count']} признаков. Количество не является оценкой надёжности."), Spacer(1, 12)]
+        exp = s.get("experiment")
+        if exp:
+            both = s["input"]["model_mode"] == "both"
+            if both:
+                story += [p("Выше приведён ответ исходной модели CatBoost.")]
+            story += [p(f"Экспериментальная модель · {exp['name']} · {exp['id']}"),
+                      p(f"Использовано полей: {len(exp['used'])} из {exp['total']}. Звёздочкой отмечены использованные значения.")]
+            if both:
+                story += [p(prediction_text(exp["prediction"])),
+                          p("Экспериментальная минус исходная: " + difference_text(s["prediction"], exp["prediction"]))]
+            if parent and record is analysis and both:
+                story += [p("Изменение экспериментального прогноза в сценарии: " +
+                            difference_text(parent["snapshot"]["experiment"]["prediction"], exp["prediction"]))]
+            story += [Spacer(1, 8)]
         reference = s["input"]["reference"].get("sofa")
         if reference is not None:
             story += [p(f"Наблюдаемая SOFA (не вход модели): {display_number(reference)} балла")]
@@ -99,7 +125,7 @@ def export(analysis, parent, format):
             story += [p("Неполный профиль. Модель получила пропуски."), Spacer(1, 8)]
         units = s["quality"].get("units", {})
         rows = [[p("Признак (название в модели)"), p("Значение")]]
-        rows += [[p(k), p("Пропуск" if v is None else f"{v} {units.get(k, '')}".rstrip())] for k, v in s["input"]["values"].items()]
+        rows += [[p(k + (" *" if exp and k in exp["used"] else "")), p("Пропуск" if v is None else f"{v} {units.get(k, '')}".rstrip())] for k, v in s["input"]["values"].items()]
         table = Table(rows, colWidths=[365, 145], repeatRows=1, hAlign="LEFT")
         table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.HexColor("#eeeee8")), ("VALIGN", (0,0), (-1,-1), "TOP"), ("LINEBELOW", (0,0), (-1,-1), .3, colors.HexColor("#cccccc")), ("BOTTOMPADDING", (0,0), (-1,-1), 8)]))
         story += [table, Spacer(1, 20)]
