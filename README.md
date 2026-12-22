@@ -6,6 +6,8 @@ Immunorisk Studio is an educational multi-cohort ML project with a React + FastA
 
 > This project is intended for educational and research purposes only. It must not be used for clinical diagnosis or treatment decisions.
 
+The [candidate comparison](qa/STAGE5.md) covers nested group validation, feature selection and robustness to missing values. The web studio still uses the original CatBoost bundles.
+
 ## Web studio quick start
 
 Requires Python 3.11 and Node.js 22.12+ or 24+. On Windows, from the repository root:
