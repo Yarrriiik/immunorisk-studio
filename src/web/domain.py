@@ -9,7 +9,7 @@ from src.predict import load_artifacts, predict_df, PredictionError, ArtifactErr
 from src.indicators import ALIASES, describe, rule
 from src.synthetic import VARIANTS
 from .models import Input
-from . import versions
+from . import explanations, versions
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"sepsis": "Сепсис", "peritonitis": "Перитонит", "ihd": "Ишемическая болезнь сердца", "il2_postcovid": "IL-2 / постковид"}
@@ -99,6 +99,8 @@ def normalize(inp: Input, artifacts, *, resolved=None):
         message = ("Заполните хотя бы один признак." if minimum == 1
                    else f"Минимальное число заполненных признаков: {minimum}.")
         issues.append(issue("insufficient_input", None, message))
+    if inp.shared_only and inp.model_mode != "both":
+        issues.append(issue("invalid_scope", None, "Общие поля доступны только при сравнении двух моделей."))
     if inp.model_mode != "original":
         info, candidate = resolved or versions.resolve(inp.cohort, identity(inp.cohort, artifacts), s)
         if candidate is None:
@@ -144,20 +146,35 @@ def calculate(inp, artifacts, expected_model=None):
         snapshot["experiment"] = {"name": info["name"], "id": info["id"], "prediction": answer,
                                   "used": [k for k in candidate.features if values.get(k) is not None],
                                   "total": len(candidate.features)}
+        explanations.attach(snapshot["experiment"], explanations.experimental_explanation, candidate, values)
         if inp.model_mode == "experimental":
             model = {**model, "id": info["id"]}
     if expected_model and model != expected_model:
         raise Problem(409, "model_changed", "Модель исходного анализа обновилась. Создайте новый исходный анализ.")
     if inp.model_mode == "experimental":
         return {**snapshot, "model": model, "prediction": answer}
+    values = snapshot["input"]["values"]
+    effective = values
+    if inp.model_mode == "both":
+        shared = {k: values[k] for k in snapshot["experiment"]["used"]}
+        effective, alternate = (shared, values) if inp.shared_only else (values, shared)
+    snapshot.update(model=model, prediction=_predict(inp.cohort, artifacts, effective))
+    if inp.model_mode == "both":
+        snapshot["other_scope"] = (_predict(inp.cohort, artifacts, alternate)
+                                   if len(shared) < quality["filled_count"] else snapshot["prediction"])
+    explanations.attach(snapshot, explanations.catboost_explanation, inp.cohort, Path(artifacts), effective)
+    if identity(inp.cohort, artifacts) != model:
+        raise Problem(409, "model_changed", "Модель изменилась во время расчёта. Повторите запрос.")
+    return snapshot
+
+
+def _predict(cohort, artifacts, values):
     try:
-        raw = predict_df(inp.cohort, pd.DataFrame([quality["normalized_input"]["values"]]), Path(artifacts))
+        raw = predict_df(cohort, pd.DataFrame([values]), Path(artifacts))
     except ArtifactError:
         raise Problem(503, "invalid_prediction", "Проверьте модель и её метаданные.")
     except PredictionError:
         raise Problem(422, "prediction_failed", "Модель не смогла обработать профиль. Проверьте значения категорий.")
-    if identity(inp.cohort, artifacts) != model:
-        raise Problem(409, "model_changed", "Модель изменилась во время расчёта. Повторите запрос.")
     task = raw["task"]
     if task == "regression":
         pred = {"task": task, "value": raw["pred"][0], "unit": "баллы"}
@@ -173,4 +190,4 @@ def calculate(inp, artifacts, expected_model=None):
             raise Problem(503, "invalid_prediction", "Модель вернула некорректное распределение.")
     if not all(math.isfinite(n) and (task == "regression" or 0 <= n <= 1) for n in numbers):
         raise Problem(503, "invalid_prediction", "Модель вернула некорректный ответ.")
-    return {**snapshot, "prediction": pred, "model": model}
+    return pred

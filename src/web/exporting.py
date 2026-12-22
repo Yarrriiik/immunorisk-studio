@@ -53,6 +53,16 @@ def difference_text(before, after):
                      for item in after["probabilities"])
 
 
+def explanations(snapshot):
+    exp = snapshot.get("experiment")
+    shared = snapshot["input"].get("shared_only")
+    if snapshot.get("explanation"):
+        used = exp["used"] if shared else snapshot["quality"]["filled_feature_names"]
+        yield "CatBoost", snapshot["model"]["id"], snapshot["explanation"], used, snapshot["quality"]["total_count"]
+    if exp and exp.get("explanation"):
+        yield exp["name"], exp["id"], exp["explanation"], exp["used"], exp["total"]
+
+
 def export(analysis, parent, format):
     package = {"schema_version": 1, "analysis": analysis, "parent": parent}
     if format == "json":
@@ -69,8 +79,20 @@ def export(analysis, parent, format):
             coverage = [quality["filled_count"], quality["total_count"]]
             exp = s.get("experiment")
             mode = s["input"].get("model_mode", "original")
+            shared = s["input"].get("shared_only", False)
+            if shared:
+                coverage[0] = len(exp["used"])
             if mode == "experimental":
                 coverage = [len(exp["used"]), exp["total"]]
+            if s.get("other_scope"):
+                alt_count = quality["filled_count"] if shared else len(exp["used"])
+                writer.writerow([csv_cell(v) for v in [*prefix, "other_scope", "full" if shared else "shared",
+                                 json.dumps(s["other_scope"], ensure_ascii=False), "", alt_count, coverage[1]]])
+                writer.writerow([csv_cell(v) for v in [*prefix, "comparison_scope", "scope",
+                                 "shared" if shared else "full", "", *coverage]])
+            for title, identifier, explanation, used, total in explanations(s):
+                writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "explanation", title,
+                                 json.dumps(explanation, ensure_ascii=False), "", len(used), total]])
             for key, value in s["input"]["values"].items():
                 writer.writerow([csv_cell(v) for v in [*prefix, "input", key, value, quality.get("units", {}).get(key), *coverage]])
             writer.writerow([csv_cell(v) for v in [*prefix, "output", s["model"]["target_col"], json.dumps(s["prediction"], ensure_ascii=False), s["prediction"].get("unit"), *coverage]])
@@ -98,7 +120,8 @@ def export(analysis, parent, format):
         s = record["snapshot"]
         exp = s.get("experiment")
         single = s["input"].get("model_mode") == "experimental"
-        count = len(exp["used"]) if single else s["quality"]["filled_count"]
+        shared = s["input"].get("shared_only", False)
+        count = len(exp["used"]) if single or shared else s["quality"]["filled_count"]
         total = exp["total"] if single else s["quality"]["total_count"]
         story += [Paragraph("Исходный анализ" if record["kind"]=="baseline" else "Сценарий", title),
                   p(f"Кейс: {s['input']['case_id']} · {s['input']['cohort']} · {s['created_at']}"), p(f"ID: {record['id']}"), p(f"Модель: {s['model']['id']}"),
@@ -108,7 +131,11 @@ def export(analysis, parent, format):
         if exp:
             both = s["input"]["model_mode"] == "both"
             if both:
-                story += [p("Выше приведён ответ исходной модели CatBoost.")]
+                scope = "только общие поля" if shared else "все доступные поля"
+                story += [p(f"Выше приведён ответ исходной модели CatBoost. Режим сравнения — {scope}.")]
+                if s.get("other_scope"):
+                    other = "на полном профиле" if shared else "на общих полях"
+                    story += [p(f"Для справки, CatBoost {other}. " + prediction_text(s["other_scope"]))]
             story += [p(f"Экспериментальная модель · {exp['name']} · {exp['id']}"),
                       p(f"Использовано полей: {len(exp['used'])} из {exp['total']}. Звёздочкой отмечены использованные значения.")]
             if both:
@@ -126,6 +153,15 @@ def export(analysis, parent, format):
             story += [p(f"Сценарий минус исходный прогноз (до округления): {change}"), Spacer(1, 8)]
         if count < total:
             story += [p("Неполный профиль. Модель получила пропуски."), Spacer(1, 8)]
+        for name, _, explanation, used, _ in explanations(s):
+            label = explanation["label"]
+            scale = "баллы SOFA" if label is None else f"оценка класса {label} до преобразования в вероятность"
+            story += [Spacer(1, 8), p(f"{name} · Наибольшие вклады ({scale})"),
+                      p(f"База {display_number(explanation['base'])} · Сумма с вкладами {display_number(explanation['score'])}")]
+            for key, value in sorted(explanation["contributions"].items(), key=lambda pair: -abs(pair[1]))[:5]:
+                status = "" if key in used else " (исключено)" if s["input"]["values"].get(key) is not None else " (пропуск)"
+                story.append(p(f"{key}{status}  {display_number(value)}"))
+            story += [p("Вклады описывают расчёт модели и не устанавливают причинную связь."), Spacer(1, 8)]
         units = s["quality"].get("units", {})
         rows = [[p("Признак (название в модели)"), p("Значение")]]
         rows += [[p(k + (" *" if exp and k in exp["used"] else "")), p("Пропуск" if v is None else f"{v} {units.get(k, '')}".rstrip())] for k, v in s["input"]["values"].items()]

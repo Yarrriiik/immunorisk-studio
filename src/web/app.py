@@ -219,7 +219,8 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
         original = parent["snapshot"]
         if data.input.cohort != original["input"]["cohort"] or data.input.case_id != original["input"]["case_id"]:
             raise Problem(409, "scenario_mismatch", "Сценарий должен относиться к тому же кейсу и направлению.")
-        if data.input.model_mode != original["input"].get("model_mode", "original"):
+        if (data.input.model_mode != original["input"].get("model_mode", "original")
+                or data.input.shared_only != original["input"].get("shared_only", False)):
             raise Problem(409, "model_changed", "Для сценария сохраните исходный режим расчёта.")
         snapshot = calculate(data.input, artifacts, original["model"])
         if snapshot.get("experiment", {}).get("id") != original.get("experiment", {}).get("id"):

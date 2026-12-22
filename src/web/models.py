@@ -14,6 +14,7 @@ class Reference(WireModel):
 
 
 class Input(WireModel):
+    shared_only: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
     model_mode: Literal["original", "experimental", "both"] = Field(
         default="original", exclude_if=lambda mode: mode == "original")
     cohort: CohortName
@@ -142,7 +143,16 @@ class Multiclass(WireModel):
 Prediction = Regression | Binary | Multiclass
 
 
+class Explanation(WireModel):
+    method: Literal["shap", "linear", "path"]
+    base: float
+    score: float
+    label: str | None
+    contributions: dict[str, float]
+
+
 class Experiment(WireModel):
+    explanation: Explanation | None = Field(default=None, exclude_if=lambda value: value is None)
     id: str
     name: str
     used: list[str]
@@ -151,6 +161,8 @@ class Experiment(WireModel):
 
 
 class Snapshot(WireModel):
+    explanation: Explanation | None = Field(default=None, exclude_if=lambda value: value is None)
+    other_scope: Prediction | None = Field(default=None, discriminator="task", exclude_if=lambda value: value is None)
     experiment: Experiment | None = Field(default=None, exclude_if=lambda value: value is None)
     input: Input
     prediction: Prediction = Field(discriminator="task")

@@ -80,12 +80,16 @@ def category_code(candidate, name, value):
     return None
 
 
-def infer(candidate, values):
+def candidate_frame(candidate, values):
     frame = pd.DataFrame([{k: values.get(k) for k in candidate.features}])
     for name in candidate.categories:
         if name in frame and values.get(name) is not None:
             frame[name] = category_code(candidate, name, values[name])
-    scores = candidate.scores(frame)[0]
+    return frame
+
+
+def infer(candidate, values):
+    scores = candidate.scores(candidate_frame(candidate, values))[0]
     task = candidate.task
     if task == "regression":
         return {"task": task, "value": float(scores), "unit": "баллы"}

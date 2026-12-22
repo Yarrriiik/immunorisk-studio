@@ -4701,6 +4701,16 @@
       },
       "Experiment": {
         "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "type": "string",
             "title": "Id"
@@ -4753,6 +4763,55 @@
           "prediction"
         ],
         "title": "Experiment"
+      },
+      "Explanation": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "shap",
+              "linear",
+              "path"
+            ],
+            "title": "Method"
+          },
+          "base": {
+            "type": "number",
+            "title": "Base"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "contributions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Contributions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "base",
+          "score",
+          "label",
+          "contributions"
+        ],
+        "title": "Explanation"
       },
       "FieldInfo": {
         "properties": {
@@ -5011,6 +5070,11 @@
       },
       "Input": {
         "properties": {
+          "shared_only": {
+            "type": "boolean",
+            "title": "Shared Only",
+            "default": false
+          },
           "model_mode": {
             "type": "string",
             "enum": [
@@ -5581,6 +5645,45 @@
       },
       "Snapshot": {
         "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "other_scope": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Regression"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Binary"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Multiclass"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "task",
+                  "mapping": {
+                    "classification": "#/components/schemas/Binary",
+                    "multiclass": "#/components/schemas/Multiclass",
+                    "regression": "#/components/schemas/Regression"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Scope"
+          },
           "experiment": {
             "anyOf": [
               {

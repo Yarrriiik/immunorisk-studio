@@ -108,6 +108,16 @@ def test_local_model_parity(client, cohort):
         data = dict(example["input"], model_mode="both")
         snap = submit(client, data, example["id"]).json()["analysis"]["snapshot"]
         exp = snap["experiment"]
+        assert snap["explanation"]["method"] == "shap"
+        assert exp["explanation"]["method"] == ("path" if cohort == "sepsis" else "linear")
+        for record in [snap, exp]:
+            check_score(record)
+        shared = submit(client, dict(data, shared_only=True), "shared-" + example["id"]).json()["analysis"]["snapshot"]
+        assert shared["prediction"] == snap["other_scope"]
+        assert shared["other_scope"] == snap["prediction"]
+        assert shared["experiment"] == exp
+        assert shared["input"]["values"] == snap["input"]["values"]
+        check_score(shared)
         assert exp["id"] == info["id"] and exp["total"] == len(info["features"])
         assert set(exp["used"]) == set(info["features"]) & data["values"].keys()
         frame = pd.DataFrame([snap["input"]["values"]])
@@ -150,3 +160,42 @@ def test_unknown_experimental_code_is_not_counted(client, synthetic, monkeypatch
     assert response.status_code == 422
     assert response.json()["issues"][0]["code"] == "unknown_category"
     assert submit(client, dict(invalid, values={"Пол": "Ж"}), "known").status_code == 200
+
+
+def check_score(record):
+    import math
+    expl, answer = record["explanation"], record["prediction"]
+    assert expl["base"] + math.fsum(expl["contributions"].values()) == pytest.approx(expl["score"], abs=1e-7)
+    if answer["task"] == "regression":
+        assert max(0, min(24, expl["score"])) == pytest.approx(answer["value"])
+    elif answer["task"] == "classification":
+        assert expl["label"] == "1"
+        assert 1 / (1 + math.exp(-expl["score"])) == pytest.approx(answer["positive_probability"])
+    else:
+        assert expl["label"] == answer["predicted_label"]
+
+
+def test_common_fields_keep_original_profile_and_lock_scenario_scope(client, synthetic):
+    data = dict(profile(client), shared_only=True, values={"Возраст": 0, "Шкала Глазго": 15})
+    record = submit(client, data).json()["analysis"]
+    snap = record["snapshot"]
+    assert snap["input"]["values"] == data["values"] and snap["experiment"]["used"] == ["Возраст"]
+    assert snap["prediction"] == submit(client, dict(data, model_mode="original", shared_only=False,
+        values={"Возраст": 0}), "reference").json()["analysis"]["snapshot"]["prediction"]
+    check_score(snap)
+    check_score(snap["experiment"])
+    url = "/api/v1/analyses/" + record["id"]
+    assert client.post(url + "/scenarios/preview", json={"input": dict(data, shared_only=False)}).status_code == 409
+    assert submit(client, dict(data, model_mode="experimental"), "invalid").status_code == 422
+    assert submit(client, dict(data, shared_only="false"), "bad").status_code == 422
+    synthetic.unlink()
+    assert client.get(url + "/export?format=json").json()["analysis"] == record
+
+
+def test_inconsistent_decomposition_omitted(client, monkeypatch):
+    from src.web import explanations
+    def fail(*args):
+        raise ValueError("unverified")
+    monkeypatch.setattr(explanations, "catboost_explanation", fail)
+    result = submit(client, dict(profile(client), model_mode="original")).json()["analysis"]["snapshot"]
+    assert "prediction" in result and "explanation" not in result
