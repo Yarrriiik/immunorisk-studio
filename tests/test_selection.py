@@ -85,3 +85,35 @@ def test_grouped_search_is_deterministic(monkeypatch):
     assert sum(r["n"] for r in result["folds"]) == len(y)
     assert np.sum(result["scores"]["nested"]["confusion"]) == len(y)
     assert 0 <= result["stress_mean"] <= 1
+
+
+def test_matched_control_excludes_outer_validation_rows(monkeypatch):
+    import scripts.improve_models as experiment
+    from src.pipeline.quality import partitions
+
+    X = profiles(60)
+    y = pd.Series(np.arange(len(X)) % 5)
+    groups = pd.Series(np.arange(len(X)))
+    training_sets = []
+
+    def choose(frame, target, ids, task, seed):
+        training_sets.append(set(frame.index))
+        recipe = Recipe("dense_ridge", .9)
+        return recipe, {recipe: .5}
+
+    monkeypatch.setattr(experiment, "tune", choose)
+    evaluate(X, y, groups, "regression", 42, train_only=True)
+    for i, observed in enumerate(training_sets):
+        train, val, test, _ = partitions(y, groups, False, 42, .2, .2, i)
+        assert observed == set(train)
+        assert observed.isdisjoint(np.r_[val, test])
+
+
+def test_summary_uses_positive_f1_and_rejects_other_splits():
+    from scripts.selection_summary import primary, summarize
+    from src.pipeline.train_all import COHORT_TARGETS
+
+    assert primary({"f1": [.98, .21]}, "classification") == .21
+    key = next(iter(COHORT_TARGETS))
+    with pytest.raises(ValueError, match="protocol"):
+        summarize({key: {"n": 2, "runs": []}}, {"cohorts": {key: {"n": 1}}})
