@@ -121,3 +121,32 @@ def test_local_model_parity(client, cohort):
                 assert prediction["positive_probability"] == pytest.approx(model.scores(frame)[0, 1])
             else:
                 assert [v["probability"] for v in prediction["probabilities"]] == pytest.approx(model.scores(frame)[0])
+
+
+def test_model_mode_survives_draft_and_refuses_empty_experimental_profile(client, synthetic):
+    data = profile(client)
+    url = "/api/v1/drafts/sepsis"
+    saved = client.put(url, json={"input": data, "expected_version": 0})
+    assert saved.status_code == 200 and client.get(url).json()["input"]["model_mode"] == "both"
+    data["model_mode"] = "experimental"
+    data["values"] = {"Возраст": 0, "Шкала Глазго": 10}
+    record = submit(client, data).json()["analysis"]
+    assert record["snapshot"]["experiment"]["used"] == ["Возраст"]
+    assert not record["snapshot"]["quality"]["issues"]
+    assert client.get("/api/v1/analyses/" + record["id"] + "/export?format=pdf").content.startswith(b"%PDF")
+    synthetic.unlink()
+    assert client.get(url).json()["input"]["model_mode"] == "both"
+    assert submit(client, dict(data, model_mode="original"), "fallback").status_code == 200
+
+
+def test_unknown_experimental_code_is_not_counted(client, synthetic, monkeypatch):
+    candidate = Candidate(Recipe("dense_ridge", .9), "regression")
+    candidate.fit(pd.DataFrame({"Пол": ["Ж", "М"] * 8}), list(range(16)))
+    joblib.dump(candidate, synthetic)
+    digest = hashlib.sha256(synthetic.read_bytes()).hexdigest()
+    monkeypatch.setitem(versions.BUNDLES, "sepsis", (digest, *versions.BUNDLES["sepsis"][1:]))
+    invalid = dict(profile(client), values={"Пол": "unknown"})
+    response = submit(client, invalid)
+    assert response.status_code == 422
+    assert response.json()["issues"][0]["code"] == "unknown_category"
+    assert submit(client, dict(invalid, values={"Пол": "Ж"}), "known").status_code == 200

@@ -104,6 +104,10 @@ def normalize(inp: Input, artifacts, *, resolved=None):
         if candidate is None:
             raise Problem(503, "experiment_unavailable", info["unavailable"])
         used = set(filled).intersection(candidate.features)
+        for key in sorted(used.intersection(candidate.categories)):
+            if versions.category_code(candidate, key, values[key]) is None:
+                issues.append(issue("unknown_category", key, "Код не встречался при обучении экспериментальной модели. "
+                                    "Уточните значение или оставьте поле пустым."))
         if not used:
             issues.append(issue("no_shared_features", None, "Заполните хотя бы одно поле экспериментальной модели."))
         elif len(used) < len(candidate.features):
@@ -112,7 +116,7 @@ def normalize(inp: Input, artifacts, *, resolved=None):
                                 "Для пропущенных числовых значений используются медианы обучения.", "warning"))
     # The minimal profile follows schema order. Manual inputs never require a demo file.
     profile = list(fields)[:VARIANTS["minimal"]]
-    if filled and len(filled) < len(fields):
+    if inp.model_mode != "experimental" and filled and len(filled) < len(fields):
         issues.append(issue("partial_input", None, "Пропуски передаются модели. Количество полей не является оценкой надёжности.", "warning"))
     normalized = inp.model_dump(); normalized["values"] = values
     return {"valid": not any(i["severity"] == "error" for i in issues), "normalized_input": normalized, "filled_count": len(filled), "total_count": len(fields),

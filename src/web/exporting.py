@@ -96,12 +96,15 @@ def export(analysis, parent, format):
     story = [Paragraph("Immunorisk Studio", title), p("Учебная исследовательская система. Ответ модели не является клинической рекомендацией."), Spacer(1, 14)]
     for record in records:
         s = record["snapshot"]
+        exp = s.get("experiment")
+        single = s["input"].get("model_mode") == "experimental"
+        count = len(exp["used"]) if single else s["quality"]["filled_count"]
+        total = exp["total"] if single else s["quality"]["total_count"]
         story += [Paragraph("Исходный анализ" if record["kind"]=="baseline" else "Сценарий", title),
                   p(f"Кейс: {s['input']['case_id']} · {s['input']['cohort']} · {s['created_at']}"), p(f"ID: {record['id']}"), p(f"Модель: {s['model']['id']}"),
                   p(f"Схема: {s['model']['contract_hash']}"),
                   p(f"Цель: {s['model']['target_col']}"), p(prediction_text(s["prediction"])),
-                  p(f"Заполнено: {s['quality']['filled_count']} / {s['quality']['total_count']} признаков. Количество не является оценкой надёжности."), Spacer(1, 12)]
-        exp = s.get("experiment")
+                  p(f"Заполнено: {count} / {total} признаков. Количество не является оценкой надёжности."), Spacer(1, 12)]
         if exp:
             both = s["input"]["model_mode"] == "both"
             if both:
@@ -121,7 +124,7 @@ def export(analysis, parent, format):
         if parent and record is analysis:
             change = difference_text(parent["snapshot"]["prediction"], s["prediction"])
             story += [p(f"Сценарий минус исходный прогноз (до округления): {change}"), Spacer(1, 8)]
-        if s["quality"]["filled_count"] < s["quality"]["total_count"]:
+        if count < total:
             story += [p("Неполный профиль. Модель получила пропуски."), Spacer(1, 8)]
         units = s["quality"].get("units", {})
         rows = [[p("Признак (название в модели)"), p("Значение")]]

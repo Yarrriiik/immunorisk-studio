@@ -10,7 +10,7 @@ import type {
 } from "./contracts";
 import { api, post } from "./api";
 import { Modal } from "./Forms";
-import { Prediction } from "./Prediction";
+import { ModelAnswers } from "./ModelVersions";
 import { operationUrl, type PendingOperation } from "./operations";
 
 export function ArchiveViewer({ cohort }: { cohort: Input["cohort"] }) {
@@ -298,7 +298,7 @@ export function OperationRecovery({
       )}
       {status?.calculation?.persistence === "pending_retry" && (
         <div>
-          <Prediction answer={status.calculation.snapshot.prediction} compact />
+          <ModelAnswers snapshot={status.calculation.snapshot} />
           <p>Ответ вычислен. Повторное сохранение не вызывает модель заново.</p>
         </div>
       )}

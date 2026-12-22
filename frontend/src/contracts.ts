@@ -18,7 +18,9 @@ export type Error = {
 
 export type Reference = { sofa?: number | null };
 
+export type Mode = "original" | "experimental" | "both";
 export type Input = {
+  model_mode?: Mode;
   cohort: "sepsis" | "peritonitis" | "ihd" | "il2_postcovid";
   case_id: string;
   contract_hash: string;
@@ -69,6 +71,13 @@ export type Multiclass = {
 export type Prediction = Regression | Binary | Multiclass;
 
 export type Snapshot = {
+  experiment?: {
+    id: string;
+    name: string;
+    used: string[];
+    total: number;
+    prediction: Prediction;
+  };
   input: Input;
   prediction: Prediction;
   model: ModelIdentity;
@@ -216,6 +225,15 @@ export type Field = {
 };
 
 export type Cohort = {
+  versions?: {
+    id: string;
+    name: string;
+    features: string[];
+    historical: string | null;
+    evaluation: string;
+    note: string;
+    unavailable: string | null;
+  } | null;
   cohort: "sepsis" | "peritonitis" | "ihd" | "il2_postcovid";
   display_name: string;
   task: "regression" | "classification" | "multiclass";

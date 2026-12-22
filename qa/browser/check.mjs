@@ -356,6 +356,57 @@ tests.staleSearch = async () => {
   await demo(/расширенный/);
   assert.equal(await label("Найти показатель в полной схеме").inputValue(), "");
 };
+tests.versions = async () => {
+  await open();
+  if (await b("Сравнить обе").isDisabled()) {
+    await text(/модель не установлена|не прошла проверку версии/).waitFor();
+    assert(await b("Исходная").isEnabled());
+    return;
+  }
+  for (const cohort of ["sepsis", "peritonitis", "ihd", "il2_postcovid"]) {
+    await p.locator(".profile-meta select").selectOption(cohort);
+    await click("Сравнить обе");
+    await click(/Синтетический пример/);
+    await click(/основной/, dialog());
+    await dialog().waitFor({ state: "hidden" });
+    assert.equal(await b("Сравнить обе").getAttribute("aria-pressed"), "true");
+    if (cohort === "peritonitis") {
+      await text("О версиях и качестве моделей").click();
+      await click(/Добавить недостающие поля модели/);
+      await click("Поля экспериментальной 7");
+      assert.equal(await p.locator(".fields input").count(), 7);
+      await p.locator(".version-picker").screenshot({path:join(out, "picker.png")});
+    }
+    await calc();
+    await text("Экспериментальная минус исходная").waitFor();
+    assert.equal(await p.locator(".version-pair article").count(), 2);
+    await noOverflow();
+    await p.locator(".version-answers").screenshot({path:join(out, cohort + "-versions.png")});
+    if (cohort === "sepsis") {
+      await p.reload();
+      await text("Экспериментальная минус исходная").waitFor();
+      await click(/Сравнить сценарий/);
+      await age().fill("65,5");
+      await click(/Пересчитать/);
+      await click("Сохранить сценарий");
+      await click(/Открыть сохранённый/);
+      await text("Экспериментальная минус исходная").waitFor();
+      await p.locator(".parent-comparison .pair-plot").nth(1).waitFor();
+    }
+    await p.setViewportSize({width:390,height:844});
+    await noOverflow();
+    await p.setViewportSize({width:1366,height:850});
+    await click("Редактировать копию входа");
+    await click("Экспериментальная");
+    await calc();
+    await p.locator(".version-answers").waitFor();
+    assert.equal(await p.locator(".version-answers article").count(), 1);
+    await click("Сравнить модели на копии");
+    await profile().waitFor();
+    assert.equal(await b("Сравнить обе").getAttribute("aria-pressed"), "true");
+  }
+};
+
 tests.models = async () => {
   await open();
   for (const cohort of ["sepsis", "ihd", "peritonitis", "il2_postcovid"]) {

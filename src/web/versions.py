@@ -69,16 +69,22 @@ def resolve(cohort, original, schema):
     return info, None
 
 
+def category_code(candidate, name, value):
+    levels = candidate.categories[name]
+    code = str(value)
+    if code in levels:
+        return code
+    # Some source columns encode nominal categories as float strings.
+    if code + ".0" in levels:
+        return code + ".0"
+    return None
+
+
 def infer(candidate, values):
     frame = pd.DataFrame([{k: values.get(k) for k in candidate.features}])
-    # Numeric nominal codes were floats before one-hot encoding in prepare_table.
     for name in candidate.categories:
         if name in frame and values.get(name) is not None:
-            code = str(values[name])
-            levels = candidate.categories[name]
-            if code not in levels and code + ".0" in levels:
-                code += ".0"
-            frame[name] = code
+            frame[name] = category_code(candidate, name, values[name])
     scores = candidate.scores(frame)[0]
     task = candidate.task
     if task == "regression":

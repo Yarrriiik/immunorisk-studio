@@ -8,6 +8,9 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
     warnings = (snapshot.quality.issues ?? []).filter(
       (issue) => issue.severity === "warning",
     );
+  const experiment = snapshot.input.model_mode === "experimental" ? snapshot.experiment : undefined;
+  const count = experiment?.used.length ?? snapshot.quality.filled_count;
+  const total = experiment?.total ?? snapshot.quality.total_count;
   return (
     <section
       className="snapshot-summary"
@@ -21,19 +24,19 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
         <div>
           <dt>Заполнено показателей</dt>
           <dd>
-            {snapshot.quality.filled_count}{" "}
-            <small>из {snapshot.quality.total_count}</small>
+            {count}{" "}
+            <small>из {total}</small>
           </dd>
         </div>
         <div>
           <dt>Не заполнено в схеме</dt>
           <dd>
-            {snapshot.quality.total_count - snapshot.quality.filled_count}
+            {total - count}
           </dd>
         </div>
       </dl>
       <p className="field-note">
-        {snapshot.quality.filled_count < snapshot.quality.total_count &&
+        {count < total &&
           "Неполный профиль. Модель получила пропуски. "}
         Количество заполненных полей описывает вход, а не надёжность прогноза.
       </p>
@@ -43,7 +46,7 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
             Наблюдаемая SOFA <b>{magnitude(reference)}</b>
           </span>
           <span>
-            Прогноз − наблюдаемая{" "}
+            {snapshot.input.model_mode === "both" ? "CatBoost" : "Прогноз"} − наблюдаемая{" "}
             <b>{delta(snapshot.prediction.value - reference)} баллы</b>
           </span>
           <p className="field-note">

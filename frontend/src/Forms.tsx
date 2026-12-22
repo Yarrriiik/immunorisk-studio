@@ -80,6 +80,7 @@ export function Modal({
 }
 
 export function FeatureEditor({
+  experimentFields,
   schema,
   input,
   change,
@@ -91,13 +92,16 @@ export function FeatureEditor({
   change: (input: Input) => void;
   disabled?: boolean;
   issues?: Issue[];
+  experimentFields?: string[];
 }) {
   const [query, setQuery] = useState(""),
     [page, setPage] = useState(0),
-    [filter, setFilter] = useState<"all" | "filled" | "empty" | "errors">(
+    [filter, setFilter] = useState<"all" | "filled" | "empty" | "errors" | "model">(
       "all",
     ),
     [editing, setEditing] = useState<string | null>(null);
+  const experimental = input.model_mode && input.model_mode !== "original"
+    ? new Set(experimentFields) : null;
   const active = schema.features.filter((f) =>
     Object.hasOwn(input.values, f.name),
   );
@@ -120,6 +124,7 @@ export function FeatureEditor({
         .includes(query.toLocaleLowerCase()) &&
       (field.name === editing ||
         filter === "all" ||
+        (filter === "model" && experimental?.has(field.name)) ||
         (filter === "filled" && populated(field.name)) ||
         (filter === "empty" && !populated(field.name)) ||
         (filter === "errors" && errorNames.has(field.name))),
@@ -157,6 +162,9 @@ export function FeatureEditor({
         {(
           [
             ["all", "Все поля", active.length],
+            ...(experimental ? [
+              ["model", "Поля экспериментальной", active.filter(f => experimental.has(f.name)).length] as const,
+            ] : []),
             ["filled", "Заполненные", populatedCount],
             ["empty", "Пустые", active.length - populatedCount],
             [
@@ -203,7 +211,7 @@ export function FeatureEditor({
               }}
               type="button"
             >
-              <span>{f.label}</span>
+              <span>{f.label}{experimental?.has(f.name) && " · экспериментальная"}</span>
               <span>Добавить +</span>
             </button>
           ))}
@@ -275,6 +283,9 @@ export function FeatureEditor({
                   {error?.message}
                 </span>
                 <span className="field-note" id={`${id}-note`}>
+                  {experimental && <span className="model-field-hint">
+                    {experimental.has(f.name) ? "Входит в экспериментальную модель" : "Только исходная модель"} ·{" "}
+                  </span>}
                   {f.type === "numeric"
                     ? f.unit_status === "reviewed" && f.unit
                       ? `Единица: ${f.unit}`

@@ -20,7 +20,8 @@ import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
-import { Prediction, PairPlot, answerText, number } from "./Prediction";
+import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
+import { Prediction, PairPlot, number } from "./Prediction";
 import { SnapshotSummary, SavedInputs, InputChanges } from "./Results";
 import { filled, fingerprint, changes } from "./logic";
 import { CaseLibrary, ImportDestination } from "./Cases";
@@ -708,9 +709,10 @@ export function App() {
       dropOperation(entry.key);
       await go({ screen: "result", id: calculation.analysis.id });
     });
-  const editSnapshot = (record: Analysis) =>
+  const editSnapshot = (record: Analysis, compare = false) =>
     work(async () => {
       const inp = clone(record.snapshot.input);
+      if (compare) inp.model_mode = "both";
       inp.revision++;
       await createCase(inp);
     });
@@ -1132,6 +1134,12 @@ export function App() {
                       Архивы переноса
                     </button>
                   </div>
+                  <ModelChooser
+                    cohort={cohorts[selected]}
+                    input={input}
+                    change={updateInput}
+                    disabled={pending || needsMigration}
+                  />
                   <p className="units-note">
                     Единицы указаны там, где их удалось подтвердить. Значения
                     передаются без пересчёта. Если единица или код неизвестны,
@@ -1144,7 +1152,8 @@ export function App() {
                     }}
                   >
                     <FeatureEditor
-                      key={editorVersion}
+                      key={editorVersion + (input.model_mode ?? "original")}
+                      experimentFields={cohorts[selected].versions?.features}
                       schema={schema}
                       input={input}
                       change={updateInput}
@@ -1200,7 +1209,9 @@ export function App() {
                         disabled={
                           pending ||
                           needsMigration ||
-                          !cohorts[selected]?.available
+                          !cohorts[selected]?.available ||
+                          (!!input.model_mode && input.model_mode !== "original" &&
+                            !cohorts[selected].versions?.features.length)
                         }
                       >
                         {pending
@@ -1226,10 +1237,7 @@ export function App() {
                   {recovery?.persistence === "pending_retry" && (
                     <div className="recovery" role="status">
                       <h3>Ответ вычислен, сохранение ожидает повтора.</h3>
-                      <Prediction
-                        answer={recovery.snapshot.prediction}
-                        compact
-                      />
+                      <ModelAnswers snapshot={recovery.snapshot} />
                       <p>{recovery.message}</p>
                       <p className="field-note">
                         ID расчёта {recovery.calculation_id}
@@ -1241,7 +1249,7 @@ export function App() {
                   <div className="summary-art">
                     <Dock compact />
                   </div>
-                  <span className="label">СТРУКТУРА ВВОДА</span>
+                  <span className="label">ПОЛНЫЙ ПРОФИЛЬ</span>
                   <div className="summary-count">
                     <b>{profileFilled}</b>
                     <span> / {schema.features.length}</span>
@@ -1263,9 +1271,9 @@ export function App() {
                       {schema.features.length} ПРИЗНАКОВ В СХЕМЕ
                     </span>
                     <p>
-                      Полная схема доступна через поиск. Минимум для вызова
-                      модели: {schema.min_present_features}. Это технический
-                      порог, не оценка надёжности.
+                      Полная схема доступна через поиск. Для расчёта заполните
+                      минимум {schema.min_present_features} поле каждой выбранной модели.
+                      Это техническое ограничение.
                     </p>
                   </div>
                   <div className="summary-note">
@@ -1301,7 +1309,7 @@ export function App() {
                 <div className="result-main">
                   <div className="result-head">
                     <div className="work-heading">
-                      <span className="label">02 / ОТВЕТ МОДЕЛИ</span>
+                      <span className="label">02 / {versionTitle(result.snapshot)}</span>
                       <h1>Результат исследования.</h1>
                     </div>
                     <span className="result-meta">
@@ -1309,13 +1317,15 @@ export function App() {
                     </span>
                   </div>
                   {notice}
-                  <div className="result-stage">
+                  {result.snapshot.experiment ? (
+                    <ModelAnswers snapshot={result.snapshot} />
+                  ) : <div className="result-stage">
                     <Prediction answer={result.snapshot.prediction} />
                     <div className="result-art">
                       <Dock compact />
                       <span className="label">ПРОФИЛЬ / СНИМОК ВХОДА</span>
                     </div>
-                  </div>
+                  </div>}
                   <SnapshotSummary snapshot={result.snapshot} />
                   <div className="result-actions">
                     <button
@@ -1324,6 +1334,11 @@ export function App() {
                     >
                       Сравнить сценарий ↗
                     </button>
+                    {result.snapshot.input.model_mode !== "both" && !!cohorts[selected]?.versions?.features.length && (
+                      <button className="secondary" disabled={pending} onClick={() => editSnapshot(result, true)}>
+                        Сравнить модели на копии
+                      </button>
+                    )}
                     <button
                       className="secondary"
                       onClick={() => editSnapshot(result)}
@@ -1335,10 +1350,15 @@ export function App() {
                   {parent && (
                     <div className="parent-comparison">
                       <h3>Сравнение с исходным анализом</h3>
+                      {result.snapshot.input.model_mode === "both" && <h3>CatBoost</h3>}
                       <PairPlot
                         before={parent.snapshot.prediction}
                         after={result.snapshot.prediction}
                       />
+                      {result.snapshot.input.model_mode === "both" && parent.snapshot.experiment && result.snapshot.experiment && <>
+                        <h3>{result.snapshot.experiment.name}</h3>
+                        <PairPlot before={parent.snapshot.experiment.prediction} after={result.snapshot.experiment.prediction} />
+                      </>}
                       <InputChanges
                         units={{ ...parent.snapshot.quality.units, ...result.snapshot.quality.units }}
                         before={parent.snapshot.input.values}
@@ -1408,7 +1428,7 @@ export function App() {
                   Один кейс.
                 </h1>
                 <p>
-                  Измените один или несколько показателей. Исходный снимок
+                  {versionTitle(result.snapshot)} · Измените один или несколько показателей. Исходный снимок
                   сохраняется.
                 </p>
               </div>
@@ -1435,7 +1455,12 @@ export function App() {
               <div className="comparison">
                 <section className="compare-column">
                   <h2>Исходный анализ</h2>
+                  {result.snapshot.input.model_mode === "both" && <p>CatBoost</p>}
                   <Prediction answer={result.snapshot.prediction} compact />
+                  {result.snapshot.input.model_mode === "both" && result.snapshot.experiment && <>
+                    <p>{result.snapshot.experiment.name}</p>
+                    <Prediction answer={result.snapshot.experiment.prediction} compact />
+                  </>}
                   <p className="compare-small">
                     Неизменяемый снимок ·{" "}
                     {formatDate(result.snapshot.created_at)}
@@ -1472,10 +1497,15 @@ export function App() {
                   <h2>Новый результат</h2>
                   {currentPreview ? (
                     <>
+                      {result.snapshot.input.model_mode === "both" && <p>CatBoost</p>}
                       <Prediction
                         answer={preview!.snapshot.prediction}
                         compact
                       />
+                      {preview!.snapshot.input.model_mode === "both" && preview!.snapshot.experiment && <>
+                        <p>{preview!.snapshot.experiment.name}</p>
+                        <Prediction answer={preview!.snapshot.experiment.prediction} compact />
+                      </>}
                       <p className="compare-small">
                         {savedScenario
                           ? "Сценарий сохранён в истории."
@@ -1512,12 +1542,17 @@ export function App() {
                   )}
                 </section>
               </div>
+              {currentPreview && result.snapshot.input.model_mode === "both" && <h3>CatBoost</h3>}
               {currentPreview && (
                 <PairPlot
                   before={result.snapshot.prediction}
                   after={preview!.snapshot.prediction}
                 />
               )}
+              {currentPreview && result.snapshot.input.model_mode === "both" && result.snapshot.experiment && preview!.snapshot.experiment && <>
+                <h3>{result.snapshot.experiment.name}</h3>
+                <PairPlot before={result.snapshot.experiment.prediction} after={preview!.snapshot.experiment.prediction} />
+              </>}
               <InputChanges
                 units={{ ...result.snapshot.quality.units, ...(currentPreview ? preview!.snapshot.quality.units : {}) }}
                 before={result.snapshot.input.values}
@@ -1533,6 +1568,7 @@ export function App() {
                 <h2>Изменить входные данные</h2>
                 <FeatureEditor
                   schema={schema}
+                  experimentFields={cohorts[selected].versions?.features}
                   input={candidate}
                   change={(next) => {
                     setIssues([]);
@@ -1634,7 +1670,7 @@ export function App() {
                         )?.display_name
                       }
                     </span>
-                    <span>{answerText(r.snapshot.prediction)}</span>
+                    <span>{versionTitle(r.snapshot)} · {shortAnswer(r.snapshot)}</span>
                     <time dateTime={r.snapshot.created_at}>
                       {formatDate(r.snapshot.created_at)}
                     </time>
@@ -1683,13 +1719,13 @@ export function App() {
       </main>
       <footer className="footer">
         <span>Учебная исследовательская система</span>
-        <span>CatBoost · локальное выполнение · четыре направления</span>
+        <span>Локальное выполнение · четыре направления</span>
       </footer>
       {modal === "method" && (
         <Modal title="О методе" close={() => setModal(null)}>
           <p>
             Immunorisk Studio — учебная среда исследования табличных данных.
-            Расчёты выполняют существующие модели CatBoost из проекта.
+            По умолчанию используется CatBoost. При наличии локальных моделей можно выбрать экспериментальную версию или сравнить ответы обеих на одном профиле.
           </p>
           <ul>
             {cohorts.map((c) => (
@@ -1735,7 +1771,7 @@ export function App() {
             examples={examples}
             apply={(e) => {
               work(async () => {
-                await createCase({ ...clone(e.input), revision: 0 });
+                await createCase({ ...clone(e.input), model_mode: input?.model_mode, revision: 0 });
               });
             }}
           />
