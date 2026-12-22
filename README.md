@@ -6,7 +6,7 @@ Immunorisk Studio is an educational multi-cohort ML project with a React + FastA
 
 > This project is intended for educational and research purposes only. It must not be used for clinical diagnosis or treatment decisions.
 
-The [candidate comparison](qa/STAGE5.md) covers nested group validation, feature selection and robustness to missing values. The studio defaults to CatBoost. With the verified local Stage 5 bundles installed, the [model selector](qa/STAGE6.md) can run an experimental model or compare both versions on one input.
+The [candidate comparison](qa/STAGE5.md) covers nested group validation, feature selection and robustness to missing values. The studio defaults to CatBoost. With the verified local Stage 5 bundles installed, the [model selector](qa/STAGE6.md) can run an experimental model or compare both versions on one input. See [local explanations and comparison on shared inputs](qa/STAGE7.md).
 
 ## Web studio quick start
 

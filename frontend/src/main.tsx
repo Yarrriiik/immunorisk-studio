@@ -20,6 +20,7 @@ import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
+import { ExplanationPanel } from "./ExplanationPanel";
 import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
 import { Prediction, PairPlot, number } from "./Prediction";
 import { SnapshotSummary, SavedInputs, InputChanges } from "./Results";
@@ -1347,6 +1348,7 @@ export function App() {
                     </button>
                   </div>
                   {exports(result)}
+                  <ExplanationPanel key={result.id} snapshot={result.snapshot} />
                   {parent && (
                     <div className="parent-comparison">
                       <h3>Сравнение с исходным анализом</h3>
@@ -1565,7 +1567,9 @@ export function App() {
                 names={currentPreview ? preview!.changed_features : undefined}
               />
               <div className="scenario-editor">
+                {currentPreview && <ExplanationPanel key={preview!.preview_id} snapshot={preview!.snapshot} />}
                 <h2>Изменить входные данные</h2>
+                {candidate.shared_only && <p>В сравнении участвуют только общие поля. Остальные сохраняются в профиле.</p>}
                 <FeatureEditor
                   schema={schema}
                   experimentFields={cohorts[selected].versions?.features}
@@ -1771,7 +1775,7 @@ export function App() {
             examples={examples}
             apply={(e) => {
               work(async () => {
-                await createCase({ ...clone(e.input), model_mode: input?.model_mode, revision: 0 });
+                await createCase({ ...clone(e.input), model_mode: input?.model_mode, shared_only: input?.shared_only, revision: 0 });
               });
             }}
           />

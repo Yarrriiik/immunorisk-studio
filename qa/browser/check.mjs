@@ -366,6 +366,8 @@ tests.versions = async () => {
   for (const cohort of ["sepsis", "peritonitis", "ihd", "il2_postcovid"]) {
     await p.locator(".profile-meta select").selectOption(cohort);
     await click("Сравнить обе");
+    const shared = cohort === "sepsis" || cohort === "ihd";
+    if (shared) await click("Только общие поля");
     await click(/Синтетический пример/);
     await click(/основной/, dialog());
     await dialog().waitFor({ state: "hidden" });
@@ -381,6 +383,19 @@ tests.versions = async () => {
     await text("Экспериментальная минус исходная").waitFor();
     assert.equal(await p.locator(".version-pair article").count(), 2);
     await noOverflow();
+    const scope = shared ? "Только общие поля" : "Все доступные поля";
+    assert.equal(await p.locator(".comparison-scope").innerText(), scope);
+    const panel = p.locator(".explain");
+    assert.equal(await panel.locator(".effect-list li").count(), 5);
+    await panel.screenshot({path:join(out, cohort + "-explain.png"),animations:"disabled"});
+    await click(/Показать все вклады/, panel);
+    assert(await panel.locator(".effect-list li").count() > 5);
+    await click("Без данных", panel);
+    await panel.getByRole("searchbox").fill("zzz");
+    assert.equal(await panel.locator(".effect-list li").count(), 0);
+    await panel.locator(".explain-head button").last().click();
+    assert(await panel.locator(".effect-list li").count() > 0);
+    await click("CatBoost", panel);
     await p.locator(".version-answers").screenshot({path:join(out, cohort + "-versions.png")});
     if (cohort === "sepsis") {
       await p.reload();
@@ -392,6 +407,7 @@ tests.versions = async () => {
       await click(/Открыть сохранённый/);
       await text("Экспериментальная минус исходная").waitFor();
       await p.locator(".parent-comparison .pair-plot").nth(1).waitFor();
+      assert.equal(await p.locator(".comparison-scope").first().innerText(), scope);
     }
     await p.setViewportSize({width:390,height:844});
     await noOverflow();

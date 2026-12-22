@@ -21,6 +21,7 @@ export type Reference = { sofa?: number | null };
 export type Mode = "original" | "experimental" | "both";
 export type Input = {
   model_mode?: Mode;
+  shared_only?: boolean;
   cohort: "sepsis" | "peritonitis" | "ihd" | "il2_postcovid";
   case_id: string;
   contract_hash: string;
@@ -70,8 +71,19 @@ export type Multiclass = {
 
 export type Prediction = Regression | Binary | Multiclass;
 
+export type Explanation = {
+  method: "shap" | "linear" | "path";
+  label: string | null;
+  base: number;
+  score: number;
+  contributions: Record<string, number>;
+};
+
 export type Snapshot = {
+  explanation?: Explanation;
+  other_scope?: Prediction;
   experiment?: {
+    explanation?: Explanation;
     id: string;
     name: string;
     used: string[];

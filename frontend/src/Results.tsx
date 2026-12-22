@@ -9,7 +9,8 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
       (issue) => issue.severity === "warning",
     );
   const experiment = snapshot.input.model_mode === "experimental" ? snapshot.experiment : undefined;
-  const count = experiment?.used.length ?? snapshot.quality.filled_count;
+  const count = snapshot.input.shared_only && snapshot.experiment
+    ? snapshot.experiment.used.length : experiment?.used.length ?? snapshot.quality.filled_count;
   const total = experiment?.total ?? snapshot.quality.total_count;
   return (
     <section
@@ -22,7 +23,7 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
           <dd>{snapshot.model.target_col}</dd>
         </div>
         <div>
-          <dt>Заполнено показателей</dt>
+          <dt>{snapshot.input.shared_only ? "Общие значения для CatBoost" : "Заполнено показателей"}</dt>
           <dd>
             {count}{" "}
             <small>из {total}</small>

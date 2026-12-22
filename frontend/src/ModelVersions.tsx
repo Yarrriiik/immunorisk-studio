@@ -24,6 +24,13 @@ export function ModelChooser({ cohort, input, change, disabled }: {
     const next = { ...input, revision: input.revision + 1 };
     if (value === "original") delete next.model_mode;
     else next.model_mode = value;
+    if (value !== "both") delete next.shared_only;
+    change(next);
+  };
+  const scope = (shared: boolean) => {
+    const next = { ...input, revision: input.revision + 1 };
+    if (shared) next.shared_only = true;
+    else delete next.shared_only;
     change(next);
   };
   return (
@@ -50,8 +57,18 @@ export function ModelChooser({ cohort, input, change, disabled }: {
       {versions?.unavailable && <p role="status">{versions.unavailable}</p>}
       {versions && names.length > 0 && mode !== "original" && (
         <>
+          {mode === "both" && (
+            <div role="group" aria-label="Поля для сравнения" className="scope-control">
+              <button type="button" disabled={disabled} aria-pressed={!input.shared_only}
+                onClick={() => scope(false)}>Все доступные поля</button>
+              <button type="button" disabled={disabled} aria-pressed={!!input.shared_only}
+                onClick={() => scope(true)}>Только общие поля</button>
+            </div>
+          )}
           <p>{mode === "both"
-            ? "Обе версии получат один профиль. Экспериментальная использует только отмеченные поля."
+            ? input.shared_only
+              ? `Обе модели получат одинаковые значения (${used.length}). Остальные поля сохранятся в профиле. У CatBoost они будут пропусками.`
+              : "Каждая модель использует доступные ей поля. На экране результата можно проверить влияние дополнительных данных."
             : "Остальные поля сохранятся в профиле и не повлияют на ответ."}</p>
           {used.length === 0 && <p className="field-error">Заполните хотя бы одно поле экспериментальной модели.</p>}
           {missing.length > 0 && <button className="text-link" type="button" disabled={disabled}
@@ -88,7 +105,7 @@ export function ModelChooser({ cohort, input, change, disabled }: {
 }
 
 export function versionTitle(snapshot: Snapshot) {
-  if (snapshot.input.model_mode === "both") return "Сравнение моделей";
+  if (snapshot.input.model_mode === "both") return snapshot.input.shared_only ? "Сравнение · общие поля" : "Сравнение моделей";
   return snapshot.experiment?.name ?? "CatBoost";
 }
 
@@ -118,11 +135,12 @@ export function ModelAnswers({ snapshot }: { snapshot: Snapshot }) {
   const ref = snapshot.input.reference.sofa;
   return (
     <section className="version-answers" aria-label={versionTitle(snapshot)}>
+      {both && <p className="comparison-scope">{snapshot.input.shared_only ? "Только общие поля" : "Все доступные поля"}</p>}
       <div className={both ? "version-pair" : ""}>
         {both && <article>
           <span className="label">01 / ИСХОДНАЯ</span>
           <h3>CatBoost</h3>
-          <p>Заполнено {snapshot.quality.filled_count} из {snapshot.quality.total_count}</p>
+          <p>Использовано {snapshot.input.shared_only ? exp.used.length : snapshot.quality.filled_count} из {snapshot.quality.total_count}</p>
           <Prediction answer={snapshot.prediction} compact />
         </article>}
         <article>
@@ -144,11 +162,41 @@ export function ModelAnswers({ snapshot }: { snapshot: Snapshot }) {
               ` Пороги — ${percent(snapshot.prediction.threshold)} и ${percent(exp.prediction.threshold)}.`}</p>}
         <p>Разница рассчитана до округления. Она не показывает, какая модель точнее.</p>
       </div>}
+      {both && snapshot.other_scope && <ScopeCheck snapshot={snapshot} />}
       <details>
         <summary>Поля, использованные экспериментальной моделью ({exp.used.length})</summary>
         <ul>{exp.used.map(name => <li key={name}>{name}</li>)}</ul>
         <code>{exp.id}</code>
       </details>
     </section>
+  );
+}
+
+
+function ScopeCheck({ snapshot }: { snapshot: Snapshot }) {
+  const common = snapshot.experiment!.used;
+  const extra = snapshot.quality.filled_feature_names.filter(k => !common.includes(k));
+  const full = snapshot.input.shared_only ? snapshot.other_scope! : snapshot.prediction;
+  const shared = snapshot.input.shared_only ? snapshot.prediction : snapshot.other_scope!;
+  const show = (p: Snapshot["prediction"]) => p.task === "classification"
+    ? `Класс ${p.predicted_label} · P(1) ${percent(p.positive_probability)}`
+    : p.task === "multiclass"
+      ? `${p.predicted_label} · ${percent(p.probabilities.find(v => v.label === p.predicted_label)!.probability)}`
+      : answerText(p);
+  return (
+    <div className="scope-check">
+      <h3>Как влияет состав данных</h3>
+      {extra.length ? <>
+        <p>CatBoost на двух наборах заполненных полей. У экспериментальной модели вход одинаковый.</p>
+        <div className="version-meta">
+          <div>Все доступные · {snapshot.quality.filled_count}<b>{show(full)}</b></div>
+          <div>Только общие · {common.length}<b>{show(shared)}</b></div>
+        </div>
+        <details>
+          <summary>Дополнительные поля CatBoost ({extra.length})</summary>
+          <ul>{extra.map(k => <li key={k}>{k}</li>)}</ul>
+        </details>
+      </> : <p>Все заполненные поля общие. Оба режима дают одинаковые результаты.</p>}
+    </div>
   );
 }
