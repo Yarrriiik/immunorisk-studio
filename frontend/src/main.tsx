@@ -1071,12 +1071,12 @@ export function App() {
                       <select
                         value={input.cohort}
                         disabled={pending}
-                        onChange={(e) =>
-                          go({
-                            screen: "studio",
-                            cohort: e.target.value as Cohort["cohort"],
-                          })
-                        }
+                        onChange={(e) => {
+                          const cohort = e.target.value as Cohort["cohort"];
+                          if (cohort !== input.cohort) {
+                            void work(() => go({ screen: "studio", cohort }));
+                          }
+                        }}
                       >
                         {cohorts.map((c) => (
                           <option value={c.cohort} key={c.cohort}>
