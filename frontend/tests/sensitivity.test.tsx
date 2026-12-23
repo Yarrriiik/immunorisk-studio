@@ -52,3 +52,23 @@ it("explains an unchanged forecast and resets the selection without a new reques
   expect(slider.value).toBe("0");
   expect(post).toHaveBeenCalledTimes(1);
 });
+
+it("blocks out-of-range and fractional inputs before posting an integer sweep", async () => {
+  const user = userEvent.setup();
+  vi.mocked(post).mockClear().mockResolvedValue({...graph, minimum:3, maximum:15, integer:true,
+    baseline:8, points:[3,8,15].map(x => ({x, primary:prob(.6)}))});
+  render(<Sensitivity analysis={analysis}/>);
+  await user.click(screen.getByText("Показать график"));
+  const high = await screen.findByLabelText("До");
+  const button = screen.getByText("Обновить график") as HTMLButtonElement;
+  for (const value of ["30","12,5","7"]) {
+    fireEvent.change(high,{target:{value}});
+    expect(button.disabled).toBe(true);
+    expect(screen.getByRole("alert").textContent).toContain("3–15");
+  }
+  expect(post).toHaveBeenCalledTimes(1);
+  fireEvent.change(high,{target:{value:"12"}});
+  expect(button.disabled).toBe(false);
+  await user.click(button);
+  expect(post).toHaveBeenLastCalledWith("/analyses/test/sensitivity",{feature:"X",low:3,high:12});
+});

@@ -373,6 +373,9 @@ class SweepPoint(WireModel):
 
 
 class Sweep(WireModel):
+    minimum: int | None
+    maximum: int | None
+    integer: bool
     features: list[str]
     feature: str
     linked: list[str]

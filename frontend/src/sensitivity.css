@@ -1,4 +1,6 @@
 .sensitivity {font-size:14px}
+.sensitivity .sweep-controls input[aria-invalid=true] {border:2px solid #c36b28}
+.sensitivity p[role=alert] {border-left:3px solid #c36b28;padding:8px 12px;color:var(--ink);font-weight:500}
 .sensitivity .flat-note {border-left:3px solid var(--accent);padding:6px 12px;color:var(--ink)}
 .sensitivity button:disabled {opacity:.55}
 .sensitivity :is(input, select, button:not(.text-link)) {

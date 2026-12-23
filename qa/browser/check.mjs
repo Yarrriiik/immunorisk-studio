@@ -437,12 +437,18 @@ tests.versions = async () => {
     if (cohort === "il2_postcovid") await graph.locator("select").last().selectOption({index:1});
     await graph.screenshot({path:join(out, cohort + "-graph.png"), animations:"disabled"});
     await graph.getByLabel("От", {exact:true}).fill("abc");
-    await click("Обновить график", graph);
+    assert(await b("Обновить график", graph).isDisabled());
     await graph.getByRole("alert").waitFor();
     await click("Сбросить диапазон", graph);
     await graph.getByRole("alert").waitFor({state:"hidden"});
     await b("Скрыть график", graph).waitFor();
     if (cohort === "sepsis") {
+      const upper = graph.getByLabel("До", {exact:true});
+      assert.equal(await upper.inputValue(), "15");
+      await upper.fill("30");
+      assert(await b("Обновить график", graph).isDisabled());
+      assert.match(await graph.getByRole("alert").innerText(), /максимум 15/);
+      await upper.fill("12");
       await graph.getByLabel("От", {exact:true}).fill("5");
       await click("Обновить график", graph);
       await graph.locator(".sweep-axis span").first().filter({hasText:/^5$/}).waitFor();

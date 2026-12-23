@@ -10,6 +10,9 @@ from .domain import Problem, identity, predict_rows, schema
 
 def grid(base, spec, low, high):
     if low is None and high is None:
+        if (spec.integer and spec.minimum is not None and spec.maximum is not None
+                and spec.maximum - spec.minimum <= 20):
+            return list(range(spec.minimum, spec.maximum + 1))
         step = abs(base) * .25 or 1
         if spec.integer:
             step = max(1, round(step))
@@ -61,7 +64,8 @@ def sweep(snapshot, request, artifacts):
         raise Problem(422, "invalid_feature", "Выберите числовой показатель из этого расчёта.")
     linked = [k for pair in ALIASES[cohort] if key in pair for k in pair if k != key and k in active]
     base = values[key]
-    xs = grid(base, rule(cohort, key), request.low, request.high)
+    spec = rule(cohort, key)
+    xs = grid(base, spec, request.low, request.high)
     fixed = {k: values[k] for k in active}
     rows = [dict(fixed, **dict.fromkeys([key, *linked], x)) for x in xs]
     original = None if single else predict_rows(cohort, artifacts, rows)
@@ -80,4 +84,5 @@ def sweep(snapshot, request, artifacts):
         raise changed
     points = [{"x": x, "primary": (original or experimental)[i],
                "secondary": experimental[i] if original and experimental else None} for i, x in enumerate(xs)]
-    return dict(features=features, feature=key, linked=linked, baseline=base, points=points)
+    return dict(features=features, feature=key, linked=linked, baseline=base, points=points,
+                minimum=spec.minimum, maximum=spec.maximum, integer=spec.integer)

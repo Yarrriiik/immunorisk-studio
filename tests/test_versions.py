@@ -239,6 +239,9 @@ def test_graph_bounds_aliases_and_ownership(client):
     saved = submit(client, data).json()["analysis"]
     path = f"/api/v1/analyses/{saved['id']}/sensitivity"
     assert client.post(path, json={"feature": "Возраст"}).json()["linked"] == ["age"]
+    default = client.post(path, json={"feature": "Шкала Глазго"}).json()
+    assert (default["minimum"], default["maximum"], default["integer"]) == (3, 15, True)
+    assert [p["x"] for p in default["points"]] == list(range(3, 16))
     body = {"feature": "Шкала Глазго", "low": 7, "high": 10}
     assert [p["x"] for p in client.post(path, json=body).json()["points"]] == [7, 8, 9, 10]
     for override in [{"low": 7.5}, {"high": 16}, {"low": 9}, {"low": 10}, {"feature": "unknown"}, {"low": True}]:

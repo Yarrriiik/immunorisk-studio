@@ -6,6 +6,7 @@ import "./sensitivity.css";
 
 type Sweep = {
   features: string[]; feature: string; linked: string[]; baseline: number;
+  minimum: number | null; maximum: number | null; integer: boolean;
   points: { x: number; primary: Prediction; secondary: Prediction | null }[];
 };
 
@@ -16,13 +17,23 @@ export function Sensitivity({ analysis }: { analysis: Analysis }) {
   const [open, setOpen] = useState(false);
   const [bounds, setBounds] = useState(["", ""]);
   const snapshot = analysis.snapshot;
+  const [low, high] = bounds.map(s => Number(s.trim().replace(",", ".")));
+  const problems = [low, high].map((n, i) => {
+    if (!data) return "";
+    const field = i ? "«До»" : "«От»";
+    if (!bounds[i].trim() || !Number.isFinite(n)) return field + " — введите число.";
+    if (data.integer && !Number.isInteger(n)) return field + " — введите целое число.";
+    if (data.minimum != null && n < data.minimum) return field + " — минимум " + data.minimum + ".";
+    if (data.maximum != null && n > data.maximum) return field + " — максимум " + data.maximum + ".";
+    if (i ? n < data.baseline : n > data.baseline)
+      return field + " — включите в диапазон исходное значение " + valueText(data.baseline) + ".";
+    if (low === high) return "Границы должны различаться.";
+    return "";
+  });
+  const problem = problems.find(Boolean);
   async function load(feature?: string, custom = false) {
+    if (custom && problem) return;
     setError("");
-    const [low, high] = bounds.map(s => Number(s.trim().replace(",", ".")));
-    if (custom && (!bounds.every(s => s.trim()) || ![low, high].every(Number.isFinite))) {
-      setError("Введите две числовые границы диапазона.");
-      return;
-    }
     setBusy(true);
     try {
       const result = await post<Sweep>("/analyses/" + analysis.id + "/sensitivity",
@@ -42,22 +53,35 @@ export function Sensitivity({ analysis }: { analysis: Analysis }) {
         onClick={() => data ? setOpen(!open) : load()}>{busy ? "Расчёт…" : open ? "Скрыть график" : "Показать график"}</button>
     </div>
     <p>Здесь можно проверить один показатель. Выбор точки не меняет сохранённый анализ и не переносится в сценарий.</p>
-    {error && <p role="alert">{error} {data && "Показан предыдущий график."}</p>}
+    {error && !data && <p role="alert">{error}</p>}
     {open && data && <>
       <div className="sweep-controls">
         <label>Показатель{unit && ", " + unit}<select value={data.feature} disabled={busy} onChange={e => load(e.target.value)}>
           {data.features.map(k => <option key={k}>{k}</option>)}
         </select></label>
         {bounds.map((v, i) => <label key={i}>{i ? "До" : "От"}
-          <input disabled={busy} inputMode="decimal" value={v} onChange={e =>
-            setBounds(bounds.map((old,j) => i === j ? e.target.value : old))} />
+          <input disabled={busy} inputMode={data.integer ? "numeric" : "decimal"} value={v}
+            aria-invalid={!!problems[i]} aria-describedby="range-help"
+            onChange={e => {
+              setError("");
+              setBounds(bounds.map((old,j) => i === j ? e.target.value : old));
+            }} />
         </label>)}
-        <button type="button" disabled={busy} onClick={() => load(data.feature, true)}>Обновить график</button>
+        <button type="button" disabled={busy || !!problem} onClick={() => load(data.feature, true)}>Обновить график</button>
       </div>
-      <p>Исходное значение — {valueText(data.baseline)}.
+      <p id="range-help">
+        <strong>{data.integer ? "Целые числа" : "Значения"}
+          {data.minimum != null && " от " + data.minimum}
+          {data.maximum != null && " до " + data.maximum}.</strong>
+        {" "}Исходное значение — {valueText(data.baseline)}.
         {data.linked.length > 0 && " Вместе меняется дублирующее поле «" + data.linked.join(", ") + "»."}
         {" "}Поля «От» и «До» задают границы графика. Включите в них исходное значение.
         {" "}<button className="text-link" type="button" disabled={busy} onClick={() => load(data.feature)}>Сбросить диапазон</button></p>
+      {(problem || error) && !busy && <p role="alert">
+        {problem || error} Показан предыдущий график. Его диапазон — {valueText(data.points[0].x)}–{valueText(data.points.at(-1)!.x)}.
+      </p>}
+      {!problem && !error && !busy && (low !== data.points[0].x || high !== data.points.at(-1)!.x) &&
+        <p role="status">Новые границы ещё не применены. Нажмите «Обновить график».</p>}
       {snapshot.input.model_mode === "both" && ![data.feature, ...data.linked].some(k => snapshot.experiment!.used.includes(k))
         && <p>Этот показатель использует только CatBoost. Ответ второй модели остаётся постоянным.</p>}
       <Graph key={JSON.stringify([data.feature, data.points[0].x, data.points.at(-1)!.x])}
@@ -111,7 +135,7 @@ function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
     </div>
     {series.filter(s => s.values.every(v => v === s.values[ref])).map(s =>
       <p className="flat-note" key={s.name}>{s.name} даёт {fmt(s.values[ref])} во всех точках этого графика.
-        Попробуйте расширить диапазон или выбрать другой показатель.</p>)}
+        Можно выбрать другой показатель.</p>)}
     <div className="sweep-plot" aria-hidden="true"
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return;
