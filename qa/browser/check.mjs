@@ -414,6 +414,21 @@ tests.versions = async () => {
     await graph.locator(".sweep-plot").waitFor();
     assert.equal(await graph.locator("polyline").count(), 2);
     const slider = graph.getByRole("slider");
+    const plot = graph.locator(".sweep-plot");
+    await plot.scrollIntoViewIfNeeded();
+    const box = await plot.boundingBox();
+    const y = box.y + box.height / 2;
+    const initial = await slider.inputValue();
+    await p.mouse.move(box.x + 1, y);
+    assert.equal(await slider.inputValue(), initial);
+    await p.mouse.down();
+    assert.equal(await slider.inputValue(), "0");
+    await p.mouse.move(box.x + box.width - 1, y, {steps: 4});
+    await p.mouse.up();
+    await p.mouse.move(box.x + 1, y);
+    assert.equal(await slider.inputValue(), await slider.getAttribute("max"));
+    await click("Вернуться к исходной точке", graph);
+    assert.equal(await slider.inputValue(), initial);
     await slider.press("End");
     assert.equal(await slider.inputValue(), await slider.getAttribute("max"));
     await graph.locator("summary").click();
@@ -422,14 +437,14 @@ tests.versions = async () => {
     if (cohort === "il2_postcovid") await graph.locator("select").last().selectOption({index:1});
     await graph.screenshot({path:join(out, cohort + "-graph.png"), animations:"disabled"});
     await graph.getByLabel("От", {exact:true}).fill("abc");
-    await click("Применить", graph);
+    await click("Обновить график", graph);
     await graph.getByRole("alert").waitFor();
     await click("Сбросить диапазон", graph);
     await graph.getByRole("alert").waitFor({state:"hidden"});
     await b("Скрыть график", graph).waitFor();
     if (cohort === "sepsis") {
       await graph.getByLabel("От", {exact:true}).fill("5");
-      await click("Применить", graph);
+      await click("Обновить график", graph);
       await graph.locator(".sweep-axis span").first().filter({hasText:/^5$/}).waitFor();
       await graph.locator("select").first().selectOption({index:1});
       await b("Скрыть график", graph).waitFor();
@@ -446,6 +461,7 @@ tests.versions = async () => {
       await p.reload();
       await text("Экспериментальная минус исходная").waitFor();
       await click(/Сравнить сценарий/);
+      await click(/Перейти к полям сценария/);
       await age().fill("65,5");
       await click(/Пересчитать/);
       await click("Сохранить сценарий");

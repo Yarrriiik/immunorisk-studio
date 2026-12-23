@@ -41,7 +41,7 @@ export function Sensitivity({ analysis }: { analysis: Analysis }) {
       <button className="text-link" type="button" disabled={busy} aria-expanded={open}
         onClick={() => data ? setOpen(!open) : load()}>{busy ? "Расчёт…" : open ? "Скрыть график" : "Показать график"}</button>
     </div>
-    <p>Меняем один показатель, остальные оставляем как в сохранённом расчёте. История не изменится.</p>
+    <p>Здесь можно проверить один показатель. Выбор точки не меняет сохранённый анализ и не переносится в сценарий.</p>
     {error && <p role="alert">{error} {data && "Показан предыдущий график."}</p>}
     {open && data && <>
       <div className="sweep-controls">
@@ -52,11 +52,11 @@ export function Sensitivity({ analysis }: { analysis: Analysis }) {
           <input disabled={busy} inputMode="decimal" value={v} onChange={e =>
             setBounds(bounds.map((old,j) => i === j ? e.target.value : old))} />
         </label>)}
-        <button type="button" disabled={busy} onClick={() => load(data.feature, true)}>Применить</button>
+        <button type="button" disabled={busy} onClick={() => load(data.feature, true)}>Обновить график</button>
       </div>
       <p>Исходное значение — {valueText(data.baseline)}.
         {data.linked.length > 0 && " Вместе меняется дублирующее поле «" + data.linked.join(", ") + "»."}
-        {" "}Диапазон для исследования модели можно изменить. Он не задаёт норму.
+        {" "}Поля «От» и «До» задают границы графика. Включите в них исходное значение.
         {" "}<button className="text-link" type="button" disabled={busy} onClick={() => load(data.feature)}>Сбросить диапазон</button></p>
       {snapshot.input.model_mode === "both" && ![data.feature, ...data.linked].some(k => snapshot.experiment!.used.includes(k))
         && <p>Этот показатель использует только CatBoost. Ответ второй модели остаётся постоянным.</p>}
@@ -99,17 +99,28 @@ function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
   const axis = unit ? feature + ", " + unit : feature;
   return <>
     <div className="explain-head">
-      <h3>{regression ? "Прогноз SOFA, баллы" : "Вероятность класса " + label + ", %"}</h3>
+      <h3>{regression ? "Прогноз SOFA для выбранной точки, баллы" : "Вероятность класса " + label + " в выбранной точке, %"}</h3>
       {prediction.task === "multiclass" && <label>Класс <select value={label} onChange={e => setLabel(e.target.value)}>
         {prediction.probabilities.map(p => <option key={p.label}>{p.label}</option>)}</select></label>}
     </div>
+    <p>Нажмите на график или передвиньте ползунок. Прогноз обновится сразу.</p>
     <div className="score-strip" aria-live="polite">
       <div>{axis}<b>{valueText(points[index].x)}</b>{index === ref ? "Исходная точка" : "Выбрано"}</div>
       {series.map((s, j) => <div key={s.name}><span className={"legend line" + j}>{s.name}</span>
-        <b>{fmt(s.values[index])}</b>{"Δ "}{delta(s.values[index] - s.values[ref])}{!regression && " п. п."}</div>)}
+        <b>{fmt(s.values[index])}</b>Было {fmt(s.values[ref])} · Δ {delta(s.values[index] - s.values[ref])}{!regression && " п. п."}</div>)}
     </div>
-    <div className="sweep-plot" aria-hidden="true" onPointerDown={pick}
-      onPointerMove={e => { if (e.pointerType === "mouse" || e.buttons) pick(e); }}>
+    {series.filter(s => s.values.every(v => v === s.values[ref])).map(s =>
+      <p className="flat-note" key={s.name}>{s.name} даёт {fmt(s.values[ref])} во всех точках этого графика.
+        Попробуйте расширить диапазон или выбрать другой показатель.</p>)}
+    <div className="sweep-plot" aria-hidden="true"
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        pick(e);
+      }}
+      onPointerMove={e => {
+        if ((e.buttons & 1) && e.currentTarget.hasPointerCapture(e.pointerId)) pick(e);
+      }}>
       {[0,1,2,3,4].map(t => <div className="gridline" key={t} style={{top:t*25+"%"}}>
         <span>{fmt(top - (top-bottom)*t/4)}</span></div>)}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -125,7 +136,9 @@ function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
     <div className="sweep-axis"><span>{valueText(points[0].x)}</span><span>{axis}</span><span>{valueText(points.at(-1)!.x)}</span></div>
     <input type="range" min={0} max={points.length-1} value={index} aria-label="Точка на графике"
       aria-valuetext={valueText(points[index].x)+" "+unit} onChange={e => select(Number(e.target.value))} />
-    <p>Выберите точку мышью или ползунком. Пунктир отмечает исходное значение. Изменения рассчитаны относительно него. Линии соединяют отдельные расчёты и не показывают эффект лечения.</p>
+    <p>Пунктир отмечает исходное значение. Δ показывает изменение прогноза относительно него. График не показывает эффект лечения.</p>
+    <button className="text-link" type="button" disabled={index === ref} onClick={() => select(ref)}>Вернуться к исходной точке</button>
+    <p>Чтобы проверить точное значение и сохранить результат, нажмите «Сравнить сценарий» над графиком, измените поле в форме и нажмите «Пересчитать».</p>
     <details><summary>Все точки графика ({points.length})</summary>
       <table><thead><tr><th>{axis}</th>{series.map(s => <th key={s.name}>{s.name}</th>)}</tr></thead>
         <tbody>{points.map((p,i) => <tr key={i} className={i===ref ? "baseline" : ""}>

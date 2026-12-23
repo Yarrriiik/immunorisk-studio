@@ -1480,6 +1480,12 @@ export function App() {
                 </section>
                 <section className="compare-column">
                   <h2>Новый профиль</h2>
+                  <button type="button" className="text-link" onClick={() => document.getElementById("scenario-fields")?.focus()}>
+                    Перейти к полям сценария ↓
+                  </button>
+                  {currentPreview && !preview!.changed_features.length && (
+                    <p className="field-note">Значения совпадают с исходными. Измените поле в форме ниже и повторите расчёт.</p>
+                  )}
                   <p>Заполнено признаков: {filled(candidate.values)}</p>
                   <div className="scenario-actions">
                     <button
@@ -1579,7 +1585,8 @@ export function App() {
               <div className="scenario-editor">
                 {currentPreview && <InputQuality quality={preview!.snapshot.quality} />}
                 {currentPreview && <ExplanationPanel key={preview!.preview_id} snapshot={preview!.snapshot} />}
-                <h2>Изменить входные данные</h2>
+                <h2 id="scenario-fields" tabIndex={-1}>Изменить входные данные</h2>
+                <p className="field-note">Введите новое значение и нажмите «Пересчитать» вверху. Прогноз появится в блоке «Новый результат».</p>
                 {candidate.shared_only && <p>В сравнении участвуют только общие поля. Остальные сохраняются в профиле.</p>}
                 <FeatureEditor
                   schema={schema}

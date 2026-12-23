@@ -32,8 +32,23 @@ it("accepts decimal commas and retains the last graph after a failed request", a
   render(<Sensitivity analysis={analysis}/>);
   await user.click(screen.getByText("Показать график"));
   fireEvent.change(await screen.findByLabelText("От"), {target:{value:"0,5"}});
-  await user.click(screen.getByText("Применить"));
+  await user.click(screen.getByText("Обновить график"));
   expect(post).toHaveBeenLastCalledWith("/analyses/test/sensitivity",{feature:"X",low:.5,high:2});
   expect((await screen.findByRole("alert")).textContent).toContain("Показан предыдущий график");
   expect(screen.getByRole("slider")).toBeTruthy();
+});
+
+it("explains an unchanged forecast and resets the selection without a new request", async () => {
+  const user = userEvent.setup();
+  const result = {task:"regression", value:6.3323};
+  const saved = {...analysis, snapshot:{...analysis.snapshot, prediction:result}} as Analysis;
+  vi.mocked(post).mockClear().mockResolvedValue({...graph, points:[1,2].map(x => ({x, primary:result}))});
+  render(<Sensitivity analysis={saved}/>);
+  await user.click(screen.getByText("Показать график"));
+  const slider = await screen.findByRole("slider") as HTMLInputElement;
+  fireEvent.change(slider, {target:{value:"1"}});
+  expect(screen.getByText(/CatBoost даёт 6,33 во всех точках/)).toBeTruthy();
+  await user.click(screen.getByText("Вернуться к исходной точке"));
+  expect(slider.value).toBe("0");
+  expect(post).toHaveBeenCalledTimes(1);
 });

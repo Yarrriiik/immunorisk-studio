@@ -1,4 +1,6 @@
 .sensitivity {font-size:14px}
+.sensitivity .flat-note {border-left:3px solid var(--accent);padding:6px 12px;color:var(--ink)}
+.sensitivity button:disabled {opacity:.55}
 .sensitivity :is(input, select, button:not(.text-link)) {
   max-width:100%; min-width:0; border-radius:9px; border:1px solid var(--control-line);
   background:var(--surface); color:var(--ink); padding:10px; min-height:44px; font:inherit
