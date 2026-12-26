@@ -863,7 +863,10 @@ export function App() {
         Примеры
       </button>
       <button onClick={() => setModal("method")}>Методология</button>
-      <button onClick={logout} disabled={pending}>
+      <button
+        onClick={session?.user.username.startsWith("demo:") ? () => setModal("login") : logout}
+        disabled={pending}
+      >
         Выйти
       </button>
     </nav>
@@ -1995,9 +1998,14 @@ export function App() {
               <p>{session.user.display_name}</p>
               <p className="field-note">
                 {session.user.username.startsWith("demo:")
-                  ? "Локальная сессия доступна в этом браузере до выхода. Для постоянного доступа используйте аккаунт исходного приложения."
+                  ? "После выхода или смены аккаунта вы потеряете доступ к истории и черновикам этой учебной сессии. Скачайте нужные отчёты заранее."
                   : "История веб-версии хранится отдельно от истории Streamlit."}
               </p>
+              {session.user.username.startsWith("demo:") && (
+                <button className="primary" onClick={() => setModal(null)} disabled={pending}>
+                  Остаться в студии
+                </button>
+              )}
               <button className="secondary" onClick={logout} disabled={pending}>
                 Выйти из сессии
               </button>

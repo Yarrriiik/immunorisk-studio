@@ -95,3 +95,9 @@
   .result-jumps { position: static; }
   .result-main { --jump-offset: 12px; }
 }
+
+.account-summary .primary { margin: 12px 12px 0 0; }
+@media (max-width: 360px) {
+  .workspace .work-nav { column-gap: 6px; justify-content: space-between; }
+  .result-jumps { column-gap: 8px; }
+}

@@ -23,6 +23,13 @@ const label = (name) => p.getByLabel(name, { exact: typeof name === "string" });
 const dialog = () => p.getByRole("dialog");
 const shot = async (name) =>
   p.screenshot({ path: join(out, name + ".png"), animations: "disabled" });
+// A section crop can extend beyond the viewport. Keep the sticky menu at
+// its natural position for these crops only, never for viewport checks.
+const crop = (locator, name) => locator.screenshot({
+  path: join(out, name + ".png"),
+  animations: "disabled",
+  style: ".result-jumps { position: static !important; }",
+});
 const home = () => click(/главная/);
 const go = async () => {
   await p.goto(url);
@@ -226,6 +233,7 @@ tests.cases = async () => {
   await text("Переносов схемы ещё не было.").waitFor();
   await close();
   await click("Выйти");
+  await click("Выйти из сессии");
   await b("Войти в аккаунт").waitFor();
 };
 tests.mobile = async () => {
@@ -251,6 +259,9 @@ tests.mobile = async () => {
     await noOverflow();
     await click("График", p.locator(".result-jumps"));
     await p.locator(".sensitivity:focus").waitFor();
+    const menu = await p.locator(".result-jumps").boundingBox();
+    const section = await p.locator(".sensitivity").boundingBox();
+    assert(section.y >= menu.y + menu.height - 1 && section.y < 800);
     if (width === 390) await shot("result-graph390");
     await click("Прогноз ↑");
     await click(/Сравнить сценарий/);
@@ -319,6 +330,11 @@ tests.isolation = async () => {
   await label("Найти кейс").fill("предыдущий-кейс");
   await label("С даты").fill("2025-01-01");
   await click("Выйти");
+  await text(/потеряете доступ к истории/).waitFor();
+  await click("Остаться в студии");
+  assert.equal(await label("Найти кейс").inputValue(), "предыдущий-кейс");
+  await click("Выйти");
+  await click("Выйти из сессии");
   await open();
   await click("История");
   assert.equal(await label("Найти кейс").inputValue(), "");
@@ -416,7 +432,7 @@ tests.versions = async () => {
     await check.locator("summary").click();
     assert.equal(await check.locator(".stability-model").count(), 2);
     await noOverflow();
-    await check.screenshot({path:join(out, "stability-pair-" + cohort + ".png")});
+    await crop(check, "stability-pair-" + cohort);
     await check.locator("summary").click();
     const why = text("Почему ответы могут отличаться?");
     await why.press("Enter");
@@ -451,10 +467,10 @@ tests.versions = async () => {
       await quality.locator(".quality-flags summary").first().click();
       assert(await quality.locator(".quality-flags li:visible").count() > 0);
     }
-    await quality.screenshot({path:join(out, cohort + "-input-quality.png"),animations:"disabled"});
+    await crop(quality, cohort + "-input-quality");
     const panel = p.locator(".explain");
     assert.equal(await panel.locator(".effect-list li").count(), 5);
-    await panel.screenshot({path:join(out, cohort + "-explain.png"),animations:"disabled"});
+    await crop(panel, cohort + "-explain");
     await click(/Показать все вклады/, panel);
     assert(await panel.locator(".effect-list li").count() > 5);
     await click("Без данных", panel);
@@ -489,7 +505,7 @@ tests.versions = async () => {
     assert(await graph.locator("tbody tr").count() >= 2);
     await graph.locator("summary").click();
     if (cohort === "il2_postcovid") await graph.locator("select").last().selectOption({index:1});
-    await graph.screenshot({path:join(out, cohort + "-graph.png"), animations:"disabled"});
+    await crop(graph, cohort + "-graph");
     await graph.getByLabel("От", {exact:true}).fill("abc");
     assert(await b("Обновить график", graph).isDisabled());
     await graph.getByRole("alert").waitFor();
@@ -512,8 +528,8 @@ tests.versions = async () => {
     }
     await p.setViewportSize({width:390,height:844});
     await noOverflow();
-    await quality.screenshot({path:join(out, cohort + "-quality-mobile.png"), animations:"disabled"});
-    await graph.screenshot({path:join(out, cohort + "-graph-mobile.png"), animations:"disabled"});
+    await crop(quality, cohort + "-quality-mobile");
+    await crop(graph, cohort + "-graph-mobile");
     await p.setViewportSize({width:1366,height:850});
     await click("Скрыть график", graph);
     await p.locator(".version-answers").screenshot({path:join(out, cohort + "-versions.png")});
@@ -575,7 +591,7 @@ tests.guidance = async () => {
   await stability.locator("summary").tap();
   await stability.getByText(/Проверок с пропуском/).first().waitFor();
   await noOverflow();
-  await stability.screenshot({path:join(out, "stability-mobile.png")});
+  await crop(stability, "stability-mobile");
   await stability.locator("summary").tap();
   const guide = text("Как читать баллы SOFA");
   await guide.waitFor();
@@ -583,7 +599,7 @@ tests.guidance = async () => {
   assert.equal(await box.getAttribute("open"), null);
   await guide.tap();
   await box.getByText(/шести систем органов/).waitFor();
-  await box.screenshot({path:join(out, "sofa-guide.png")});
+  await crop(box, "sofa-guide");
   await noOverflow();
   await guide.tap();
   await click("Показать график");
@@ -663,7 +679,7 @@ tests.models = async () => {
       await panel.locator("summary").press("Enter");
       await panel.getByText(/Проверок с пропуском/).first().waitFor();
       await noOverflow();
-      await panel.screenshot({path:join(out, "stability-" + cohort + ".png")});
+      await crop(panel, "stability-" + cohort);
       await panel.locator("summary").press("Space");
       await shot("result-" + cohort);
       await click(/Сравнить сценарий/);
@@ -834,6 +850,17 @@ tests.sqlite = async () => {
   await click("История");
   await p.locator(".history-row").nth(1).waitFor();
   assert.equal(await p.locator(".history-row").count(), 2);
+};
+tests.historyRetry = async () => {
+  await open();
+  await p.route("**/api/v1/analyses?*", route => route.abort(), { times: 1 });
+  await click("История");
+  await text("Не удалось загрузить историю.").waitFor();
+  assert.equal(await p.locator(".history-empty").count(), 0);
+  await click("Повторить загрузку");
+  await p.locator(".history-empty").waitFor();
+  await click(/Открыть студию/, p.locator(".history-empty"));
+  await b(/Получить результат/).waitFor();
 };
 tests.history = async () => {
   const api = p.context().request;
