@@ -40,6 +40,7 @@ export type InputReport = {
   missing: string[];
   withheld: string[];
   reference_rows: number | null;
+  approximate?: boolean;
   unchecked: string[];
   below: string[];
   above: string[];

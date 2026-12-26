@@ -41,3 +41,9 @@ it("uses comparable fields as the denominator and distinguishes zero from an una
     below:[], unchecked:["Возраст"]}]}}/>);
   expect(metrics().at(-1)).toBe("—");
 });
+
+it("labels expanded portable ranges without promising an exact match", () => {
+  render(<InputQuality quality={{...quality, reports:[{...report, approximate:true, below:[]}]}}/>);
+  expect(screen.getByText(/границы округлены наружу/)).toBeTruthy();
+  expect(screen.getByText(/в пределах округлённого диапазона/)).toBeTruthy();
+});

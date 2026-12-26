@@ -48,7 +48,7 @@ def check_frontend(frontend):
             raise ValueError(f"Повреждён файл сборки: {name}")
 
 
-def check_examples(root, cohort):
+def check_examples(root, cohort, full=False):
     from src.predict import load_artifacts
     from src.synthetic import VARIANTS, read_example
     from src.web.domain import calculate, schema, Problem
@@ -60,9 +60,32 @@ def check_examples(root, cohort):
     for variant in VARIANTS:
         values = read_example(root / "demo_cases", cohort, variant, meta)
         try:
-            calculate(Input(cohort=cohort, case_id="CHECK", contract_hash=contract, values=values), artifacts)
+            for mode in (("original", "experimental", "both") if full else ("original",)):
+                result = calculate(Input(cohort=cohort, case_id="CHECK", contract_hash=contract,
+                                         model_mode=mode, values=values), artifacts)
+                if full:
+                    verify_features(result, mode)
         except Problem as exc:
             raise ValueError(f"{cohort}_{variant}.json: {exc.message}") from exc
+
+
+def verify_features(snapshot, mode):
+    from src.web.exporting import export
+    expected = 2 if mode == "both" else 1
+    reports = snapshot["quality"].get("reports", [])
+    checks = snapshot.get("stability", [])
+    if len(reports) != expected or any(not r["reference_rows"] for r in reports):
+        raise ValueError(f"{mode}: недоступны справочные диапазоны")
+    if len(checks) != expected or any(c["status"] != "ready" for c in checks):
+        raise ValueError(f"{mode}: проверка устойчивости не выполнена")
+    if mode != "experimental" and not snapshot.get("explanation"):
+        raise ValueError("Нет объяснения CatBoost")
+    if mode != "original" and not snapshot.get("experiment", {}).get("explanation"):
+        raise ValueError("Нет объяснения экспериментальной модели")
+    record = {"kind": "baseline", "id": "CHECK", "snapshot": snapshot}
+    for fmt in ("pdf", "json", "csv"):
+        if not export(record, None, fmt)[0]:
+            raise ValueError(f"Пустой экспорт {fmt}")
 
 
 def main():
@@ -70,7 +93,9 @@ def main():
     parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--build", action="store_true", help="Build the frontend before starting")
     parser.add_argument("--check", action="store_true", help="Check all model artifacts and the frontend build")
+    parser.add_argument("--check-full", action="store_true", help="Require all eight models and full reports")
     args = parser.parse_args()
+    args.check = args.check or args.check_full
     os.chdir(ROOT)
     if args.build:
         npm = shutil.which("npm.cmd" if os.name=="nt" else "npm")
@@ -95,7 +120,7 @@ def main():
             try:
                 identity(cohort, ROOT / "artifacts")
                 if args.check:
-                    check_examples(ROOT, cohort)
+                    check_examples(ROOT, cohort, args.check_full)
             except (OSError, ValueError, Problem) as exc:
                 parser.error(f"{cohort}: {exc}")
             print(f"Model {cohort}: ready")
@@ -103,7 +128,11 @@ def main():
     except ImportError:
         parser.error("Install web dependencies: python -m pip install -r requirements-web.txt")
     if args.check:
-        print("Frontend: ready. All four models: ready. Eight examples: ready.")
+        if args.check_full:
+            print("Full: 8 models, 8 examples, 24 predictions, ranges, explanations, stability, PDF/CSV/JSON ready.")
+        else:
+            print("Frontend: ready. All four models: ready. Eight examples: ready.")
+            print("Only baseline predictions checked. Use --check-full to require all features.")
         return
     print(f"Open http://127.0.0.1:{args.port}/")
     uvicorn.run("src.web.app:create_app", factory=True, host="127.0.0.1", port=args.port, access_log=False)
