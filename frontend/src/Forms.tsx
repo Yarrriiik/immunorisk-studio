@@ -8,6 +8,7 @@ import {
 } from "react";
 import type {
   CohortSchema,
+  Field,
   Input,
   Issue,
   Example,
@@ -79,6 +80,24 @@ export function Modal({
   );
 }
 
+function reviewedUnit(field: Field) {
+  return field.unit_status === "reviewed" ? field.unit : null;
+}
+
+// Keep validation rules (including aliases and bounds) in the server schema.
+function fieldDescription(field: Field) {
+  const unit = reviewedUnit(field);
+  const format = field.type === "categorical"
+    ? "Категория из исходной таблицы"
+    : unit
+      ? `Единица: ${unit}`
+      : /код/i.test(field.hint ?? "") ? "" : "Число · единица не подтверждена";
+  const example = unit === "лет"
+    ? "65,5 — это 65 лет и 6 месяцев. Дни отдельно не считаются."
+    : unit === "%" ? "Для 25% введите 25." : "";
+  return [format, field.hint, example].filter(Boolean).join(" · ");
+}
+
 export function FeatureEditor({
   experimentFields,
   schema,
@@ -139,6 +158,14 @@ export function FeatureEditor({
     });
   return (
     <>
+      <details className="reading-guide">
+        <summary>Как вводить значения и пропуски</summary>
+        <p>Введите число без единицы измерения. Для дробной части подходят запятая и точка. У возраста дробная часть означает долю года. Под полями указаны ограничения ввода. Медицинские нормы здесь не проверяются.</p>
+        <p>Сверьте единицы и коды с исходной таблицей. Студия их не пересчитывает. Если значение неизвестно, оставьте поле пустым. Ноль считается введённым значением.</p>
+        <p>{input.model_mode !== "experimental" && "CatBoost учитывает пропуски. "}
+          {experimental && "Экспериментальная модель заменяет пропущенное число медианой — серединой упорядоченного ряда значений при обучении."}</p>
+        <p>Если два поля отмечены как дубли, при заполнении обоих укажите одинаковые значения. Студия не копирует их автоматически.</p>
+      </details>
       <div className="form-tools">
         <label className="search-field">
           <span className="sr-only">Найти показатель в полной схеме</span>
@@ -149,7 +176,7 @@ export function FeatureEditor({
               setQuery(e.target.value);
               setPage(0);
             }}
-            placeholder={`Поиск среди ${schema.features.length} признаков…`}
+            placeholder={`Поиск по всем полям (${schema.features.length})…`}
             disabled={disabled}
           />
         </label>
@@ -211,7 +238,7 @@ export function FeatureEditor({
               }}
               type="button"
             >
-              <span>{f.label}{experimental?.has(f.name) && " · экспериментальная"}</span>
+              <span>{f.label}{reviewedUnit(f) && <small> ({f.unit})</small>}{experimental?.has(f.name) && " · экспериментальная"}</span>
               <span>Добавить +</span>
             </button>
           ))}
@@ -284,17 +311,11 @@ export function FeatureEditor({
                 </span>
                 <span className="field-note" id={`${id}-note`}>
                   {experimental && <span className="model-field-hint">
-                    {experimental.has(f.name) ? "Входит в экспериментальную модель" : "Только исходная модель"} ·{" "}
+                    {experimental.has(f.name)
+                      ? input.model_mode === "both" ? "Обе модели" : "Входит в расчёт"
+                      : input.shared_only || input.model_mode === "experimental" ? "Вне расчёта" : "Только CatBoost"} ·{" "}
                   </span>}
-                  {f.type === "numeric"
-                    ? f.unit_status === "reviewed" && f.unit
-                      ? `Единица: ${f.unit}`
-                      : f.hint?.includes("код") || f.hint?.startsWith("Код")
-                        ? "Числовой признак"
-                        : "Единица не подтверждена"
-                    : "Категория · значение по исходной схеме, словарь не подтверждён"}
-                  {f.hint && ` · ${f.hint}`}
-                  {f.unit === "лет" && " · Дробная часть — доля года. Например, 65,5 означает 65 лет и 6 месяцев."}
+                  {fieldDescription(f)}
                 </span>
               </div>
             );
@@ -379,6 +400,7 @@ export function Importer({
   apply: (values: Input["values"]) => void;
   chooseDestination?: boolean;
 }) {
+  const units = new Map(schema.features.map(f => [f.name, reviewedUnit(f)]));
   const fileInput = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(""),
     [source, setSource] = useState<"json" | "text">("json"),
@@ -441,7 +463,7 @@ export function Importer({
     <>
       <p>
         CSV / JSON / TXT / XLSX · до 2 МБ и 1000 строк. Применяется один
-        выбранный профиль. Названия должны совпадать со схемой.
+        выбранный профиль. Сверьте единицы до импорта. Студия не пересчитывает значения.
       </p>
       <label className="upload-control">
         Выбрать файл
@@ -658,7 +680,7 @@ export function Importer({
               .slice(0, 60)
               .map(([k, v]) => (
                 <div key={k}>
-                  <dt>{k}</dt>
+                  <dt>{k}{units.get(k) && ` (${units.get(k)})`}</dt>
                   <dd>{valueText(v)}</dd>
                 </div>
               ))}

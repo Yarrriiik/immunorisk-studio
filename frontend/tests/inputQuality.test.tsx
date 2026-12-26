@@ -31,3 +31,13 @@ it("distinguishes missing reference data from a successful range check and reads
   rerender(<InputQuality quality={{...quality,reports:undefined}}/>);
   expect(screen.queryByRole("region")).toBeNull();
 });
+
+it("uses comparable fields as the denominator and distinguishes zero from an unavailable check", () => {
+  const {rerender, container} = render(<InputQuality quality={{...quality, reports:[{...report,
+    used:3, unchecked:["Вес"], below:[]}]}}/>);
+  const metrics = () => [...container.querySelectorAll(".quality-metrics b")].map(b => b.textContent);
+  expect(metrics()).toEqual(["3 из 74", "1 из 4", "0 из 2"]);
+  rerender(<InputQuality quality={{...quality, reports:[{...report,
+    below:[], unchecked:["Возраст"]}]}}/>);
+  expect(metrics().at(-1)).toBe("—");
+});

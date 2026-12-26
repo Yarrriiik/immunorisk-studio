@@ -330,7 +330,7 @@ tests.validation = async () => {
   await click("Убрать поле Возраст");
   const search = label("Найти показатель в полной схеме");
   await search.fill("Возраст");
-  await click("Возраст Добавить +", p.locator(".feature-picker"));
+  await click("Возраст (лет) Добавить +", p.locator(".feature-picker"));
   await age().fill("0");
   await click("Проверить профиль");
   await p.locator(".input-quality").waitFor();
@@ -390,9 +390,14 @@ tests.versions = async () => {
     assert.equal(await p.locator(".comparison-scope").innerText(), scope);
     const quality = p.locator(".input-quality");
     assert.equal(await quality.locator("article").count(), 2);
-    await quality.locator("summary").first().click();
+    const help = quality.getByText("Как читать эти числа?");
+    await help.press("Enter");
+    await quality.getByText(/«Вне диапазона» учитывает/).waitFor();
+    await help.press("Space");
+    const priorities = quality.getByText("Как выбраны ведущие поля").first();
+    await priorities.click();
     assert.equal(await quality.locator("ol li:visible").count(), 5);
-    await quality.locator("summary").first().click();
+    await priorities.click();
     if (await quality.locator(".quality-flags").count()) {
       await quality.locator(".quality-flags summary").first().click();
       assert(await quality.locator(".quality-flags li:visible").count() > 0);
@@ -769,7 +774,7 @@ tests.offlineExamples = async () => {
   assert(await b("Примеры").isDisabled());
   assert(await b(/Синтетический пример/).isDisabled());
   await label("Найти показатель в полной схеме").fill("Возраст");
-  await click("Возраст Добавить +");
+  await click("Возраст (лет) Добавить +");
   await age().fill("33");
   await calc();
   await p.reload();

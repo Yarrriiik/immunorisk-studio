@@ -1043,7 +1043,7 @@ export function App() {
                   <div className="work-heading">
                     <span className="label">01 / ПРОФИЛЬ ИССЛЕДОВАНИЯ</span>
                     <h1>Данные кейса.</h1>
-                    <p>Соберите вход для своей модели.</p>
+                    <p>Кейс — один набор показателей. Заполните его вручную, загрузите файл или выберите учебный пример.</p>
                   </div>
                   {notice}
                   {examples.length < 2 && (
@@ -1149,9 +1149,7 @@ export function App() {
                     disabled={pending || needsMigration}
                   />
                   <p className="units-note">
-                    Единицы указаны там, где их удалось подтвердить. Значения
-                    передаются без пересчёта. Если единица или код неизвестны,
-                    оставьте поле пустым.
+                    Не знаете значение, единицу или код? Оставьте поле пустым. Ноль участвует в расчёте.
                   </p>
                   <form
                     onSubmit={(e) => {
@@ -1171,10 +1169,11 @@ export function App() {
                     {cohorts[selected]?.task === "regression" && (
                       <label className="field reference-input">
                         <span className="field-label">
-                          Наблюдаемая SOFA, баллы (необязательно, вне расчёта)
+                          Наблюдаемая SOFA, баллы (необязательно)
                         </span>
                         <input
                           type="number"
+                          aria-describedby="sofa-reference-note"
                           min={0}
                           max={24}
                           step="any"
@@ -1193,6 +1192,9 @@ export function App() {
                             })
                           }
                         />
+                        <span className="field-note" id="sofa-reference-note">
+                          От 0 до 24. Введите известный балл только для сравнения с прогнозом. Модель его не получит.
+                        </span>
                       </label>
                     )}
                     {issues
@@ -1238,7 +1240,7 @@ export function App() {
                         Проверить профиль
                       </button>
                       <span className="field-note">
-                        Сохранится отдельный снимок входа
+                        Проверка не создаёт запись. «Получить результат» сохранит показатели и прогноз в истории.
                       </span>
                     </div>
                   </form>
@@ -1259,7 +1261,7 @@ export function App() {
                   <div className="summary-art">
                     <Dock compact />
                   </div>
-                  <span className="label">ПОЛНЫЙ ПРОФИЛЬ</span>
+                  <span className="label">ЗАПОЛНЕНО В ПРОФИЛЕ</span>
                   <div className="summary-count">
                     <b>{profileFilled}</b>
                     <span> / {schema.features.length}</span>
@@ -1272,18 +1274,12 @@ export function App() {
                     />
                   </div>
                   <p>
-                    Количество заполненных признаков.
-                    <br />
-                    Геометрия показывает состояние ввода.
+                    Полоса показывает заполненность всех полей направления. По ней нельзя оценить точность прогноза.
                   </p>
                   <div className="summary-note">
-                    <span className="label">
-                      {schema.features.length} ПРИЗНАКОВ В СХЕМЕ
-                    </span>
+                    <span className="label">КАК ДОБАВИТЬ ПОЛЕ</span>
                     <p>
-                      Полная схема доступна через поиск. Для расчёта заполните
-                      минимум {schema.min_present_features} поле каждой выбранной модели.
-                      Это техническое ограничение.
+                      Введите название в поиске и нажмите «Добавить». Технический минимум для каждой модели — {schema.min_present_features} {schema.min_present_features === 1 ? "поле" : "поля"}.
                     </p>
                   </div>
                   <div className="summary-note">
