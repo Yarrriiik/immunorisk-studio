@@ -31,3 +31,7 @@ reports/design_report_assets/
 reports/*.docx
 reports/*_columns.csv
 reports/system_check.json
+
+/output/windows/
+/portable/
+*.bundle
