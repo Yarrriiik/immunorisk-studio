@@ -848,6 +848,14 @@ tests.history = async () => {
   await p.getByRole("combobox", { name: "Направление" }).selectOption("ihd");
   await text(/Записи не найдены/).waitFor();
   await p.getByRole("combobox", { name: "Направление" }).selectOption("sepsis");
+  await label("С даты").fill("2024-01-01");
+  await label("По дату").fill("2023-12-31");
+  await text(/Дата окончания раньше/).waitFor();
+  await click("Сбросить фильтры");
+  await p.locator(".history-row").first().waitFor();
+  assert.equal(await label("С даты").inputValue(), "");
+  assert.equal(await label("По дату").inputValue(), "");
+  assert.equal(await p.getByRole("combobox", { name: "Направление" }).inputValue(), "");
   await label("С даты").fill("2020-01-01");
   await label("По дату").fill("2099-12-31");
   await label("Найти кейс").fill("qa-20");

@@ -135,6 +135,16 @@ export function App() {
     [start, setStart] = useState(""),
     [end, setEnd] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyFailed, setHistoryFailed] = useState(false);
+  const [historyRetry, setHistoryRetry] = useState(0);
+  const filtered = Boolean(historyCohort || historyQuery || start || end);
+  const reversedDates = Boolean(start && end && start > end);
+  const resetFilters = () => {
+    setHistoryCohort("");
+    setHistoryQuery("");
+    setStart("");
+    setEnd("");
+  };
   const [theme, setTheme] = useState(
       () => localStorage.getItem("immunorisk-theme") ?? "light",
     ),
@@ -284,9 +294,9 @@ export function App() {
     const main = document.querySelector("main");
     main?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
-    if (!reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches)
+    if (!document.documentElement.classList.contains("no-motion") && !matchMedia("(prefers-reduced-motion:reduce)").matches)
       main?.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 260 });
-  }, [route, reduced]);
+  }, [route]);
 
   const saveDraft = (snapshot: Input) => {
     if (schema && snapshot.contract_hash !== schema.contract_hash)
@@ -542,6 +552,12 @@ export function App() {
   };
   useEffect(() => {
     if (route.screen !== "history" || !session) return;
+    setHistoryFailed(false);
+    if (reversedDates) {
+      setHistoryLoading(false);
+      setHistory({ items: [], next_cursor: null });
+      return;
+    }
     let live = true;
     setHistoryLoading(true);
     setHistory({ items: [], next_cursor: null });
@@ -551,8 +567,8 @@ export function App() {
           .then((p) => {
             if (live) setHistory(p);
           })
-          .catch((e) => {
-            if (live) report(e);
+          .catch(() => {
+            if (live) setHistoryFailed(true);
           })
           .finally(() => {
             if (live) setHistoryLoading(false);
@@ -568,6 +584,7 @@ export function App() {
     session?.user.username,
     historyCohort,
     historyQuery,
+    historyRetry,
     start,
     end,
   ]);
@@ -1689,10 +1706,22 @@ export function App() {
                     <input
                       type="date"
                       value={end}
+                      aria-invalid={reversedDates}
+                      aria-describedby={reversedDates ? "date-error" : undefined}
                       onChange={(e) => setEnd(e.target.value)}
                     />
                   </label>
                 </div>
+                {filtered && (
+                  <button className="text-link" onClick={resetFilters}>Сбросить фильтры</button>
+                )}
+                {reversedDates && <p role="alert" id="date-error" className="field-error">
+                  Дата окончания раньше даты начала. Проверьте период.
+                </p>}
+                {historyFailed && <div role="alert">
+                  <p>Не удалось загрузить историю.</p>
+                  <button className="secondary" onClick={() => setHistoryRetry(n => n + 1)}>Повторить загрузку</button>
+                </div>}
                 {history.items.map((r) => (
                   <div className="history-row" key={r.id}>
                     <button onClick={() => go({ screen: "result", id: r.id })}>
@@ -1713,15 +1742,14 @@ export function App() {
                   </div>
                 ))}
                 {historyLoading && <p role="status">Загружаем историю…</p>}
-                {!historyLoading && !history.items.length && (
+                {!historyLoading && !historyFailed && !reversedDates && !history.items.length && (
                   <div className="history-empty">
-                    <p>
-                      Записи не найдены. Измените фильтр или выполните первый
-                      расчёт.
-                    </p>
-                    <button className="primary" onClick={open}>
-                      Открыть студию ↗
-                    </button>
+                    {filtered ? <p role="status">Записи не найдены. Измените или сбросьте фильтры.</p> : <>
+                      <p>Здесь появятся ваши расчёты и сохранённые сценарии.</p>
+                      <button className="primary" onClick={open}>
+                        Открыть студию ↗
+                      </button>
+                    </>}
                   </div>
                 )}
                 {history.next_cursor && (
