@@ -506,3 +506,70 @@ def test_il2_never_guesses_sex_from_letters(web):
     checked = client.post("/api/v1/inputs/validate", json=inp).json()
     assert checked["normalized_input"]["values"]["пол"] == "ж"
     assert any(i["field"] == "пол" and i["code"] == "source_review" for i in checked["issues"])
+
+
+@pytest.mark.parametrize("cohort,expected", [
+    ("sepsis", "Прогноз по шкале SOFA"),
+    ("peritonitis", "Прогноз по шкале SOFA"),
+    ("ihd", "Резистентность при втором измерении"),
+    ("il2_postcovid", "Медицинская расшифровка групп не подтверждена"),
+])
+def test_pdf_saved_results_by_cohort(web, cohort, expected, monkeypatch):
+    from reportlab.platypus import Paragraph
+    from src.web.pdf_report import headline, models
+
+    _, client = web
+    text = []
+    draw = Paragraph.draw
+
+    def capture(paragraph):
+        text.append(paragraph.getPlainText())
+        return draw(paragraph)
+
+    monkeypatch.setattr(Paragraph, "draw", capture)
+    for mode in ("original", "both", "experimental"):
+        text.clear()
+        record = run(client, dict(example(client, cohort), model_mode=mode), mode + "-pdf-test")
+        response = client.get(f"/api/v1/analyses/{record['id']}/export?format=pdf")
+        assert response.headers["content-type"] == "application/pdf"
+        assert response.content.startswith(b"%PDF")
+        rendered = " ".join(text)
+        assert expected in rendered
+        for name, prediction, used, total in models(record["snapshot"]):
+            assert name in rendered and headline(prediction)[0] in text
+            assert f"Использовано полей: {used} из {total}" in text
+        assert ("Сравнение моделей" in text) == (mode == "both")
+        assert ("Исходная  /  CatBoost" in rendered or "Исходная / CatBoost" in rendered) == (mode != "experimental")
+        assert text.index("Устойчивость прогноза") < text.index("Сведения о расчёте")
+        assert record["id"] in text
+
+
+def test_pdf_scenario_first_and_paginated_values(web, monkeypatch):
+    from copy import deepcopy
+    from reportlab.platypus import Paragraph
+    from src.web.exporting import export
+
+    _, client = web
+    base = run(client, example(client))
+    child = deepcopy(base)
+    child.update(kind="scenario", id="new-case")
+    data = child["snapshot"]["input"]
+    data["case_id"] = "A&B <test>"
+    data["reference"]["sofa"] = 0
+    data["values"].update({f"Показатель {i}": i for i in range(761)})
+    saved = deepcopy(child)
+    lines = []
+    original = Paragraph.draw
+
+    def capture(p):
+        lines.append(p.getPlainText())
+        return original(p)
+
+    monkeypatch.setattr(Paragraph, "draw", capture)
+    pdf, _ = export(child, base, "pdf")
+    assert pdf.startswith(b"%PDF") and child == saved
+    assert lines.index("Что изменилось в сценарии") < lines.index("new-case") < lines.index("Показатель", lines.index("new-case"))
+    assert any("Наблюдаемая SOFA: 0,00" in line for line in lines)
+    assert any("A&B <test>" in line for line in lines)
+    assert lines.count("Сценарий") > 5
+    assert all(f"Показатель {i}" in lines for i in range(761))

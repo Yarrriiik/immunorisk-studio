@@ -218,12 +218,13 @@ class Report:
         if parent:
             self.title("Что изменилось в сценарии")
             for old, new in zip(models(parent["snapshot"]), answers):
-                self.note(new[0] + " · было " + headline(old[1])[0] + ". Изменение: " + difference_text(old[1], new[1]))
+                change = "Ответ не изменился." if old[1] == new[1] else "Изменение: " + difference_text(old[1], new[1])
+                self.note(new[0] + " · было " + headline(old[1])[0] + ". " + change)
             self.note("Разница рассчитана до округления. Изменение прогноза не доказывает эффект лечения.")
         if len(answers) == 2:
             self.title("Сравнение моделей")
             scope = "Только общие поля" if data.get("shared_only") else "Все доступные поля каждой модели"
-            self.note(scope + ". Разница между ответами не показывает, какая модель точнее.")
+            self.note(scope + ". Разница рассчитана до округления и не показывает, какая модель точнее.")
             self.note("Экспериментальная модель минус CatBoost: " + difference_text(answers[0][1], answers[1][1]))
             if task != "regression":
                 same = answers[0][1]["predicted_label"] == answers[1][1]["predicted_label"]
@@ -232,7 +233,7 @@ class Report:
             self.note("Проценты не измеряют точность прогноза. Рост с 20% до 25% даёт 5 процентных пунктов (п. п.).")
         if s.get("stability"):
             self.title("Устойчивость прогноза")
-            self.note("Проверили, насколько меняется ответ при пропуске или изменении одного показателя.")
+            self.note("Проверка показывает, насколько меняется ответ при пропуске или изменении одного показателя.")
             for check in s["stability"]:
                 name = s["experiment"]["name"] if check["source"] == "experimental" else "CatBoost"
                 self.note(name + " · " + stability_text(s, check))
@@ -242,10 +243,10 @@ class Report:
         if outside or flagged:
             self.title("Что стоит перепроверить")
             if outside:
-                self.note(f"За пределами диапазона выборки хотя бы одной модели: {len(outside)}. "
+                self.note(f"Показателей за пределами диапазона хотя бы одной выборки: {len(outside)}. "
                           "Сверьте значения и единицы с источником. Диапазон выборки не задаёт медицинскую норму.")
             if flagged:
-                self.note("Требуют сверки с источником: " + ", ".join(map(field_name, flagged)) + ".")
+                self.note("Сверьте с источником: " + ", ".join(map(field_name, flagged)) + ".")
         if any(count < total for _, _, count, total in answers):
             self.story.extend([Spacer(1, 6), self.p("Неполный профиль. Число заполненных полей и устойчивость "
                                                   "ответа не гарантируют точность прогноза.", 10, BLUE, True)])
@@ -258,7 +259,8 @@ class Report:
         self.section(s, "Что повлияло на прогноз")
         self.note("Плюс повышает начальную оценку модели, минус снижает. Здесь до пяти крупнейших вкладов "
                   "по величине. Длина полосы сравнивает их внутри одной модели. Вклады не доказывают причинную связь.")
-        for name, _, exp, used, _ in explanations(s):
+        details = list(explanations(s))
+        for name, _, exp, used, _ in details:
             self.title(name)
             scale = "баллы SOFA" if exp["label"] is None else (
                 f"внутренняя оценка для класса {exp['label']} до перевода в вероятность, не проценты")
@@ -278,7 +280,7 @@ class Report:
                 rows.append([self.p(field_name(key)+status, 9), bar, self.p(signed, 10, color, True)])
             if rows:
                 self.story.append(self.table(rows, [WIDTH-240, 162, 78], padding=4))
-        if not any(explanations(s)):
+        if not details:
             self.note("В сохранённом расчёте нет данных о вкладах показателей.")
         self.title("Качество исходных данных")
         self.note("Диапазоны описывают выборку исследования и не задают медицинские нормы.")
@@ -310,8 +312,8 @@ class Report:
         previous = parent["snapshot"]["input"]["values"] if parent else {}
         keys = dict.fromkeys([*data, *previous])
         if parent:
-            self.note("Сначала показаны изменённые строки. Единицы указаны рядом со значениями.")
-        self.note("Пустые поля отмечены как пропуски. Там, где единица не сохранена, значение приведено как в профиле.")
+            self.note("Изменённые строки выделены синим и приведены первыми.")
+        self.note("Пропуск означает отсутствие значения. Единицы указаны там, где они сохранены в расчёте.")
         headings = ["Показатель", "Было", "Сценарий"] if parent else ["Показатель", "Значение"]
         rows = [[self.p(v, 9, BLUE, True) for v in headings]]
 
