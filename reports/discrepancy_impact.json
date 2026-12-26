@@ -1,0 +1,342 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "folds": 5,
+  "grouped": {
+    "sepsis": {
+      "baseline": [
+        2.473169,
+        2.436537,
+        2.33398
+      ],
+      "omit_mchc": [
+        2.402657,
+        2.378662,
+        2.328191
+      ]
+    },
+    "peritonitis": {
+      "baseline": [
+        2.643152,
+        2.912419,
+        2.634225
+      ],
+      "omit_disputed_codes": [
+        3.315516,
+        3.383452,
+        3.288133
+      ],
+      "omit_cd4": [
+        2.643152,
+        2.912419,
+        2.634225
+      ]
+    },
+    "ihd": {
+      "baseline": [
+        0.24,
+        0.352941,
+        0.235294
+      ],
+      "mask_scale_conflict": [
+        0.333333,
+        0.363636,
+        0.218182
+      ],
+      "reviewed_ihd": [
+        0.333333,
+        0.363636,
+        0.218182
+      ]
+    },
+    "il2_postcovid": {
+      "baseline": [
+        0.457885,
+        0.424675,
+        0.426694
+      ],
+      "add_age": [
+        0.531738,
+        0.424675,
+        0.426694
+      ]
+    }
+  },
+  "frozen": {
+    "sepsis": {
+      "rows": 55,
+      "catboost": {
+        "negative_mch": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_unverified_sex_repeat": {
+          "changed": 45,
+          "mean": 0.084472,
+          "max": 0.469469
+        },
+        "stress_wrong_scale": {
+          "changed": 45,
+          "mean": 0.044155,
+          "max": 0.288656
+        }
+      },
+      "experimental": {
+        "negative_mch": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_unverified_sex_repeat": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "stress_wrong_scale": {
+          "changed": 48,
+          "mean": 0.113447,
+          "max": 0.390625
+        }
+      }
+    },
+    "peritonitis": {
+      "rows": 50,
+      "catboost": {
+        "invalid_percent": {
+          "changed": 1,
+          "mean": 0.000984,
+          "max": 0.049198
+        },
+        "omit_disputed_codes": {
+          "changed": 50,
+          "mean": 0.461091,
+          "max": 3.280597
+        },
+        "omit_Причина перитонита": {
+          "changed": 49,
+          "mean": 0.205398,
+          "max": 0.590938
+        },
+        "omit_Сопутствующая патология": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_Продолжительность заболевания до госпитализации": {
+          "changed": 44,
+          "mean": 0.259651,
+          "max": 2.915771
+        },
+        "omit_SIRS": {
+          "changed": 48,
+          "mean": 1.018187,
+          "max": 2.822212
+        },
+        "omit_MIP": {
+          "changed": 48,
+          "mean": 0.217536,
+          "max": 0.734879
+        },
+        "omit_Степень тяжести": {
+          "changed": 48,
+          "mean": 0.2394,
+          "max": 1.020119
+        },
+        "omit_Количество операций": {
+          "changed": 41,
+          "mean": 0.177985,
+          "max": 3.171623
+        },
+        "omit_cd4": {
+          "changed": 37,
+          "mean": 0.016454,
+          "max": 0.241752
+        }
+      },
+      "experimental": {
+        "invalid_percent": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_disputed_codes": {
+          "changed": 50,
+          "mean": 2.276264,
+          "max": 10.406484
+        },
+        "omit_Причина перитонита": {
+          "changed": 50,
+          "mean": 2.029708,
+          "max": 10.406484
+        },
+        "omit_Сопутствующая патология": {
+          "changed": 6,
+          "mean": 0.238717,
+          "max": 1.989305
+        },
+        "omit_Продолжительность заболевания до госпитализации": {
+          "changed": 30,
+          "mean": 0.9408,
+          "max": 6.289165
+        },
+        "omit_SIRS": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_MIP": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_Степень тяжести": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_Количество операций": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "omit_cd4": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "ihd": {
+      "rows": 101,
+      "catboost": {
+        "mask_scale_conflict": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        },
+        "stress_rescale_flagged": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        },
+        "stress_wrong_scale": {
+          "changed": 67,
+          "mean": 0.051069,
+          "max": 1.149583,
+          "flips": 0
+        },
+        "mask_discordant_hct": {
+          "changed": 5,
+          "mean": 0.008209,
+          "max": 0.340929,
+          "flips": 0
+        },
+        "stress_sex_case": {
+          "changed": 21,
+          "mean": 0.044393,
+          "max": 0.856261,
+          "flips": 0
+        },
+        "repair_pq": {
+          "changed": 1,
+          "mean": 0.006534,
+          "max": 0.659971,
+          "flips": 0
+        },
+        "reviewed_ihd": {
+          "changed": 1,
+          "mean": 0.006534,
+          "max": 0.659971,
+          "flips": 0
+        }
+      },
+      "experimental": {
+        "mask_scale_conflict": {
+          "changed": 2,
+          "mean": 0.173824,
+          "max": 11.036819,
+          "flips": 0
+        },
+        "stress_rescale_flagged": {
+          "changed": 2,
+          "mean": 0.165785,
+          "max": 10.491529,
+          "flips": 0
+        },
+        "stress_wrong_scale": {
+          "changed": 100,
+          "mean": 7.10934,
+          "max": 15.050039,
+          "flips": 6
+        },
+        "mask_discordant_hct": {
+          "changed": 4,
+          "mean": 0.189788,
+          "max": 15.596311,
+          "flips": 0
+        },
+        "repair_pq": {
+          "changed": 1,
+          "mean": 0.012435,
+          "max": 1.255978,
+          "flips": 0
+        },
+        "reviewed_ihd": {
+          "changed": 3,
+          "mean": 0.18626,
+          "max": 11.036819,
+          "flips": 0
+        }
+      }
+    },
+    "il2_postcovid": {
+      "rows": 59,
+      "catboost": {
+        "omit_sex": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        },
+        "omit_age": {
+          "changed": 30,
+          "mean": 7.262714,
+          "max": 19.65688,
+          "flips": 3
+        },
+        "omit_unnamed": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        }
+      },
+      "experimental": {
+        "omit_sex": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        },
+        "omit_age": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        },
+        "omit_unnamed": {
+          "changed": 0,
+          "mean": 0.0,
+          "max": 0.0,
+          "flips": 0
+        }
+      }
+    }
+  }
+}
