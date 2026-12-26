@@ -14,16 +14,19 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from src.synthetic import VARIANTS, read_example
 from auth_service import verify_password, hash_password
+from .sensitivity import sweep
 from .domain import ROOT, NAMES, Problem, schema, identity, normalize, calculate, utcnow
 from .models import Input, Login, ScenarioInput, ScenarioSave, DraftWrite, ImportText, ImportSelection, ProfileUpdate, CohortName
 from .storage import Store
-from . import models as dto
+from . import models as dto, versions
 from .importing import MAX_BYTES, parse_text, parse_file, preview
 from .exporting import export
 
 log = logging.getLogger("immunorisk.web")
 COOKIE = "immunorisk_session"
+
 
 
 def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
@@ -109,7 +112,7 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
                 except Problem:
                     m = None
                 meta = json.loads((artifacts / cohort / "meta.json").read_text(encoding="utf-8"))
-                result.append({"cohort": cohort, "display_name": name, "task": meta["task"], "target_col": meta["target_col"], "feature_count": len(s["features"]), "available": m is not None, "model_id": m["id"] if m else None, "contract_hash": s["contract_hash"]})
+                result.append({"versions": versions.resolve(cohort, m, s)[0], "cohort": cohort, "display_name": name, "task": meta["task"], "target_col": meta["target_col"], "feature_count": len(s["features"]), "available": m is not None, "model_id": m["id"] if m else None, "contract_hash": s["contract_hash"]})
             except Problem:
                 continue
         return result
@@ -121,12 +124,17 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
     @app.get("/api/v1/examples", response_model=list[dto.Example])
     def examples(cohort: CohortName):
         s = schema(cohort, artifacts)
-        known = {f["name"] for f in s["features"]}
+        meta = {"features": [f["name"] for f in s["features"]],
+                "cat_features": [f["name"] for f in s["features"] if f["type"] == "categorical"]}
         result = []
-        for variant in ("minimal", "extended"):
-            source = json.loads((ROOT / "demo_cases" / f"{cohort}_{variant}.json").read_text(encoding="utf-8"))
+        for variant in VARIANTS:
+            try:
+                values = read_example(ROOT / "demo_cases", cohort, variant, meta)
+            except ValueError as exc:
+                log.warning("%s", exc)
+                continue
             result.append({"id": f"{cohort}-{variant}", "synthetic": True, "title": "Синтетический пример · " + ("основной" if variant=="minimal" else "расширенный"), "variant": variant,
-                           "input": {"cohort": cohort, "case_id": f"DEMO-{cohort.upper()}-{variant.upper()}", "contract_hash": s["contract_hash"], "revision": 0, "reference": {"sofa": None}, "values": {k:v for k,v in source.items() if k in known}}})
+                           "input": {"cohort": cohort, "case_id": f"DEMO-{cohort.upper()}-{variant.upper()}", "contract_hash": s["contract_hash"], "revision": 0, "reference": {"sofa": None}, "values": values}})
         return result
 
     @app.post("/api/v1/auth/demo", response_model=dto.Session)
@@ -206,13 +214,22 @@ def create_app(runtime=None, artifacts=None, users_file=None, frontend=None):
     def get_analysis(identifier: str, s: SessionDep):
         return store.get(s[0], "analysis", identifier)
 
+    @app.post("/api/v1/analyses/{identifier}/sensitivity", response_model=dto.Sweep)
+    def sensitivity(identifier: str, data: dto.SweepRequest, s: SessionDep):
+        return sweep(store.get(s[0], "analysis", identifier)["snapshot"], data, artifacts)
+
     @app.post("/api/v1/analyses/{identifier}/scenarios/preview", response_model=dto.ScenarioPreview)
     def scenario(identifier: str, data: ScenarioInput, s: SessionDep):
         parent = store.get(s[0], "analysis", identifier)
         original = parent["snapshot"]
         if data.input.cohort != original["input"]["cohort"] or data.input.case_id != original["input"]["case_id"]:
             raise Problem(409, "scenario_mismatch", "Сценарий должен относиться к тому же кейсу и направлению.")
+        if (data.input.model_mode != original["input"].get("model_mode", "original")
+                or data.input.shared_only != original["input"].get("shared_only", False)):
+            raise Problem(409, "model_changed", "Для сценария сохраните исходный режим расчёта.")
         snapshot = calculate(data.input, artifacts, original["model"])
+        if snapshot.get("experiment", {}).get("id") != original.get("experiment", {}).get("id"):
+            raise Problem(409, "model_changed", "Экспериментальная модель изменилась. Создайте новый анализ.")
         keys = set(original["input"]["values"]) | set(snapshot["input"]["values"])
         changed = sorted(k for k in keys if original["input"]["values"].get(k) != snapshot["input"]["values"].get(k))
         expires = datetime.now(timezone.utc)+timedelta(minutes=30)

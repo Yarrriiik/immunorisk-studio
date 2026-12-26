@@ -1,0 +1,1424 @@
+﻿Модель;Позиция;Название в схеме;Тип;Демопрофиль;Статус;Единица;Подсказка
+sepsis;1;Возраст;numeric;8 и 24;Указана;лет;Возраст · от 0 · Дублирует «age» в обучающей таблице
+sepsis;2;Шкала Глазго;numeric;8 и 24;Указана;баллы;целое число · от 3 до 15
+sepsis;3;HGB Гемоглобин;numeric;8 и 24;Не подтверждена;;от 0
+sepsis;4;HCT Гематокрит;numeric;8 и 24;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
+sepsis;5;MCV Средний объем эритроцитов;numeric;8 и 24;Не подтверждена;;от 0
+sepsis;6;MCH Среднее содержание гемоглобина в эритр.;numeric;8 и 24;Не подтверждена;;от 0
+sepsis;7;MCHC Средняя концентрация гемоглобина в эритр.;numeric;8 и 24;Не подтверждена;;от 0 · В таблицах встречаются разные масштабы MCHC. Сверьте единицу с бланком
+sepsis;8;RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.;numeric;8 и 24;Не подтверждена;;
+sepsis;9;PLT Тромбоциты;numeric;24;Не подтверждена;;от 0
+sepsis;10;PDW Индекс распределения по объему тромбоцитов;numeric;24;Не подтверждена;;
+sepsis;11;MPV Средний объем тромбоцитов;numeric;24;Не подтверждена;;
+sepsis;12;P-LCR Крупные тромбоциты;numeric;24;Не подтверждена;;
+sepsis;13;PCT Тромбокрит;numeric;24;Не подтверждена;;
+sepsis;14;Нейтрофилы;numeric;24;Не подтверждена;;
+sepsis;15;Лимфоциты;numeric;24;Не подтверждена;;
+sepsis;16;Моноциты;numeric;24;Не подтверждена;;
+sepsis;17;Эозинофилы;numeric;24;Не подтверждена;;
+sepsis;18;Базофилы;numeric;24;Не подтверждена;;
+sepsis;19;АЛТ;numeric;24;Не подтверждена;;
+sepsis;20;АСТ;numeric;24;Не подтверждена;;
+sepsis;21;Мочевина;numeric;24;Не подтверждена;;
+sepsis;22;Креатинин;numeric;24;Не подтверждена;;
+sepsis;23;Глюкоза;numeric;24;Не подтверждена;;
+sepsis;24;Общий белок;numeric;24;Не подтверждена;;
+sepsis;25;С-реактивный белок (СРБ);numeric;;Не подтверждена;;
+sepsis;26;Калий;numeric;;Не подтверждена;;
+sepsis;27;Натрий;numeric;;Не подтверждена;;
+sepsis;28;Хлор;numeric;;Не подтверждена;;
+sepsis;29;Скорость оседания эритроцитов;numeric;;Не подтверждена;;
+sepsis;30;МНО;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+sepsis;31;Фибриноген;numeric;;Не подтверждена;;
+sepsis;32;АЧТВ;numeric;;Не подтверждена;;
+sepsis;33;Амилаза;numeric;;Не подтверждена;;
+sepsis;34;Билирубин общий;numeric;;Не подтверждена;;
+sepsis;35;Пол.1;numeric;;Числовой код;;Код из исходной таблицы · целое число · Встречается расхождение с полем «Пол». Сверьте код с исходной записью
+sepsis;36;Возраст.1;numeric;;Указана;лет;Возраст · от 0
+sepsis;37;Шкала Глазго.1;numeric;;Указана;баллы;целое число · от 3 до 15
+sepsis;38;WBC Лейкоциты;numeric;;Не подтверждена;;от 0
+sepsis;39;RBC Эритроциты;numeric;;Не подтверждена;;
+sepsis;40;HGB Гемоглобин.1;numeric;;Не подтверждена;;от 0
+sepsis;41;HCT Гематокрит.1;numeric;;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
+sepsis;42;MCV Средний объем эритроцитов.1;numeric;;Не подтверждена;;от 0
+sepsis;43;MCH Среднее содержание гемоглобина в эритр..1;numeric;;Не подтверждена;;от 0
+sepsis;44;MCHC Средняя концентрация гемоглобина в эритр..1;numeric;;Не подтверждена;;от 0 · В таблицах встречаются разные масштабы MCHC. Сверьте единицу с бланком
+sepsis;45;RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн..1;numeric;;Не подтверждена;;
+sepsis;46;PLT Тромбоциты.1;numeric;;Не подтверждена;;от 0
+sepsis;47;PDW Индекс распределения по объему тромбоцитов.1;numeric;;Не подтверждена;;
+sepsis;48;MPV Средний объем тромбоцитов.1;numeric;;Не подтверждена;;
+sepsis;49;P-LCR Крупные тромбоциты.1;numeric;;Не подтверждена;;
+sepsis;50;PCT Тромбокрит.1;numeric;;Не подтверждена;;
+sepsis;51;Нейтрофилы.1;numeric;;Не подтверждена;;
+sepsis;52;Лимфоциты.1;numeric;;Не подтверждена;;
+sepsis;53;Моноциты.1;numeric;;Не подтверждена;;
+sepsis;54;Эозинофилы.1;numeric;;Не подтверждена;;
+sepsis;55;Базофилы.1;numeric;;Не подтверждена;;
+sepsis;56;АЛТ.1;numeric;;Не подтверждена;;
+sepsis;57;АСТ.1;numeric;;Не подтверждена;;
+sepsis;58;Мочевина.1;numeric;;Не подтверждена;;
+sepsis;59;Креатинин.1;numeric;;Не подтверждена;;
+sepsis;60;Глюкоза.1;numeric;;Не подтверждена;;
+sepsis;61;Общий белок.1;numeric;;Не подтверждена;;
+sepsis;62;С-реактивный белок (СРБ).1;numeric;;Не подтверждена;;
+sepsis;63;Калий.1;numeric;;Не подтверждена;;
+sepsis;64;Натрий.1;numeric;;Не подтверждена;;
+sepsis;65;Хлор.1;numeric;;Не подтверждена;;
+sepsis;66;Скорость оседания эритроцитов.1;numeric;;Не подтверждена;;
+sepsis;67;МНО.1;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+sepsis;68;Фибриноген.1;numeric;;Не подтверждена;;
+sepsis;69;АЧТВ.1;numeric;;Не подтверждена;;
+sepsis;70;Амилаза.1;numeric;;Не подтверждена;;
+sepsis;71;Билирубин общий.1;numeric;;Не подтверждена;;
+sepsis;72;age;numeric;;Указана;лет;Возраст · от 0 · Дублирует «Возраст» в обучающей таблице
+sepsis;73;sex;categorical;;Категория;;Как в таблице обучения — мужской или женский · Дублирует «Пол» в обучающей таблице
+sepsis;74;Пол;categorical;;Категория;;Как в таблице обучения — мужской или женский · Дублирует «sex» в обучающей таблице
+peritonitis;1;Количество санаций на момент исследования;numeric;8 и 24;Указана;шт.;целое число · от 0
+peritonitis;2;Сопутствующая патология;numeric;8 и 24;Числовой код;;Двоичный код · целое число · от 0 до 1 · Коды в легенде и таблице расходятся. Сверьте с исходной записью
+peritonitis;3;Продолжительность заболевания до госпитализации;numeric;8 и 24;Не подтверждена;;от 0 · В таблице встречаются значения вне шкалы легенды
+peritonitis;4;Причина перитонита;numeric;8 и 24;Числовой код;;Код из исходной таблицы · целое число · В таблице есть коды за пределами легенды
+peritonitis;5;Продолжительность пребывания в РО (сут.);numeric;8 и 24;Указана;сут.;от 0
+peritonitis;6;Продолжительность ИВЛ (Ч.);numeric;8 и 24;Указана;ч;от 0
+peritonitis;7;Продолжительность пребывания в ХО (сут.);numeric;8 и 24;Указана;сут.;от 0
+peritonitis;8;Продолжительность лечения в ЦРБ;numeric;8 и 24;Не подтверждена;;от 0 · В таблице встречаются значения вне шкалы легенды
+peritonitis;9;продолжительность пребывания в РО (сут.) ЦРБ;numeric;24;Указана;сут.;от 0
+peritonitis;10;продолж-ть ИВЛ (Ч.) ЦРБ;numeric;24;Указана;ч;от 0
+peritonitis;11;продол-ть пребыв. в ХО (сут.) ЦРБ;numeric;24;Указана;сут.;от 0
+peritonitis;12;Количество операций;numeric;24;Указана;шт.;целое число · от 0 · В таблице указано количество. Не заменяйте его номером группы из легенды
+peritonitis;13;SIRS;numeric;24;Не подтверждена;;Значение 0 в легенде не описано
+peritonitis;14;MIP;numeric;24;Не подтверждена;;В таблице есть значения вне трёх степеней легенды
+peritonitis;15;ИБП;numeric;24;Не подтверждена;;
+peritonitis;16;Возбудитель;numeric;24;Числовой код;;Код из исходной таблицы · целое число · По легенде 0 — исследование не проводилось. Остальные коды сверяйте с записью
+peritonitis;17;Степень тяжести;numeric;24;Числовой код;;Код из исходной таблицы · целое число · Код 0 в легенде не описан
+peritonitis;18;ИД течение;numeric;24;Числовой код;;Код из исходной таблицы · целое число · По легенде 1 — транзиторное, 2 — стойкое
+peritonitis;19;ИД этиология;numeric;24;Числовой код;;Код из исходной таблицы · целое число · По легенде 1 — врождённая, 2 — индуцированная, 3 — спонтанная
+peritonitis;20;Лейкоциты;numeric;24;Не подтверждена;;от 0
+peritonitis;21;СОЭ;numeric;24;Не подтверждена;;
+peritonitis;22;пал/яд %;numeric;24;Указана;%;В процентах · от 0 до 100
+peritonitis;23;пал/яд;numeric;24;Не подтверждена;;
+peritonitis;24;сегм/ яд %;numeric;24;Указана;%;В процентах · от 0 до 100
+peritonitis;25;сегм/ яд;numeric;;Не подтверждена;;
+peritonitis;26;Нейтрофилы, абс;numeric;;Не подтверждена;;
+peritonitis;27;баз. %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;28;баз.;numeric;;Не подтверждена;;
+peritonitis;29;эоз. %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;30;эоз.;numeric;;Не подтверждена;;
+peritonitis;31;мон. %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;32;мон.;numeric;;Не подтверждена;;
+peritonitis;33;лимф. %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;34;лимф.;numeric;;Не подтверждена;;
+peritonitis;35;IgA;numeric;;Не подтверждена;;
+peritonitis;36;IgG;numeric;;Не подтверждена;;
+peritonitis;37;IgM;numeric;;Не подтверждена;;
+peritonitis;38;IgE;numeric;;Не подтверждена;;
+peritonitis;39;Hu IL-6;numeric;;Не подтверждена;;
+peritonitis;40;Hu IL-8;numeric;;Не подтверждена;;
+peritonitis;41;Hu IL-10;numeric;;Не подтверждена;;
+peritonitis;42;Hu TNF-a;numeric;;Не подтверждена;;
+peritonitis;43;CD3+CD25+;numeric;;Не подтверждена;;
+peritonitis;44;CD3+CD4+CD127Low+CD25High+CD62l+;numeric;;Не подтверждена;;
+peritonitis;45;CD3+CD4+CD62l+;numeric;;Не подтверждена;;
+peritonitis;46;CD3+CD4+CD25+;numeric;;Не подтверждена;;
+peritonitis;47;CD3+;numeric;;Указана;%;По формуле первого блока таблицы · от 0 до 100
+peritonitis;48;CD3+CD62l+;numeric;;Не подтверждена;;
+peritonitis;49;CD3+CD4+CD127Low+CD25High+;numeric;;Не подтверждена;;
+peritonitis;50;CD3+CD4+;numeric;;Указана;%;В исходной таблице встречаются две базы расчёта. Сверьте с бланком · от 0 до 100
+peritonitis;51;CD3+CD4+abs;numeric;;Не подтверждена;;
+peritonitis;52;NeutCD62L+;numeric;;Не подтверждена;;
+peritonitis;53;MonoCD62L+;numeric;;Не подтверждена;;
+peritonitis;54;CD19+;numeric;;Не подтверждена;;
+peritonitis;55;CD19+CD27+CD23+;numeric;;Не подтверждена;;
+peritonitis;56;CD19+CD27-CD23+;numeric;;Не подтверждена;;
+peritonitis;57;CD19+CD5+CD23+;numeric;;Не подтверждена;;
+peritonitis;58;CD19+CD5-CD23+;numeric;;Не подтверждена;;
+peritonitis;59;CD19+CD27-;numeric;;Не подтверждена;;
+peritonitis;60;CD19+CD27+;numeric;;Не подтверждена;;
+peritonitis;61;CD27-/CD27+;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;62;CD19+CD5+;numeric;;Не подтверждена;;
+peritonitis;63;CD19+CD5-;numeric;;Не подтверждена;;
+peritonitis;64;CD5-/CD5+;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;65;CD19+CD23+;numeric;;Не подтверждена;;
+peritonitis;66;CD3+CD56+CD16-CD11b-;numeric;;Не подтверждена;;
+peritonitis;67;CD3+CD56+CD16-CD11b+;numeric;;Не подтверждена;;
+peritonitis;68;CD3+CD56-CD16+;numeric;;Не подтверждена;;
+peritonitis;69;CD3+CD56+CD16+;numeric;;Не подтверждена;;
+peritonitis;70;CD3+CD56+CD16+CD11b+;numeric;;Не подтверждена;;
+peritonitis;71;CD3+CD56-CD16+CD11b+;numeric;;Не подтверждена;;
+peritonitis;72;CD3+CD56+CD16-CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;73;CD3+CD56+CD16-;numeric;;Не подтверждена;;
+peritonitis;74;CD16+CD56+CD11b+;numeric;;Не подтверждена;;
+peritonitis;75;CD16+CD56-CD11b+;numeric;;Не подтверждена;;
+peritonitis;76;CD16-CD56+CD11b+;numeric;;Не подтверждена;;
+peritonitis;77;CD16+CD56+;numeric;;Не подтверждена;;
+peritonitis;78;CD16+CD56-;numeric;;Не подтверждена;;
+peritonitis;79;CD16-CD56+;numeric;;Не подтверждена;;
+peritonitis;80;CD3+CD8+CD16+CD56+;numeric;;Не подтверждена;;
+peritonitis;81;CD3+CD8+CD16+CD56-;numeric;;Не подтверждена;;
+peritonitis;82;CD3+CD8+CD16-CD56+;numeric;;Не подтверждена;;
+peritonitis;83;CD3+CD8+CD11b+;numeric;;Не подтверждена;;
+peritonitis;84;CD3+CD8+;numeric;;Не подтверждена;;
+peritonitis;85;CD3+CD8+CD16+;numeric;;Не подтверждена;;
+peritonitis;86;CD16/56+CD28+;numeric;;Не подтверждена;;
+peritonitis;87;CD3+CD16/56+CD28+;numeric;;Не подтверждена;;
+peritonitis;88;CD16/56+CD57+;numeric;;Не подтверждена;;
+peritonitis;89;CD3+CD16/56+CD57+;numeric;;Не подтверждена;;
+peritonitis;90;CD3+CD28+;numeric;;Не подтверждена;;
+peritonitis;91;CD3+CD57+;numeric;;Не подтверждена;;
+peritonitis;92;CD16/56+;numeric;;Не подтверждена;;
+peritonitis;93;CD3+CD16/56+;numeric;;Не подтверждена;;
+peritonitis;94;MON=CD14+CD16+;numeric;;Не подтверждена;;
+peritonitis;95;MON=HLA-DR+;numeric;;Не подтверждена;;
+peritonitis;96;MON=CD14+CD16-;numeric;;Не подтверждена;;
+peritonitis;97;MON=14Low+CD16+;numeric;;Не подтверждена;;
+peritonitis;98;CD3+_CD62L;numeric;;Не подтверждена;;
+peritonitis;99;Treg_CD62L;numeric;;Не подтверждена;;
+peritonitis;100;CD4+CD62L;numeric;;Не подтверждена;;
+peritonitis;101;CD19+CD23;numeric;;Не подтверждена;;
+peritonitis;102;Наивные В-лимфоциты_CD23;numeric;;Не подтверждена;;
+peritonitis;103;В-памяти_CD23;numeric;;Не подтверждена;;
+peritonitis;104;B1-клетки_CD23;numeric;;Не подтверждена;;
+peritonitis;105;CD3+_CD57;numeric;;Не подтверждена;;
+peritonitis;106;NKT_CD57;numeric;;Не подтверждена;;
+peritonitis;107;NK_CD57;numeric;;Не подтверждена;;
+peritonitis;108;CD3+_CD28;numeric;;Не подтверждена;;
+peritonitis;109;NKT_CD28;numeric;;Не подтверждена;;
+peritonitis;110;NK_CD28;numeric;;Не подтверждена;;
+peritonitis;111;Neutrophil_CD62L+;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
+peritonitis;112;Neutrophil_CD62L+_abs1;numeric;;Не подтверждена;;
+peritonitis;113;Neutrophil_CD23+;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
+peritonitis;114;Neutrophil_CD23+_abs1;numeric;;Не подтверждена;;
+peritonitis;115;Neu_CD11b+CD16Low, %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;116;Neu_CD11b+CD16Low;numeric;;Не подтверждена;;
+peritonitis;117;Neu_CD11b+CD16High, %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;118;Neu_CD11b+CD16High;numeric;;Не подтверждена;;
+peritonitis;119;Neu_CD57+, %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;120;Neu_CD57+;numeric;;Не подтверждена;;
+peritonitis;121;Neu_CD28+, %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;122;Neu_CD28+;numeric;;Не подтверждена;;
+peritonitis;123;Neu_HLA-DR+, %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;124;Neu_HLA-DR+, abs;numeric;;Не подтверждена;;
+peritonitis;125;Neu_HLA-DR+;numeric;;Не подтверждена;;
+peritonitis;126;fag_neutr%;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;127;fag_neutr;numeric;;Не подтверждена;;
+peritonitis;128;fag_mo%;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;129;fag_mo;numeric;;Не подтверждена;;
+peritonitis;130;fag_neut_hi %;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;131;fag_neut_hi;numeric;;Не подтверждена;;
+peritonitis;132;fag_neut_low%;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;133;fag_neut_low;numeric;;Не подтверждена;;
+peritonitis;134;fag_mon_hi%;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;135;fag_mon_hi;numeric;;Не подтверждена;;
+peritonitis;136;fag_mon_low%;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;137;fag_mon_low;numeric;;Не подтверждена;;
+peritonitis;138;Tсп Люм;numeric;;Не подтверждена;;
+peritonitis;139;Iсп Люм;numeric;;Не подтверждена;;
+peritonitis;140;Sсп Люм;numeric;;Не подтверждена;;
+peritonitis;141;Tинд Люм;numeric;;Не подтверждена;;
+peritonitis;142;Iинд Люм;numeric;;Не подтверждена;;
+peritonitis;143;Sинд Люм;numeric;;Не подтверждена;;
+peritonitis;144;ИА Люм;numeric;;Не подтверждена;;
+peritonitis;145;Tсп Люц;numeric;;Не подтверждена;;
+peritonitis;146;Iсп Люц;numeric;;Не подтверждена;;
+peritonitis;147;Sсп Люц;numeric;;Не подтверждена;;
+peritonitis;148;Tинд Люц;numeric;;Не подтверждена;;
+peritonitis;149;Iинд Люц;numeric;;Не подтверждена;;
+peritonitis;150;Sинд Люц;numeric;;Не подтверждена;;
+peritonitis;151;ИА Люц;numeric;;Не подтверждена;;
+peritonitis;152;Лейкоциты.1;numeric;;Не подтверждена;;
+peritonitis;153;СОЭ.1;numeric;;Не подтверждена;;
+peritonitis;154;юные %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;155;пал/яд %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;156;пал/яд.1;numeric;;Не подтверждена;;
+peritonitis;157;сегм/ яд %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;158;сегм/ яд.1;numeric;;Не подтверждена;;
+peritonitis;159;Neutrophil_abs_2;numeric;;Не подтверждена;;
+peritonitis;160;баз. %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;161;баз..1;numeric;;Не подтверждена;;
+peritonitis;162;эоз. %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;163;эоз..1;numeric;;Не подтверждена;;
+peritonitis;164;мон. %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;165;мон..1;numeric;;Не подтверждена;;
+peritonitis;166;лимф. %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;167;лимф..1;numeric;;Не подтверждена;;
+peritonitis;168;IgA.1;numeric;;Не подтверждена;;
+peritonitis;169;IgG.1;numeric;;Не подтверждена;;
+peritonitis;170;IgM.1;numeric;;Не подтверждена;;
+peritonitis;171;Hu IL-6.1;numeric;;Не подтверждена;;
+peritonitis;172;Hu IL-8.1;numeric;;Не подтверждена;;
+peritonitis;173;Hu IL-10.1;numeric;;Не подтверждена;;
+peritonitis;174;Hu TNF-a.1;numeric;;Не подтверждена;;
+peritonitis;175;CD3+CD25+.1;numeric;;Не подтверждена;;
+peritonitis;176;CD3+CD4+CD127Low+CD25High+CD62l+.1;numeric;;Не подтверждена;;
+peritonitis;177;CD3+CD4+CD62l+.1;numeric;;Не подтверждена;;
+peritonitis;178;CD3+CD4+CD25+.1;numeric;;Не подтверждена;;
+peritonitis;179;CD3+.1;numeric;;Не подтверждена;;
+peritonitis;180;CD3+CD62l+.1;numeric;;Не подтверждена;;
+peritonitis;181;CD3+CD4+CD127Low+CD25High+.1;numeric;;Не подтверждена;;
+peritonitis;182;CD3+CD4+.1;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+peritonitis;183;NeutCD62L+.1;numeric;;Не подтверждена;;
+peritonitis;184;MonoCD62L+.1;numeric;;Не подтверждена;;
+peritonitis;185;CD19+.1;numeric;;Не подтверждена;;
+peritonitis;186;CD19+CD38+.1;numeric;;Не подтверждена;;
+peritonitis;187;CD19+CD27+CD23+.1;numeric;;Не подтверждена;;
+peritonitis;188;CD19+CD27-CD23+.1;numeric;;Не подтверждена;;
+peritonitis;189;CD19+CD5+CD23+.1;numeric;;Не подтверждена;;
+peritonitis;190;CD19+CD5-CD23+.1;numeric;;Не подтверждена;;
+peritonitis;191;CD19+CD27-.1;numeric;;Не подтверждена;;
+peritonitis;192;CD19+CD27+.1;numeric;;Не подтверждена;;
+peritonitis;193;CD27-/CD27+.1;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;194;CD19+CD27+CD38+.1;numeric;;Не подтверждена;;
+peritonitis;195;CD19+CD27-CD38+.1;numeric;;Не подтверждена;;
+peritonitis;196;CD19+CD5+.1;numeric;;Не подтверждена;;
+peritonitis;197;CD19+CD5-.1;numeric;;Не подтверждена;;
+peritonitis;198;CD5-/CD5+.1;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;199;CD19+CD5+CD38+.1;numeric;;Не подтверждена;;
+peritonitis;200;CD19+CD5-CD38+.1;numeric;;Не подтверждена;;
+peritonitis;201;CD19+CD23+.1;numeric;;Не подтверждена;;
+peritonitis;202;CD3+CD56+CD16-CD11b-.1;numeric;;Не подтверждена;;
+peritonitis;203;CD3+CD56+CD16-CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;204;CD3+CD56-CD16+.1;numeric;;Не подтверждена;;
+peritonitis;205;CD3+CD56+CD16+.1;numeric;;Не подтверждена;;
+peritonitis;206;CD3+CD56+CD16+CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;207;CD3+CD56-CD16+CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;208;CD3+CD56+CD16-CD11b+.3;numeric;;Не подтверждена;;
+peritonitis;209;CD3+CD56+CD16-.1;numeric;;Не подтверждена;;
+peritonitis;210;CD16+CD56+CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;211;CD16+CD56-CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;212;CD16-CD56+CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;213;CD16+CD56+.1;numeric;;Не подтверждена;;
+peritonitis;214;CD16+CD56-.1;numeric;;Не подтверждена;;
+peritonitis;215;CD16-CD56+.1;numeric;;Не подтверждена;;
+peritonitis;216;CD3+CD8+CD16+CD56+.1;numeric;;Не подтверждена;;
+peritonitis;217;CD3+CD8+CD16+CD56-.1;numeric;;Не подтверждена;;
+peritonitis;218;CD3+CD8+CD16-CD56+.1;numeric;;Не подтверждена;;
+peritonitis;219;CD3+CD8+CD11b+.1;numeric;;Не подтверждена;;
+peritonitis;220;CD3+CD8+.1;numeric;;Не подтверждена;;
+peritonitis;221;CD3+CD8+CD16+.1;numeric;;Не подтверждена;;
+peritonitis;222;CD16/56+CD28+.1;numeric;;Не подтверждена;;
+peritonitis;223;CD3+CD16/56+CD28+.1;numeric;;Не подтверждена;;
+peritonitis;224;CD16/56+CD57+.1;numeric;;Не подтверждена;;
+peritonitis;225;CD3+CD16/56+CD57+.1;numeric;;Не подтверждена;;
+peritonitis;226;CD3+CD28+.1;numeric;;Не подтверждена;;
+peritonitis;227;CD3+CD57+.1;numeric;;Не подтверждена;;
+peritonitis;228;CD16/56+.1;numeric;;Не подтверждена;;
+peritonitis;229;CD3+CD16/56+.1;numeric;;Не подтверждена;;
+peritonitis;230;MON=CD14+CD16+.1;numeric;;Не подтверждена;;
+peritonitis;231;MON=HLA-DR+.1;numeric;;Не подтверждена;;
+peritonitis;232;MON=CD14+CD16-.1;numeric;;Не подтверждена;;
+peritonitis;233;MON=14Low+CD16+.1;numeric;;Не подтверждена;;
+peritonitis;234;CD14-CD64+.1;numeric;;Не подтверждена;;
+peritonitis;235;CD3+_CD62L.1;numeric;;Не подтверждена;;
+peritonitis;236;Treg_CD62L.1;numeric;;Не подтверждена;;
+peritonitis;237;CD4+CD62L.1;numeric;;Не подтверждена;;
+peritonitis;238;CD19+CD23.1;numeric;;Не подтверждена;;
+peritonitis;239;Наивные В-лимфоциты_CD23.1;numeric;;Не подтверждена;;
+peritonitis;240;В-памяти_CD23.1;numeric;;Не подтверждена;;
+peritonitis;241;B1-клетки_CD23.1;numeric;;Не подтверждена;;
+peritonitis;242;CD3+_CD57.1;numeric;;Не подтверждена;;
+peritonitis;243;NKT_CD57.1;numeric;;Не подтверждена;;
+peritonitis;244;NK_CD57.1;numeric;;Не подтверждена;;
+peritonitis;245;CD3+_CD28.1;numeric;;Не подтверждена;;
+peritonitis;246;NKT_CD28.1;numeric;;Не подтверждена;;
+peritonitis;247;NK_CD28.1;numeric;;Не подтверждена;;
+peritonitis;248;Neutrophil_CD62L+.1;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
+peritonitis;249;Neutrop62L+_abs;numeric;;Не подтверждена;;
+peritonitis;250;Neutrophil_CD23+.1;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
+peritonitis;251;Neutrophil_CD23+_abs2;numeric;;Не подтверждена;;
+peritonitis;252;Neu_CD11b+CD16Low, %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;253;Neu_CD11b+CD16Low.1;numeric;;Не подтверждена;;
+peritonitis;254;Neu_CD11b+CD16High, %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;255;Neu_CD11b+CD16High.1;numeric;;Не подтверждена;;
+peritonitis;256;Neu_CD57+, %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;257;Neu_CD57+.1;numeric;;Не подтверждена;;
+peritonitis;258;Neu_CD28+, %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;259;Neu_CD28+.1;numeric;;Не подтверждена;;
+peritonitis;260;Neu_HLA-DR+, %.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;261;Neu_HLA-DR+, abs2;numeric;;Не подтверждена;;
+peritonitis;262;Neu_HLA-DR+.1;numeric;;Не подтверждена;;
+peritonitis;263;Лимф=CD64+,%.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;264;Лимф=CD64+.1;numeric;;Не подтверждена;;
+peritonitis;265;Neu=CD64+,%.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;266;Neu=CD64+.1;numeric;;Не подтверждена;;
+peritonitis;267;Neu=HLA-DR+CD64+,%.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;268;Neu=CD64+CD16High,%.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;269;Mon=CD64+,%.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;270;Mon=CD64+.1;numeric;;Не подтверждена;;
+peritonitis;271;Mon=CD14Low+CD16+CD64+,%.1;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;272;Tсп Люм.1;numeric;;Не подтверждена;;
+peritonitis;273;Iсп Люм.1;numeric;;Не подтверждена;;
+peritonitis;274;Sсп Люм.1;numeric;;Не подтверждена;;
+peritonitis;275;Tинд Люм.1;numeric;;Не подтверждена;;
+peritonitis;276;Iинд Люм.1;numeric;;Не подтверждена;;
+peritonitis;277;Sинд Люм.1;numeric;;Не подтверждена;;
+peritonitis;278;ИА Люм.1;numeric;;Не подтверждена;;
+peritonitis;279;Tсп Люц.1;numeric;;Не подтверждена;;
+peritonitis;280;Iсп Люц.1;numeric;;Не подтверждена;;
+peritonitis;281;Sсп Люц.1;numeric;;Не подтверждена;;
+peritonitis;282;Tинд Люц.1;numeric;;Не подтверждена;;
+peritonitis;283;Iинд Люц.1;numeric;;Не подтверждена;;
+peritonitis;284;Sинд Люц.1;numeric;;Не подтверждена;;
+peritonitis;285;ИА Люц.1;numeric;;Не подтверждена;;
+peritonitis;286;Лейкоциты.2;numeric;;Не подтверждена;;
+peritonitis;287;СОЭ.2;numeric;;Не подтверждена;;
+peritonitis;288;пал/яд %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;289;пал/яд.2;numeric;;Не подтверждена;;
+peritonitis;290;сегм/ яд %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;291;сегм/ яд.2;numeric;;Не подтверждена;;
+peritonitis;292;Neutrophil_abs;numeric;;Не подтверждена;;
+peritonitis;293;баз. %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;294;баз..2;numeric;;Не подтверждена;;
+peritonitis;295;эоз. %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;296;эоз..2;numeric;;Не подтверждена;;
+peritonitis;297;мон. %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;298;мон..2;numeric;;Не подтверждена;;
+peritonitis;299;лимф. %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;300;лимф..2;numeric;;Не подтверждена;;
+peritonitis;301;IgA.2;numeric;;Не подтверждена;;
+peritonitis;302;IgG.2;numeric;;Не подтверждена;;
+peritonitis;303;IgM.2;numeric;;Не подтверждена;;
+peritonitis;304;CD3+CD25+.2;numeric;;Не подтверждена;;
+peritonitis;305;CD3+CD4+CD127Low+CD25High+CD62l+.2;numeric;;Не подтверждена;;
+peritonitis;306;CD3+CD4+CD62l+.2;numeric;;Не подтверждена;;
+peritonitis;307;CD3+CD4+CD25+.2;numeric;;Не подтверждена;;
+peritonitis;308;CD3+.2;numeric;;Не подтверждена;;
+peritonitis;309;CD3+CD62l+.2;numeric;;Не подтверждена;;
+peritonitis;310;CD3+CD4+CD127Low+CD25High+.2;numeric;;Не подтверждена;;
+peritonitis;311;CD3+CD4+.2;numeric;;Не подтверждена;;
+peritonitis;312;NeutCD62L+.2;numeric;;Не подтверждена;;
+peritonitis;313;MonoCD62L+.2;numeric;;Не подтверждена;;
+peritonitis;314;CD19+.2;numeric;;Не подтверждена;;
+peritonitis;315;CD19+CD27+CD23+.2;numeric;;Не подтверждена;;
+peritonitis;316;CD19+CD27-CD23+.2;numeric;;Не подтверждена;;
+peritonitis;317;CD19+CD5+CD23+.2;numeric;;Не подтверждена;;
+peritonitis;318;CD19+CD5-CD23+.2;numeric;;Не подтверждена;;
+peritonitis;319;CD19+CD27-.2;numeric;;Не подтверждена;;
+peritonitis;320;CD19+CD27+.2;numeric;;Не подтверждена;;
+peritonitis;321;CD27-/CD27+.2;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;322;CD19+CD5+.2;numeric;;Не подтверждена;;
+peritonitis;323;CD19+CD5-.2;numeric;;Не подтверждена;;
+peritonitis;324;CD5-/CD5+.2;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;325;CD19+CD23+.2;numeric;;Не подтверждена;;
+peritonitis;326;CD3+CD56+CD16-CD11b-.2;numeric;;Не подтверждена;;
+peritonitis;327;CD3+CD56+CD16-CD11b+.4;numeric;;Не подтверждена;;
+peritonitis;328;CD3+CD56-CD16+.2;numeric;;Не подтверждена;;
+peritonitis;329;CD3+CD56+CD16+.2;numeric;;Не подтверждена;;
+peritonitis;330;CD3+CD56+CD16+CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;331;CD3+CD56-CD16+CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;332;CD3+CD56+CD16-CD11b+.5;numeric;;Не подтверждена;;
+peritonitis;333;CD3+CD56+CD16-.2;numeric;;Не подтверждена;;
+peritonitis;334;CD16+CD56+CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;335;CD16+CD56-CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;336;CD16-CD56+CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;337;CD16+CD56+.2;numeric;;Не подтверждена;;
+peritonitis;338;CD16+CD56-.2;numeric;;Не подтверждена;;
+peritonitis;339;CD16-CD56+.2;numeric;;Не подтверждена;;
+peritonitis;340;CD3+CD8+CD16+CD56+.2;numeric;;Не подтверждена;;
+peritonitis;341;CD3+CD8+CD16+CD56-.2;numeric;;Не подтверждена;;
+peritonitis;342;CD3+CD8+CD16-CD56+.2;numeric;;Не подтверждена;;
+peritonitis;343;CD3+CD8+CD11b+.2;numeric;;Не подтверждена;;
+peritonitis;344;CD3+CD8+.2;numeric;;Не подтверждена;;
+peritonitis;345;CD3+CD8+CD16+.2;numeric;;Не подтверждена;;
+peritonitis;346;CD16/56+CD28+.2;numeric;;Не подтверждена;;
+peritonitis;347;CD3+CD16/56+CD28+.2;numeric;;Не подтверждена;;
+peritonitis;348;CD16/56+CD57+.2;numeric;;Не подтверждена;;
+peritonitis;349;CD3+CD16/56+CD57+.2;numeric;;Не подтверждена;;
+peritonitis;350;CD3+CD28+.2;numeric;;Не подтверждена;;
+peritonitis;351;CD3+CD57+.2;numeric;;Не подтверждена;;
+peritonitis;352;CD16/56+.2;numeric;;Не подтверждена;;
+peritonitis;353;CD3+CD16/56+.2;numeric;;Не подтверждена;;
+peritonitis;354;MON=CD14+CD16+.2;numeric;;Не подтверждена;;
+peritonitis;355;MON=HLA-DR+.2;numeric;;Не подтверждена;;
+peritonitis;356;MON=CD14+CD16-.2;numeric;;Не подтверждена;;
+peritonitis;357;MON=14Low+CD16+.2;numeric;;Не подтверждена;;
+peritonitis;358;CD3+_CD62L.2;numeric;;Не подтверждена;;
+peritonitis;359;Treg_CD62L.2;numeric;;Не подтверждена;;
+peritonitis;360;CD4+CD62L.2;numeric;;Не подтверждена;;
+peritonitis;361;CD3+_CD57.2;numeric;;Не подтверждена;;
+peritonitis;362;NKT_CD57.2;numeric;;Не подтверждена;;
+peritonitis;363;NK_CD57.2;numeric;;Не подтверждена;;
+peritonitis;364;CD3+_CD28.2;numeric;;Не подтверждена;;
+peritonitis;365;NKT_CD28.2;numeric;;Не подтверждена;;
+peritonitis;366;NK_CD28.2;numeric;;Не подтверждена;;
+peritonitis;367;Neutrophil_CD62L+.2;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
+peritonitis;368;Neutrophil_CD62L+_abs3;numeric;;Не подтверждена;;
+peritonitis;369;Neu_CD11b+CD16Low, %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;370;Neu_CD11b+CD16Low.2;numeric;;Не подтверждена;;
+peritonitis;371;Neu_CD11b+CD16High, %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;372;Neu_CD11b+CD16High.2;numeric;;Не подтверждена;;
+peritonitis;373;Neu_CD57+, %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;374;Neu_CD57+.2;numeric;;Не подтверждена;;
+peritonitis;375;Neu_CD28+, %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;376;Neu_CD28+.2;numeric;;Не подтверждена;;
+peritonitis;377;Neu_HLA-DR+, %.2;numeric;;Указана;%;В процентах · от 0 до 100
+peritonitis;378;Neu_HLA-DR+, abs.1;numeric;;Не подтверждена;;
+peritonitis;379;Neu_HLA-DR+.2;numeric;;Не подтверждена;;
+peritonitis;380;CD3+CD25+.3;numeric;;Не подтверждена;;
+peritonitis;381;CD3+CD4+CD127Low+CD25High+CD62l+.3;numeric;;Не подтверждена;;
+peritonitis;382;CD3+CD4+CD62l+.3;numeric;;Не подтверждена;;
+peritonitis;383;CD3+CD4+CD25+.3;numeric;;Не подтверждена;;
+peritonitis;384;CD3+.3;numeric;;Не подтверждена;;
+peritonitis;385;CD3+CD62l+.3;numeric;;Не подтверждена;;
+peritonitis;386;CD3+CD4+CD127Low+CD25High+.3;numeric;;Не подтверждена;;
+peritonitis;387;CD3+CD4+.3;numeric;;Не подтверждена;;
+peritonitis;388;NeutCD62L+.3;numeric;;Не подтверждена;;
+peritonitis;389;CD19+.3;numeric;;Не подтверждена;;
+peritonitis;390;CD19+CD27-.3;numeric;;Не подтверждена;;
+peritonitis;391;CD19+CD27+.3;numeric;;Не подтверждена;;
+peritonitis;392;CD27-/CD27+.3;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;393;CD19+CD5+.3;numeric;;Не подтверждена;;
+peritonitis;394;CD19+CD5-.3;numeric;;Не подтверждена;;
+peritonitis;395;CD5-/CD5+.3;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
+peritonitis;396;CD3+CD56+CD16-CD11b-.3;numeric;;Не подтверждена;;
+peritonitis;397;CD3+CD56+CD16-CD11b+.6;numeric;;Не подтверждена;;
+peritonitis;398;CD3+CD56-CD16+.3;numeric;;Не подтверждена;;
+peritonitis;399;CD3+CD56+CD16+.3;numeric;;Не подтверждена;;
+peritonitis;400;CD3+CD56+CD16-.3;numeric;;Не подтверждена;;
+peritonitis;401;CD16+CD56+CD11b+.3;numeric;;Не подтверждена;;
+peritonitis;402;CD16+CD56-CD11b+.3;numeric;;Не подтверждена;;
+peritonitis;403;CD16-CD56+CD11b+.3;numeric;;Не подтверждена;;
+peritonitis;404;CD16+CD56+.3;numeric;;Не подтверждена;;
+peritonitis;405;CD16+CD56-.3;numeric;;Не подтверждена;;
+peritonitis;406;CD16-CD56+.3;numeric;;Не подтверждена;;
+peritonitis;407;CD3+CD8+.3;numeric;;Не подтверждена;;
+peritonitis;408;CD16/56+CD28+.3;numeric;;Не подтверждена;;
+peritonitis;409;CD3+CD16/56+CD28+.3;numeric;;Не подтверждена;;
+peritonitis;410;CD16/56+CD57+.3;numeric;;Не подтверждена;;
+peritonitis;411;CD3+CD16/56+CD57+.3;numeric;;Не подтверждена;;
+peritonitis;412;CD3+CD28+.3;numeric;;Не подтверждена;;
+peritonitis;413;CD3+CD57+.3;numeric;;Не подтверждена;;
+peritonitis;414;CD16/56+.3;numeric;;Не подтверждена;;
+peritonitis;415;CD3+CD16/56+.3;numeric;;Не подтверждена;;
+peritonitis;416;MON=CD14+CD16+.3;numeric;;Не подтверждена;;
+peritonitis;417;MON=HLA-DR+.3;numeric;;Не подтверждена;;
+peritonitis;418;MON=CD14+CD16-.3;numeric;;Не подтверждена;;
+peritonitis;419;MON=14Low+CD16+.3;numeric;;Не подтверждена;;
+peritonitis;420;sex;categorical;;Категория;;По легенде и таблице обучения 1.0 — мужской, 2.0 — женский · Дублирует «Пол» в обучающей таблице
+peritonitis;421;Пол;categorical;;Категория;;По легенде и таблице обучения 1.0 — мужской, 2.0 — женский · Дублирует «sex» в обучающей таблице
+ihd;1;возраст;numeric;8 и 24;Указана;лет;Возраст · от 0 · Дублирует «age» в обучающей таблице
+ihd;2;Агр. Чувствит Арах. (0.5 мМ);numeric;8 и 24;Не подтверждена;;
+ihd;3;Агр. Чувствит Арах.+АСК;numeric;8 и 24;Не подтверждена;;
+ihd;4;Агрегация коллаген (2 мкг/мл);numeric;8 и 24;Не подтверждена;;
+ihd;5;Агрегация АДФ (5 мкМ);numeric;8 и 24;Не подтверждена;;
+ihd;6;Агрегация адреналин (10мкМ);numeric;8 и 24;Не подтверждена;;
+ihd;7;Гемостаз АЧТВ;numeric;8 и 24;Не подтверждена;;
+ihd;8;Гемостаз МНО;numeric;8 и 24;Указана;безразм.;Введите отношение без пересчёта в проценты
+ihd;9;Гемостаз Фибриноген;numeric;24;Не подтверждена;;
+ihd;10;ОАК лейкоциты;numeric;24;Не подтверждена;;от 0
+ihd;11;ОАК эритроциты;numeric;24;Не подтверждена;;от 0
+ihd;12;гемоглобин;numeric;24;Не подтверждена;;от 0
+ihd;13;гематокрит;numeric;24;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
+ihd;14;MCV;numeric;24;Не подтверждена;;
+ihd;15;MCH;numeric;24;Не подтверждена;;
+ihd;16;MCHC;numeric;24;Не подтверждена;;В таблицах встречаются разные масштабы MCHC. Сверьте единицу с бланком
+ihd;17;тромбоциты;numeric;24;Не подтверждена;;от 0
+ihd;18;нейтрофилы;numeric;24;Не подтверждена;;
+ihd;19;лимфоциты;numeric;24;Не подтверждена;;
+ihd;20;моноциты;numeric;24;Не подтверждена;;
+ihd;21;эозинофилы;numeric;24;Не подтверждена;;
+ihd;22;базофилы;numeric;24;Не подтверждена;;
+ihd;23;СОЭ;numeric;24;Не подтверждена;;
+ihd;24;БАК креатинин;numeric;24;Не подтверждена;;
+ihd;25;БАК мочевина;numeric;;Не подтверждена;;
+ihd;26;АСТ;numeric;;Не подтверждена;;
+ihd;27;АЛТ;numeric;;Не подтверждена;;
+ihd;28;ХС общий;numeric;;Не подтверждена;;
+ihd;29;Общий белок;numeric;;Не подтверждена;;
+ihd;30;ЛПНП;numeric;;Не подтверждена;;
+ihd;31;ЛПВП;numeric;;Не подтверждена;;
+ihd;32;ТГ;numeric;;Не подтверждена;;
+ihd;33;глюкоза;numeric;;Не подтверждена;;
+ihd;34;калий;numeric;;Не подтверждена;;
+ihd;35;натрий;numeric;;Не подтверждена;;
+ihd;36;хлор;numeric;;Не подтверждена;;
+ihd;37;АКШ кол-во шунтов,общее;numeric;;Указана;шт.;целое число · от 0
+ihd;38;кол-во вен шунт (в);numeric;;Указана;шт.;целое число · от 0
+ihd;39;кол-во артер шунт (а);numeric;;Указана;шт.;целое число · от 0
+ihd;40;кол-во мамм (м);numeric;;Указана;шт.;целое число · от 0
+ihd;41;Время ИК, мин;numeric;;Указана;мин;от 0
+ihd;42;На работающем сердце;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;43;Время ОА;numeric;;Не подтверждена;;от 0
+ihd;44;ФВ до операции;numeric;;Не подтверждена;;
+ihd;45;Курение;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;46;Индекс пачка/лет;numeric;;Указана;пачка-лет;от 0
+ihd;47;Артериальная гипертония;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;48;СД;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;49;Наличие ожирения;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;50;I степень ожирения;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;51;II степень ожирения;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;52;III степень ожирения;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;53;Рост;numeric;;Не подтверждена;;от 0
+ihd;54;Вес;numeric;;Не подтверждена;;от 0
+ihd;55;ТИМ шеи;numeric;;Не подтверждена;;
+ihd;56;ЧСС уд./мин;numeric;;Указана;уд./мин;от 0
+ihd;57;Электрическая ось сердца отклонена;numeric;;Не подтверждена;;
+ihd;58;P= мс;numeric;;Указана;мс;от 0
+ihd;59;Интервал PQ мс.;numeric;;Указана;мс;от 0
+ihd;60;QRS мс.;numeric;;Указана;мс;от 0
+ihd;61;Интервал QT мс.;numeric;;Указана;мс;от 0
+ihd;62;Возраст старше 75 лет;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;63;Мультифокальный атеросклероз;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;64;Значимые стеноз БЦА;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;65;Значимые стенозы магистральных артерий НК;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;66;ОНМК в анамнезе;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;67;ПИКС;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;68;Наличие стенокардии;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;69;II фк;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;70;III фк;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;71;IV фк;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;72;Наличие СН;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;73;II фк.1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;74;III фк.1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;75;Стадия СН: I-0, IIA-1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1 · 0 — стадия I, 1 — стадия IIA
+ihd;76;Количество пораженных КА;numeric;;Указана;шт.;целое число · от 0
+ihd;77;Ант Ca;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;78;иАПФ;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;79;сартаны;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;80;ИПП;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;81;Кетонал;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;82;Кетопрофен;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;83;Диклофенак;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;84;Нимесулид;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;85;Трамадол;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;86;анальгин;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;87;инсулин;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;88;сахаросниж;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;89;кордарон;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;90;дней отмены аспирина;numeric;;Указана;дни;от 0
+ihd;91;аспирин;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;92;клопидогрел;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;93;ДДАТ (АСК+клопидогрел);numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;94;НОАК;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;95;варфарин;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;96;Neut+tromb %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;97;Neut+tromb_1;numeric;;Не подтверждена;;
+ihd;98;Mon+Tromb%_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;99;Mon+Tromb_1;numeric;;Не подтверждена;;
+ihd;100;Tromb+Tromb%_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;101;Tromb+Tromb_1;numeric;;Не подтверждена;;
+ihd;102;Tromb CD62P+%_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;103;Tromb CD62P+_1;numeric;;Не подтверждена;;
+ihd;104;Neut+Tromb CD62P%_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;105;Neut+Tromb CD62P_1;numeric;;Не подтверждена;;
+ihd;106;Mon+Tromb CD62P+ %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;107;Mon+Tromb CD62P+_1;numeric;;Не подтверждена;;
+ihd;108;Tromb+Tromb CD62P+ %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;109;Tromb+Tromb CD62P+_1;numeric;;Не подтверждена;;
+ihd;110;CD14+CD16- %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;111;CD14+CD16+ %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;112;CD14lowCD16+ %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;113;CD14+CD16-+Tromb %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;114;CD14+CD16-+Tromb_1;numeric;;Не подтверждена;;
+ihd;115;CD14+CD16+ + Tromb %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;116;CD14+CD16+ + Tromb_1;numeric;;Не подтверждена;;
+ihd;117;CD14lowCD16+ +Tromb %_1;numeric;;Указана;%;В процентах · от 0 до 100
+ihd;118;CD14lowCD16+ +Tromb_1;numeric;;Не подтверждена;;
+ihd;119;СРБ1, мг/л;numeric;;Указана;мг/л;от 0
+ihd;120;СРБ2;numeric;;Не подтверждена;;
+ihd;121;Экспрессия SELP 1 точка;numeric;;Не подтверждена;;
+ihd;122;Агр. Чувствит Арах. (0.5 мМ).1;numeric;;Не подтверждена;;
+ihd;123;Агр. Чувствит Арах.+АСК.1;numeric;;Не подтверждена;;
+ihd;124;ОАК лейкоциты.1;numeric;;Не подтверждена;;
+ihd;125;ОАК эритроциты.1;numeric;;Не подтверждена;;
+ihd;126;гемоглобин.1;numeric;;Не подтверждена;;
+ihd;127;гематокрит.1;numeric;;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
+ihd;128;MCV.1;numeric;;Не подтверждена;;
+ihd;129;MCH.1;numeric;;Не подтверждена;;
+ihd;130;MCHC.1;numeric;;Не подтверждена;;В таблицах встречаются разные масштабы MCHC. Сверьте единицу с бланком
+ihd;131;тромбоциты.1;numeric;;Не подтверждена;;
+ihd;132;нейтрофилы.1;numeric;;Не подтверждена;;
+ihd;133;лимфоциты.1;numeric;;Не подтверждена;;
+ihd;134;моноциты.1;numeric;;Не подтверждена;;
+ihd;135;эозинофилы.1;numeric;;Не подтверждена;;
+ihd;136;базофилы.1;numeric;;Не подтверждена;;
+ihd;137;БАК креатинин.1;numeric;;Не подтверждена;;
+ihd;138;БАК мочевина.1;numeric;;Не подтверждена;;
+ihd;139;АСТ.1;numeric;;Не подтверждена;;
+ihd;140;АЛТ.1;numeric;;Не подтверждена;;
+ihd;141;Общий белок.1;numeric;;Не подтверждена;;
+ihd;142;Агр. Чувствит Арах. (0.5 мМ).2;numeric;;Не подтверждена;;
+ihd;143;Агр. Чувствит Арах.+АСК.2;numeric;;Не подтверждена;;
+ihd;144;ОАК лейкоциты.2;numeric;;Не подтверждена;;
+ihd;145;ОАК эритроциты.2;numeric;;Не подтверждена;;
+ihd;146;гемоглобин.2;numeric;;Не подтверждена;;
+ihd;147;гематокрит.2;numeric;;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
+ihd;148;MCV.2;numeric;;Не подтверждена;;
+ihd;149;MCH.2;numeric;;Не подтверждена;;
+ihd;150;MCHC.2;numeric;;Не подтверждена;;В таблицах встречаются разные масштабы MCHC. Сверьте единицу с бланком
+ihd;151;тромбоциты.2;numeric;;Не подтверждена;;
+ihd;152;нейтрофилы.2;numeric;;Не подтверждена;;
+ihd;153;лимфоциты.2;numeric;;Не подтверждена;;
+ihd;154;моноциты.2;numeric;;Не подтверждена;;
+ihd;155;эозинофилы.2;numeric;;Не подтверждена;;
+ihd;156;базофилы.2;numeric;;Не подтверждена;;
+ihd;157;СОЭ.1;numeric;;Не подтверждена;;
+ihd;158;креатинин;numeric;;Не подтверждена;;
+ihd;159;мочевина;numeric;;Не подтверждена;;
+ihd;160;АСТ.2;numeric;;Не подтверждена;;
+ihd;161;АЛТ.2;numeric;;Не подтверждена;;
+ihd;162;Общий белок.2;numeric;;Не подтверждена;;
+ihd;163;калий.1;numeric;;Не подтверждена;;
+ihd;164;натрий.1;numeric;;Не подтверждена;;
+ihd;165;хлор.1;numeric;;Не подтверждена;;
+ihd;166;age;numeric;;Указана;лет;Возраст · от 0 · Дублирует «возраст» в обучающей таблице
+ihd;167;sex;categorical;;Категория;;Как в таблице обучения — Мужской или Женский
+il2_postcovid;1;лет;numeric;8 и 24;Указана;лет;Возраст · от 0
+il2_postcovid;2;Общие лейкоциты;numeric;8 и 24;Не подтверждена;;от 0
+il2_postcovid;3;Гранулоциты;numeric;8 и 24;Указана;%;Доля от числа лейкоцитов · от 0 до 100
+il2_postcovid;4;Гранулоциты абс.;numeric;8 и 24;Не подтверждена;;
+il2_postcovid;5;Нейтрофилы пал/яд, %;numeric;8 и 24;Указана;%;В процентах · от 0 до 100
+il2_postcovid;6;Нейтрофилы пал/яд, абс;numeric;8 и 24;Не подтверждена;;
+il2_postcovid;7;Нейтрофилы сегм/яд, %;numeric;8 и 24;Указана;%;В процентах · от 0 до 100
+il2_postcovid;8;Нейтрофилы сегм/яд, абс;numeric;8 и 24;Не подтверждена;;
+il2_postcovid;9;Базофилы, %;numeric;24;Указана;%;В процентах · от 0 до 100
+il2_postcovid;10;Базофилы, абс;numeric;24;Не подтверждена;;
+il2_postcovid;11;Эозинофилы, %;numeric;24;Указана;%;В процентах · от 0 до 100
+il2_postcovid;12;Эозинофилы, абс;numeric;24;Не подтверждена;;
+il2_postcovid;13;Моноциты, %;numeric;24;Указана;%;В процентах · от 0 до 100
+il2_postcovid;14;Моноциты, абс;numeric;24;Не подтверждена;;
+il2_postcovid;15;Лимфоциты, %;numeric;24;Указана;%;В процентах · от 0 до 100
+il2_postcovid;16;Лимфоциты, абс;numeric;24;Не подтверждена;;
+il2_postcovid;17;ЛИИ;numeric;24;Не подтверждена;;
+il2_postcovid;18;CD3+;numeric;24;Не подтверждена;;
+il2_postcovid;19;Th;numeric;24;Не подтверждена;;
+il2_postcovid;20;CD3+CD4-(Tcyt);numeric;24;Не подтверждена;;
+il2_postcovid;21;T-reg;numeric;24;Не подтверждена;;
+il2_postcovid;22;Expres T-reg_CD62L;numeric;24;Не подтверждена;;
+il2_postcovid;23;T-regCD62L;numeric;24;Не подтверждена;;
+il2_postcovid;24;CD3+CD45R0-;numeric;24;Не подтверждена;;
+il2_postcovid;25;CD3+CD45R0+;numeric;;Не подтверждена;;
+il2_postcovid;26;Expres CD3+_CD25;numeric;;Не подтверждена;;
+il2_postcovid;27;CD3+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;28;CD3+CD45R+CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;29;CD3+CD45R+CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;30;CD3+CD45R0-CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;31;CD3+CD45R-CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;32;CD3+CD4+CD45R0+CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;33;CD3+CD4+CD45R0+CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;34;CD3+CD4+CD45R0-CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;35;CD3+CD4+CD45R0-CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;36;CD3+CD4-CD45R0+CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;37;CD3+CD4-CD45R0+CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;38;CD3+CD4-CD45R0-CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;39;CD3+CD4-CD45R0-CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;40;T-reg CD45R0+CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;41;T-reg CD45R0+CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;42;T-reg CD45R0-CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;43;T-reg CD45R0-CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;44;Expres CD3+CD4+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;45;CD3+CD4+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;46;Expres CD3+CD4-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;47;CD3+CD4-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;48;Expres CD3+CD45R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;49;CD3+CD45R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;50;Expres CD3+CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;51;CD3+CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;52;Expres CD3+CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;53;CD3+CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;54;Expres CD3+CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;55;CD3+CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;56;Exp CD3+CD4+CD45R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;57;CD3+CD4+CD45R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;58;Exp CD3+CD4+CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;59;CD3+CD4+CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;60;Exp CD3+CD4+CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;61;CD3+CD4+CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;62;Exp CD3+CD4+CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;63;CD3+CD4+CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;64;Expres CD3+CD4-CD45R0+CD62-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;65;CD3+CD4-CD45R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;66;ExpresCD3+CD4-CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;67;CD3+CD4-CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;68;ExpresCD3+CD4-CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;69;CD3+CD4-CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;70;ExpresCD3+CD4-CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;71;CD3+CD4-CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;72;Expres Treg CD54R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;73;T-reg CD45R0+CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;74;Expres Treg CD54R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;75;T-reg CD45R0+CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;76;Expres Treg CD54R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;77;T-reg CD45R0-CD62L-CD25+;numeric;;Не подтверждена;;
+il2_postcovid;78;Expres Treg CD54R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;79;T-reg CD45R0-CD62L+CD25+;numeric;;Не подтверждена;;
+il2_postcovid;80;B-cells;numeric;;Не подтверждена;;
+il2_postcovid;81;CD19+CD5+;numeric;;Не подтверждена;;
+il2_postcovid;82;CD19+CD5-;numeric;;Не подтверждена;;
+il2_postcovid;83;CD19+CD27+;numeric;;Не подтверждена;;
+il2_postcovid;84;CD19+CD23+;numeric;;Не подтверждена;;
+il2_postcovid;85;ExpCD19+CD23+;numeric;;Не подтверждена;;
+il2_postcovid;86;CD19+CD5-.1;numeric;;Не подтверждена;;
+il2_postcovid;87;CD19+CD27-;numeric;;Не подтверждена;;
+il2_postcovid;88;CD19+CD5+CD23+;numeric;;Не подтверждена;;
+il2_postcovid;89;ExpCD19+CD5+CD23+;numeric;;Не подтверждена;;
+il2_postcovid;90;CD19+CD27+CD23+;numeric;;Не подтверждена;;
+il2_postcovid;91;ExpCD19+CD27+CD23+;numeric;;Не подтверждена;;
+il2_postcovid;92;CD19+CD27-CD23+;numeric;;Не подтверждена;;
+il2_postcovid;93;ExpCD19+CD27-CD23+;numeric;;Не подтверждена;;
+il2_postcovid;94;CD19+CD5-CD23+;numeric;;Не подтверждена;;
+il2_postcovid;95;ExpCD19+CD5-CD23+;numeric;;Не подтверждена;;
+il2_postcovid;96;B-cells CD5+27-;numeric;;Не подтверждена;;
+il2_postcovid;97;B-cells CD5+27+;numeric;;Не подтверждена;;
+il2_postcovid;98;B-cells CD5-27-;numeric;;Не подтверждена;;
+il2_postcovid;99;B-cells CD5-27+;numeric;;Не подтверждена;;
+il2_postcovid;100;B rannie-naiv;numeric;;Не подтверждена;;
+il2_postcovid;101;B aktiv-naiv;numeric;;Не подтверждена;;
+il2_postcovid;102;B pre GC;numeric;;Не подтверждена;;
+il2_postcovid;103;B GC;numeric;;Не подтверждена;;
+il2_postcovid;104;B rannie-memory;numeric;;Не подтверждена;;
+il2_postcovid;105;B pozdnie-memory;numeric;;Не подтверждена;;
+il2_postcovid;106;NK;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+il2_postcovid;107;NK_abs;numeric;;Не подтверждена;;
+il2_postcovid;108;NK 56+16-;numeric;;Не подтверждена;;
+il2_postcovid;109;NK 56+16+;numeric;;Не подтверждена;;
+il2_postcovid;110;NK 56dim16-;numeric;;Не подтверждена;;
+il2_postcovid;111;NK 56dim16+;numeric;;Не подтверждена;;
+il2_postcovid;112;NK 62L+57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;113;NK 62L+57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;114;NK 62L-57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;115;NK 62L-57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;116;NK 62L+57-;numeric;;Не подтверждена;;
+il2_postcovid;117;NK 62L+57+;numeric;;Не подтверждена;;
+il2_postcovid;118;NK 62L-57-;numeric;;Не подтверждена;;
+il2_postcovid;119;NK 62L-57+;numeric;;Не подтверждена;;
+il2_postcovid;120;NK 56+94- exp 94;numeric;;Не подтверждена;;
+il2_postcovid;121;NK 56+94+ exp 94;numeric;;Не подтверждена;;
+il2_postcovid;122;NK 56dim94- exp 94;numeric;;Не подтверждена;;
+il2_postcovid;123;NK 56dim94+ exp 94;numeric;;Не подтверждена;;
+il2_postcovid;124;NK 56+94-;numeric;;Не подтверждена;;
+il2_postcovid;125;NK 56+94+;numeric;;Не подтверждена;;
+il2_postcovid;126;NK 56dim94-;numeric;;Не подтверждена;;
+il2_postcovid;127;NK 56dim94+;numeric;;Не подтверждена;;
+il2_postcovid;128;NK CD57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;129;NK CD57- exp 57.1;numeric;;Не подтверждена;;
+il2_postcovid;130;NK CD57-;numeric;;Не подтверждена;;
+il2_postcovid;131;NK CD57+;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+il2_postcovid;132;NK CD57+ abs;numeric;;Не подтверждена;;
+il2_postcovid;133;NK 56+16- CD57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;134;NK 56+16- CD57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;135;NK 56+16- CD57-;numeric;;Не подтверждена;;
+il2_postcovid;136;NK 56+16- CD57+;numeric;;Не подтверждена;;
+il2_postcovid;137;NK 56+16+CD57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;138;NK 56+16+CD57+ exp 57.1;numeric;;Не подтверждена;;
+il2_postcovid;139;NK 56+16+ CD57-;numeric;;Не подтверждена;;
+il2_postcovid;140;NK 56+16+ CD57+;numeric;;Не подтверждена;;
+il2_postcovid;141;NK 56dim16- CD57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;142;NK 56dim16- CD57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;143;NK 56dim16- CD57-;numeric;;Не подтверждена;;
+il2_postcovid;144;NK 56dim16- CD57+;numeric;;Не подтверждена;;
+il2_postcovid;145;NK 56dim16+ CD57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;146;NK 56dim16+ CD57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;147;NK 56dim16+ CD57-;numeric;;Не подтверждена;;
+il2_postcovid;148;NK 56dim16+ CD57+;numeric;;Не подтверждена;;
+il2_postcovid;149;NK CD8- exp 8;numeric;;Не подтверждена;;
+il2_postcovid;150;NK CD8+ exp 8;numeric;;Не подтверждена;;
+il2_postcovid;151;NK CD8-;numeric;;Не подтверждена;;
+il2_postcovid;152;NK CD8+;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+il2_postcovid;153;NK CD8+ abs;numeric;;Не подтверждена;;
+il2_postcovid;154;NK 56+16- CD8- exp 8;numeric;;Не подтверждена;;
+il2_postcovid;155;NK 56+16- CD8+ exp 8;numeric;;Не подтверждена;;
+il2_postcovid;156;NK 56+16- CD8-;numeric;;Не подтверждена;;
+il2_postcovid;157;NK 56+16- CD8+;numeric;;Не подтверждена;;
+il2_postcovid;158;NK 56+16+ CD8- exp 8;numeric;;Не подтверждена;;
+il2_postcovid;159;NK 56+16+ CD8+ exp 8;numeric;;Не подтверждена;;
+il2_postcovid;160;NK 56+16+ CD8-;numeric;;Не подтверждена;;
+il2_postcovid;161;NK 56+16+ CD8+;numeric;;Не подтверждена;;
+il2_postcovid;162;NK 56dim16- CD8- exp 8;numeric;;Не подтверждена;;
+il2_postcovid;163;NK 56dim16- CD8+ exp 8;numeric;;Не подтверждена;;
+il2_postcovid;164;NK 56dim16- CD8-;numeric;;Не подтверждена;;
+il2_postcovid;165;NK 56dim16- CD8+;numeric;;Не подтверждена;;
+il2_postcovid;166;NK 56dim16+ CD8- exp 8;numeric;;Не подтверждена;;
+il2_postcovid;167;NK 56dim16+ CD8+ exp 8;numeric;;Не подтверждена;;
+il2_postcovid;168;NK 56dim16+ CD8-;numeric;;Не подтверждена;;
+il2_postcovid;169;NK 56dim16+ CD8+;numeric;;Не подтверждена;;
+il2_postcovid;170;Tcyt;numeric;;Не подтверждена;;
+il2_postcovid;171;Tcyt 57+62L- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;172;Tcyt 57+62L+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;173;Tcyt 57-62L- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;174;Tcyt 57-62L+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;175;Tcyt 57+62L-;numeric;;Не подтверждена;;
+il2_postcovid;176;Tcyt 57+62L+;numeric;;Не подтверждена;;
+il2_postcovid;177;Tcyt 57-62L-;numeric;;Не подтверждена;;
+il2_postcovid;178;Tcyt 57-62L+;numeric;;Не подтверждена;;
+il2_postcovid;179;Tcyt 57+94- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;180;Tcyt 57+94+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;181;Tcyt 57-94- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;182;Tcyt 57-94+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;183;Tcyt 57+94-;numeric;;Не подтверждена;;
+il2_postcovid;184;Tcyt 57+94+;numeric;;Не подтверждена;;
+il2_postcovid;185;Tcyt 57-94-;numeric;;Не подтверждена;;
+il2_postcovid;186;Tcyt 57-94+;numeric;;Не подтверждена;;
+il2_postcovid;187;Tcyt 57+56- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;188;Tcyt 57+56+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;189;Tcyt 57-56- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;190;Tcyt 57-56+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;191;Tcyt 57+56-;numeric;;Не подтверждена;;
+il2_postcovid;192;Tcyt 57+56+;numeric;;Не подтверждена;;
+il2_postcovid;193;Tcyt 57-56-;numeric;;Не подтверждена;;
+il2_postcovid;194;Tcyt 57-56+;numeric;;Не подтверждена;;
+il2_postcovid;195;NKT;numeric;;Не подтверждена;;
+il2_postcovid;196;NKT 62L+57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;197;NKT 62L+57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;198;NKT 62L-57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;199;NKT 62L-57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;200;NKT 62L+57-;numeric;;Не подтверждена;;
+il2_postcovid;201;NKT 62L+57+;numeric;;Не подтверждена;;
+il2_postcovid;202;NKT 62L-57-;numeric;;Не подтверждена;;
+il2_postcovid;203;NKT 62L-57+;numeric;;Не подтверждена;;
+il2_postcovid;204;NKT 94+57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;205;NKT 94+57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;206;NKT 94-57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;207;NKT 94-57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;208;NKT 94+57-;numeric;;Не подтверждена;;
+il2_postcovid;209;NKT 94+57+;numeric;;Не подтверждена;;
+il2_postcovid;210;NKT 94-57-;numeric;;Не подтверждена;;
+il2_postcovid;211;NKT 94-57+;numeric;;Не подтверждена;;
+il2_postcovid;212;NKT 8+57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;213;NKT 8+57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;214;NKT 8-57- exp 57;numeric;;Не подтверждена;;
+il2_postcovid;215;NKT 8-57+ exp 57;numeric;;Не подтверждена;;
+il2_postcovid;216;NKT 8+57-;numeric;;Не подтверждена;;
+il2_postcovid;217;NKT 8+57+;numeric;;Не подтверждена;;
+il2_postcovid;218;NKT 8-57-;numeric;;Не подтверждена;;
+il2_postcovid;219;NKT 8-57+;numeric;;Не подтверждена;;
+il2_postcovid;220;Tcyt.1;numeric;;Не подтверждена;;
+il2_postcovid;221;Tcyt 38-73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;222;Tcyt 38-73- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;223;Tcyt 38-73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;224;Tcyt 38-73+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;225;Tcyt 38++73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;226;Tcyt 38++73- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;227;Tcyt 38++73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;228;Tcyt 38++73+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;229;Tcyt 38++73-;numeric;;Не подтверждена;;
+il2_postcovid;230;Tcyt 38++73+;numeric;;Не подтверждена;;
+il2_postcovid;231;Tcyt 38+73-;numeric;;Не подтверждена;;
+il2_postcovid;232;Tcyt 38+73+;numeric;;Не подтверждена;;
+il2_postcovid;233;Tcyt 38-73-;numeric;;Не подтверждена;;
+il2_postcovid;234;Tcyt 38-73+;numeric;;Не подтверждена;;
+il2_postcovid;235;Tcyt 39+73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;236;Tcyt 39+73- exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;237;Tcyt 39+73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;238;Tcyt 39+73+ exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;239;Tcyt 39-73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;240;Tcyt 39-73- exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;241;Tcyt 39-73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;242;Tcyt 39-73+ exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;243;Tcyt 39+73-;numeric;;Не подтверждена;;
+il2_postcovid;244;Tcyt 39+73+;numeric;;Не подтверждена;;
+il2_postcovid;245;Tcyt 39-73-;numeric;;Не подтверждена;;
+il2_postcovid;246;Tcyt 39-73+;numeric;;Не подтверждена;;
+il2_postcovid;247;Th.1;numeric;;Не подтверждена;;
+il2_postcovid;248;Th 38-39- exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;249;Th 38-39- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;250;Th 38-39+ exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;251;Th 38-39+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;252;Th 38++39- exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;253;Th 38++39- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;254;Th 38++39+ exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;255;Th 38++39+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;256;Th 38++39-;numeric;;Не подтверждена;;
+il2_postcovid;257;Th 38++39+;numeric;;Не подтверждена;;
+il2_postcovid;258;Th 38+39-;numeric;;Не подтверждена;;
+il2_postcovid;259;Th 38+39+;numeric;;Не подтверждена;;
+il2_postcovid;260;Th 38-39-;numeric;;Не подтверждена;;
+il2_postcovid;261;Th 38-39+;numeric;;Не подтверждена;;
+il2_postcovid;262;Th 39+73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;263;Th 39+73- exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;264;Th 39+73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;265;Th 39+73+ exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;266;Th 39-73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;267;Th 39-73- exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;268;Th 39-73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;269;Th 39-73+ exp CD39;numeric;;Не подтверждена;;
+il2_postcovid;270;Th 39+73-;numeric;;Не подтверждена;;
+il2_postcovid;271;Th 39+73+;numeric;;Не подтверждена;;
+il2_postcovid;272;Th 39-73-;numeric;;Не подтверждена;;
+il2_postcovid;273;Th 39-73+;numeric;;Не подтверждена;;
+il2_postcovid;274;NK.1;numeric;;Не подтверждена;;
+il2_postcovid;275;NK 38+73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;276;NK 38+73- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;277;NK 38+73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;278;NK 38+73+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;279;NK 38-73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;280;NK 38-73- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;281;NK 38-73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;282;NK 38-73+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;283;NK 38+73-;numeric;;Не подтверждена;;
+il2_postcovid;284;NK 38+73+;numeric;;Не подтверждена;;
+il2_postcovid;285;NK 38-73-;numeric;;Не подтверждена;;
+il2_postcovid;286;NK 38-73+;numeric;;Не подтверждена;;
+il2_postcovid;287;NKT.1;numeric;;Не подтверждена;;
+il2_postcovid;288;NKT 38+73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;289;NKT 38+73- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;290;NKT 38+73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;291;NKT 38+73+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;292;NKT 38-73- exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;293;NKT 38-73- exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;294;NKT 38-73+ exp CD73;numeric;;Не подтверждена;;
+il2_postcovid;295;NKT 38-73+ exp CD38;numeric;;Не подтверждена;;
+il2_postcovid;296;NKT 38+73-;numeric;;Не подтверждена;;
+il2_postcovid;297;NKT 38+73+;numeric;;Не подтверждена;;
+il2_postcovid;298;NKT 38-73-;numeric;;Не подтверждена;;
+il2_postcovid;299;NKT 38-73+;numeric;;Не подтверждена;;
+il2_postcovid;300;CD3+.1;numeric;;Не подтверждена;;
+il2_postcovid;301;CD3+.2;numeric;;Не подтверждена;;
+il2_postcovid;302;T+B+NK;numeric;;Не подтверждена;;
+il2_postcovid;303;Monocytes;numeric;;Не подтверждена;;
+il2_postcovid;304;Ne;numeric;;Не подтверждена;;
+il2_postcovid;305;Mono CD14+CD16-;numeric;;Не подтверждена;;
+il2_postcovid;306;Mono CD14+CD16+;numeric;;Не подтверждена;;
+il2_postcovid;307;Mono CD14-CD16+;numeric;;Не подтверждена;;
+il2_postcovid;308;Mono CD64+;numeric;;Не подтверждена;;
+il2_postcovid;309;Expres Mono CD64+;numeric;;Не подтверждена;;
+il2_postcovid;310;Mono CD64-;numeric;;Не подтверждена;;
+il2_postcovid;311;Mono CD195+;numeric;;Не подтверждена;;
+il2_postcovid;312;Expres Mono CD195+;numeric;;Не подтверждена;;
+il2_postcovid;313;Mono CD195-;numeric;;Не подтверждена;;
+il2_postcovid;314;Mono CD184+;numeric;;Не подтверждена;;
+il2_postcovid;315;Expres Mono CD184+;numeric;;Не подтверждена;;
+il2_postcovid;316;Mono CD184-;numeric;;Не подтверждена;;
+il2_postcovid;317;Mono HLA-DR+;numeric;;Не подтверждена;;
+il2_postcovid;318;Expres Mono HLA-DR+;numeric;;Не подтверждена;;
+il2_postcovid;319;Mono HLA-DR-;numeric;;Не подтверждена;;
+il2_postcovid;320;Ne 64+;numeric;;Не подтверждена;;
+il2_postcovid;321;Expres Ne 64+;numeric;;Не подтверждена;;
+il2_postcovid;322;Ne 64-;numeric;;Не подтверждена;;
+il2_postcovid;323;Expres CD14+CD16-CD64+;numeric;;Не подтверждена;;
+il2_postcovid;324;CD14+CD16-CD64+;numeric;;Не подтверждена;;
+il2_postcovid;325;Expres CD14+CD16-CD64-;numeric;;Не подтверждена;;
+il2_postcovid;326;CD14+CD16-CD64-;numeric;;Не подтверждена;;
+il2_postcovid;327;Expres CD14+CD16-CD195+;numeric;;Не подтверждена;;
+il2_postcovid;328;CD14+CD16-CD195+;numeric;;Не подтверждена;;
+il2_postcovid;329;CD14+CD16-CD195-;numeric;;Не подтверждена;;
+il2_postcovid;330;Expres CD14+CD16-CD184+;numeric;;Не подтверждена;;
+il2_postcovid;331;CD14+CD16-CD184+;numeric;;Не подтверждена;;
+il2_postcovid;332;CD14+CD16-CD184-;numeric;;Не подтверждена;;
+il2_postcovid;333;Expres CD14+CD16-HLA-DR+;numeric;;Не подтверждена;;
+il2_postcovid;334;CD14+CD16-HLA-DR+;numeric;;Не подтверждена;;
+il2_postcovid;335;CD14+CD16-HLA-DR-;numeric;;Не подтверждена;;
+il2_postcovid;336;Expres CD14+CD16+CD64+;numeric;;Не подтверждена;;
+il2_postcovid;337;CD14+CD16+CD64+;numeric;;Не подтверждена;;
+il2_postcovid;338;CD14+CD16+CD64-;numeric;;Не подтверждена;;
+il2_postcovid;339;Expres CD14+CD16+CD195+;numeric;;Не подтверждена;;
+il2_postcovid;340;CD14+CD16+CD195+;numeric;;Не подтверждена;;
+il2_postcovid;341;CD14+CD16+CD195-;numeric;;Не подтверждена;;
+il2_postcovid;342;Expres CD14+CD16+CD184+;numeric;;Не подтверждена;;
+il2_postcovid;343;CD14+CD16+CD184+;numeric;;Не подтверждена;;
+il2_postcovid;344;CD14+CD16+CD184-;numeric;;Не подтверждена;;
+il2_postcovid;345;Expres CD14+CD16+HLA-DR+;numeric;;Не подтверждена;;
+il2_postcovid;346;CD14+CD16+HLA-DR+;numeric;;Не подтверждена;;
+il2_postcovid;347;CD14+CD16+HLA-DR-;numeric;;Не подтверждена;;
+il2_postcovid;348;Expres CD14-CD16+CD64+;numeric;;Не подтверждена;;
+il2_postcovid;349;CD14-CD16+CD64+;numeric;;Не подтверждена;;
+il2_postcovid;350;CD14-CD16+CD64-;numeric;;Не подтверждена;;
+il2_postcovid;351;Expres CD14-CD16+CD195+;numeric;;Не подтверждена;;
+il2_postcovid;352;CD14-CD16+CD195+;numeric;;Не подтверждена;;
+il2_postcovid;353;CD14-CD16+CD195-;numeric;;Не подтверждена;;
+il2_postcovid;354;Expres CD14-CD16+CD184+;numeric;;Не подтверждена;;
+il2_postcovid;355;CD14-CD16+CD184+;numeric;;Не подтверждена;;
+il2_postcovid;356;CD14-CD16+CD184-;numeric;;Не подтверждена;;
+il2_postcovid;357;Expres CD14-CD16+HLA-DR;numeric;;Не подтверждена;;
+il2_postcovid;358;CD14-CD16+HLA-DR;numeric;;Не подтверждена;;
+il2_postcovid;359;CD14-CD16+HLA-DR-;numeric;;Не подтверждена;;
+il2_postcovid;360;Mono CD45R0+CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;361;Mono CD45R0+CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;362;Mono CD45R0-CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;363;Mono CD45R0-CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;364;MonoCD25+;numeric;;Не подтверждена;;
+il2_postcovid;365;EXP MonoCD25+;numeric;;Не подтверждена;;
+il2_postcovid;366;Mono CD38+CD39-;numeric;;Не подтверждена;;
+il2_postcovid;367;Mono CD38+CD39+;numeric;;Не подтверждена;;
+il2_postcovid;368;Mono CD38-CD39-;numeric;;Не подтверждена;;
+il2_postcovid;369;Mono CD38-CD39+;numeric;;Не подтверждена;;
+il2_postcovid;370;Mon CD94+CD57-;numeric;;Не подтверждена;;
+il2_postcovid;371;Mon CD94+CD57+;numeric;;Не подтверждена;;
+il2_postcovid;372;Mon CD94-CD57-;numeric;;Не подтверждена;;
+il2_postcovid;373;Mon CD94-CD57+;numeric;;Не подтверждена;;
+il2_postcovid;374;Neut CD94+CD57-;numeric;;Не подтверждена;;
+il2_postcovid;375;Neut CD94+CD57+;numeric;;Не подтверждена;;
+il2_postcovid;376;Neut CD94-CD57-;numeric;;Не подтверждена;;
+il2_postcovid;377;Neut CD94-CD57+;numeric;;Не подтверждена;;
+il2_postcovid;378;Ne CD62L-;numeric;;Не подтверждена;;
+il2_postcovid;379;Ne CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;380;Expres Ne CD62L+;numeric;;Не подтверждена;;
+il2_postcovid;381;Общие лейкоциты_2;numeric;;Не подтверждена;;
+il2_postcovid;382;Гранулоциты_2;numeric;;Указана;%;Доля от числа лейкоцитов · от 0 до 100
+il2_postcovid;383;Гранулоциты абс._2;numeric;;Не подтверждена;;
+il2_postcovid;384;Нейтрофилы пал/яд, %_2;numeric;;Указана;%;В процентах · от 0 до 100
+il2_postcovid;385;Нейтрофилы пал/яд, абс_2;numeric;;Не подтверждена;;
+il2_postcovid;386;Нейтрофилы сегм/яд, %_2;numeric;;Указана;%;В процентах · от 0 до 100
+il2_postcovid;387;Нейтрофилы сегм/яд, абс_2;numeric;;Не подтверждена;;
+il2_postcovid;388;Базофилы, %_2;numeric;;Указана;%;В процентах · от 0 до 100
+il2_postcovid;389;Базофилы, абс_2;numeric;;Не подтверждена;;
+il2_postcovid;390;Эозинофилы, %_2;numeric;;Указана;%;В процентах · от 0 до 100
+il2_postcovid;391;Эозинофилы, абс_2;numeric;;Не подтверждена;;
+il2_postcovid;392;Моноциты, %_2;numeric;;Указана;%;В процентах · от 0 до 100
+il2_postcovid;393;Моноциты, абс_2;numeric;;Не подтверждена;;
+il2_postcovid;394;Лимфоциты, %_2;numeric;;Указана;%;В процентах · от 0 до 100
+il2_postcovid;395;Лимфоциты, абс_2;numeric;;Не подтверждена;;
+il2_postcovid;396;ЛИИ_2;numeric;;Не подтверждена;;
+il2_postcovid;397;CD3+_2;numeric;;Не подтверждена;;
+il2_postcovid;398;Th_2;numeric;;Не подтверждена;;
+il2_postcovid;399;CD3+CD4-(Tcyt)_2;numeric;;Не подтверждена;;
+il2_postcovid;400;T-reg_2;numeric;;Не подтверждена;;
+il2_postcovid;401;Expres T-reg_CD62L_2;numeric;;Не подтверждена;;
+il2_postcovid;402;T-regCD62L_2;numeric;;Не подтверждена;;
+il2_postcovid;403;CD3+CD45R0-_2;numeric;;Не подтверждена;;
+il2_postcovid;404;CD3+CD45R0+_2;numeric;;Не подтверждена;;
+il2_postcovid;405;Expres CD3+_CD25_2;numeric;;Не подтверждена;;
+il2_postcovid;406;CD3+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;407;CD3+CD45R+CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;408;CD3+CD45R+CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;409;CD3+CD45R0-CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;410;CD3+CD45R-CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;411;CD3+CD4+CD45R0+CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;412;CD3+CD4+CD45R0+CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;413;CD3+CD4+CD45R0-CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;414;CD3+CD4+CD45R0-CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;415;CD3+CD4-CD45R0+CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;416;CD3+CD4-CD45R0+CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;417;CD3+CD4-CD45R0-CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;418;CD3+CD4-CD45R0-CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;419;T-reg CD45R0+CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;420;T-reg CD45R0+CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;421;T-reg CD45R0-CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;422;T-reg CD45R0-CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;423;Expres CD3+CD4+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;424;CD3+CD4+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;425;Expres CD3+CD4-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;426;CD3+CD4-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;427;Expres CD3+CD45R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;428;CD3+CD45R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;429;Expres CD3+CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;430;CD3+CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;431;Expres CD3+CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;432;CD3+CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;433;Expres CD3+CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;434;CD3+CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;435;Exp CD3+CD4+CD45R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;436;CD3+CD4+CD45R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;437;Exp CD3+CD4+CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;438;CD3+CD4+CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;439;Exp CD3+CD4+CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;440;CD3+CD4+CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;441;Exp CD3+CD4+CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;442;CD3+CD4+CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;443;Expres CD3+CD4-CD45R0+CD62-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;444;CD3+CD4-CD45R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;445;ExpresCD3+CD4-CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;446;CD3+CD4-CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;447;ExpresCD3+CD4-CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;448;CD3+CD4-CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;449;ExpresCD3+CD4-CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;450;CD3+CD4-CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;451;Expres Treg CD54R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;452;T-reg CD45R0+CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;453;Expres Treg CD54R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;454;T-reg CD45R0+CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;455;Expres Treg CD54R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;456;T-reg CD45R0-CD62L-CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;457;Expres Treg CD54R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;458;T-reg CD45R0-CD62L+CD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;459;B-cells_2;numeric;;Не подтверждена;;
+il2_postcovid;460;CD19+CD5+_2;numeric;;Не подтверждена;;
+il2_postcovid;461;Пусто_2;numeric;;Не подтверждена;;
+il2_postcovid;462;CD19+CD27+_2;numeric;;Не подтверждена;;
+il2_postcovid;463;CD19+CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;464;ExpCD19+CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;465;CD19+CD5-_2;numeric;;Не подтверждена;;
+il2_postcovid;466;CD19+CD27-_2;numeric;;Не подтверждена;;
+il2_postcovid;467;CD19+CD5+CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;468;ExpCD19+CD5+CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;469;CD19+CD27+CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;470;ExpCD19+CD27+CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;471;CD19+CD27-CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;472;ExpCD19+CD27-CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;473;CD19+CD5-CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;474;ExpCD19+CD5-CD23+_2;numeric;;Не подтверждена;;
+il2_postcovid;475;B-cells CD5+27-_2;numeric;;Не подтверждена;;
+il2_postcovid;476;B-cells CD5+27+_2;numeric;;Не подтверждена;;
+il2_postcovid;477;B-cells CD5-27-_2;numeric;;Не подтверждена;;
+il2_postcovid;478;B-cells CD5-27+_2;numeric;;Не подтверждена;;
+il2_postcovid;479;B rannie-naiv_2;numeric;;Не подтверждена;;
+il2_postcovid;480;B aktiv-naiv_2;numeric;;Не подтверждена;;
+il2_postcovid;481;B pre GC_2;numeric;;Не подтверждена;;
+il2_postcovid;482;B GC_2;numeric;;Не подтверждена;;
+il2_postcovid;483;B rannie-memory_2;numeric;;Не подтверждена;;
+il2_postcovid;484;B pozdnie-memory_2;numeric;;Не подтверждена;;
+il2_postcovid;485;NK_2;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+il2_postcovid;486;NK_2_abs;numeric;;Не подтверждена;;
+il2_postcovid;487;NK 56+16-_2;numeric;;Не подтверждена;;
+il2_postcovid;488;NK 56+16+_2;numeric;;Не подтверждена;;
+il2_postcovid;489;NK 56dim16-_2;numeric;;Не подтверждена;;
+il2_postcovid;490;NK 56dim16+_2;numeric;;Не подтверждена;;
+il2_postcovid;491;NK 62L+57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;492;NK 62L+57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;493;NK 62L-57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;494;NK 62L-57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;495;NK 62L+57-_2;numeric;;Не подтверждена;;
+il2_postcovid;496;NK 62L+57+_2;numeric;;Не подтверждена;;
+il2_postcovid;497;NK 62L-57-_2;numeric;;Не подтверждена;;
+il2_postcovid;498;NK 62L-57+_2;numeric;;Не подтверждена;;
+il2_postcovid;499;NK 56+94- exp 94_2;numeric;;Не подтверждена;;
+il2_postcovid;500;NK 56+94+ exp 94_2;numeric;;Не подтверждена;;
+il2_postcovid;501;NK 56dim94- exp 94_2;numeric;;Не подтверждена;;
+il2_postcovid;502;NK 56dim94+ exp 94_2;numeric;;Не подтверждена;;
+il2_postcovid;503;NK 56+94-_2;numeric;;Не подтверждена;;
+il2_postcovid;504;NK 56+94+_2;numeric;;Не подтверждена;;
+il2_postcovid;505;NK 56dim94-_2;numeric;;Не подтверждена;;
+il2_postcovid;506;NK 56dim94+_2;numeric;;Не подтверждена;;
+il2_postcovid;507;NK CD57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;508;NK CD57- exp 57_2.1;numeric;;Не подтверждена;;
+il2_postcovid;509;NK CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;510;NK CD57+_2;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+il2_postcovid;511;NK CD57+_2 abs;numeric;;Не подтверждена;;
+il2_postcovid;512;NK 56+16- CD57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;513;NK 56+16- CD57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;514;NK 56+16- CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;515;NK 56+16- CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;516;NK 56+16+CD57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;517;NK 56+16+CD57+ exp 57_2.1;numeric;;Не подтверждена;;
+il2_postcovid;518;NK 56+16+ CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;519;NK 56+16+ CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;520;NK 56dim16- CD57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;521;NK 56dim16- CD57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;522;NK 56dim16- CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;523;NK 56dim16- CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;524;NK 56dim16+ CD57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;525;NK 56dim16+ CD57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;526;NK 56dim16+ CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;527;NK 56dim16+ CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;528;NK CD8- exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;529;NK CD8+ exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;530;NK CD8-_2;numeric;;Не подтверждена;;
+il2_postcovid;531;NK CD8+_2;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
+il2_postcovid;532;NK CD8+_2 abs;numeric;;Не подтверждена;;
+il2_postcovid;533;NK 56+16- CD8- exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;534;NK 56+16- CD8+ exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;535;NK 56+16- CD8-_2;numeric;;Не подтверждена;;
+il2_postcovid;536;NK 56+16- CD8+_2;numeric;;Не подтверждена;;
+il2_postcovid;537;NK 56+16+ CD8- exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;538;NK 56+16+ CD8+ exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;539;NK 56+16+ CD8-_2;numeric;;Не подтверждена;;
+il2_postcovid;540;NK 56+16+ CD8+_2;numeric;;Не подтверждена;;
+il2_postcovid;541;NK 56dim16- CD8- exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;542;NK 56dim16- CD8+ exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;543;NK 56dim16- CD8-_2;numeric;;Не подтверждена;;
+il2_postcovid;544;NK 56dim16- CD8+_2;numeric;;Не подтверждена;;
+il2_postcovid;545;NK 56dim16+ CD8- exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;546;NK 56dim16+ CD8+ exp 8_2;numeric;;Не подтверждена;;
+il2_postcovid;547;NK 56dim16+ CD8-_2;numeric;;Не подтверждена;;
+il2_postcovid;548;NK 56dim16+ CD8+_2;numeric;;Не подтверждена;;
+il2_postcovid;549;Tcyt_2;numeric;;Не подтверждена;;
+il2_postcovid;550;Tcyt 57+62L- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;551;Tcyt 57+62L+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;552;Tcyt 57-62L- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;553;Tcyt 57-62L+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;554;Tcyt 57+62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;555;Tcyt 57+62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;556;Tcyt 57-62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;557;Tcyt 57-62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;558;Tcyt 57+94- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;559;Tcyt 57+94+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;560;Tcyt 57-94- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;561;Tcyt 57-94+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;562;Tcyt 57+94-_2;numeric;;Не подтверждена;;
+il2_postcovid;563;Tcyt 57+94+_2;numeric;;Не подтверждена;;
+il2_postcovid;564;Tcyt 57-94-_2;numeric;;Не подтверждена;;
+il2_postcovid;565;Tcyt 57-94+_2;numeric;;Не подтверждена;;
+il2_postcovid;566;Tcyt 57+56- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;567;Tcyt 57+56+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;568;Tcyt 57-56- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;569;Tcyt 57-56+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;570;Tcyt 57+56-_2;numeric;;Не подтверждена;;
+il2_postcovid;571;Tcyt 57+56+_2;numeric;;Не подтверждена;;
+il2_postcovid;572;Tcyt 57-56-_2;numeric;;Не подтверждена;;
+il2_postcovid;573;Tcyt 57-56+_2;numeric;;Не подтверждена;;
+il2_postcovid;574;NKT_2;numeric;;Не подтверждена;;
+il2_postcovid;575;NKT 62L+57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;576;NKT 62L+57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;577;NKT 62L-57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;578;NKT 62L-57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;579;NKT 62L+57-_2;numeric;;Не подтверждена;;
+il2_postcovid;580;NKT 62L+57+_2;numeric;;Не подтверждена;;
+il2_postcovid;581;NKT 62L-57-_2;numeric;;Не подтверждена;;
+il2_postcovid;582;NKT 62L-57+_2;numeric;;Не подтверждена;;
+il2_postcovid;583;NKT 94+57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;584;NKT 94+57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;585;NKT 94-57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;586;NKT 94-57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;587;NKT 94+57-_2;numeric;;Не подтверждена;;
+il2_postcovid;588;NKT 94+57+_2;numeric;;Не подтверждена;;
+il2_postcovid;589;NKT 94-57-_2;numeric;;Не подтверждена;;
+il2_postcovid;590;NKT 94-57+_2;numeric;;Не подтверждена;;
+il2_postcovid;591;NKT 8+57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;592;NKT 8+57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;593;NKT 8-57- exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;594;NKT 8-57+ exp 57_2;numeric;;Не подтверждена;;
+il2_postcovid;595;NKT 8+57-_2;numeric;;Не подтверждена;;
+il2_postcovid;596;NKT 8+57+_2;numeric;;Не подтверждена;;
+il2_postcovid;597;NKT 8-57-_2;numeric;;Не подтверждена;;
+il2_postcovid;598;NKT 8-57+_2;numeric;;Не подтверждена;;
+il2_postcovid;599;Tcyt_2.1;numeric;;Не подтверждена;;
+il2_postcovid;600;Tcyt 38-73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;601;Tcyt 38-73- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;602;Tcyt 38-73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;603;Tcyt 38-73+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;604;Tcyt 38++73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;605;Tcyt 38++73- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;606;Tcyt 38++73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;607;Tcyt 38++73+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;608;Tcyt 38++73-_2;numeric;;Не подтверждена;;
+il2_postcovid;609;Tcyt 38++73+_2;numeric;;Не подтверждена;;
+il2_postcovid;610;Tcyt 38+73-_2;numeric;;Не подтверждена;;
+il2_postcovid;611;Tcyt 38+73+_2;numeric;;Не подтверждена;;
+il2_postcovid;612;Tcyt 38-73-_2;numeric;;Не подтверждена;;
+il2_postcovid;613;Tcyt 38-73+_2;numeric;;Не подтверждена;;
+il2_postcovid;614;Tcyt 39+73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;615;Tcyt 39+73- exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;616;Tcyt 39+73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;617;Tcyt 39+73+ exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;618;Tcyt 39-73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;619;Tcyt 39-73- exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;620;Tcyt 39-73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;621;Tcyt 39-73+ exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;622;Tcyt 39+73-_2;numeric;;Не подтверждена;;
+il2_postcovid;623;Tcyt 39+73+_2;numeric;;Не подтверждена;;
+il2_postcovid;624;Tcyt 39-73-_2;numeric;;Не подтверждена;;
+il2_postcovid;625;Tcyt 39-73+_2;numeric;;Не подтверждена;;
+il2_postcovid;626;Th_2_2;numeric;;Не подтверждена;;
+il2_postcovid;627;Th 38-39- exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;628;Th 38-39- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;629;Th 38-39+ exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;630;Th 38-39+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;631;Th 38++39- exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;632;Th 38++39- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;633;Th 38++39+ exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;634;Th 38++39+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;635;Th 38++39-_2;numeric;;Не подтверждена;;
+il2_postcovid;636;Th 38++39+_2;numeric;;Не подтверждена;;
+il2_postcovid;637;Th 38+39-_2;numeric;;Не подтверждена;;
+il2_postcovid;638;Th 38+39+_2;numeric;;Не подтверждена;;
+il2_postcovid;639;Th 38-39-_2;numeric;;Не подтверждена;;
+il2_postcovid;640;Th 38-39+_2;numeric;;Не подтверждена;;
+il2_postcovid;641;Th 39+73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;642;Th 39+73- exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;643;Th 39+73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;644;Th 39+73+ exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;645;Th 39-73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;646;Th 39-73- exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;647;Th 39-73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;648;Th 39-73+ exp CD39_2;numeric;;Не подтверждена;;
+il2_postcovid;649;Th 39+73-_2;numeric;;Не подтверждена;;
+il2_postcovid;650;Th 39+73+_2;numeric;;Не подтверждена;;
+il2_postcovid;651;Th 39-73-_2;numeric;;Не подтверждена;;
+il2_postcovid;652;Th 39-73+_2;numeric;;Не подтверждена;;
+il2_postcovid;653;NK_2.1;numeric;;Не подтверждена;;
+il2_postcovid;654;NK 38+73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;655;NK 38+73- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;656;NK 38+73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;657;NK 38+73+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;658;NK 38-73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;659;NK 38-73- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;660;NK 38-73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;661;NK 38-73+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;662;NK 38+73-_2;numeric;;Не подтверждена;;
+il2_postcovid;663;NK 38+73+_2;numeric;;Не подтверждена;;
+il2_postcovid;664;NK 38-73-_2;numeric;;Не подтверждена;;
+il2_postcovid;665;NK 38-73+_2;numeric;;Не подтверждена;;
+il2_postcovid;666;NKT_2.1;numeric;;Не подтверждена;;
+il2_postcovid;667;NKT 38+73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;668;NKT 38+73- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;669;NKT 38+73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;670;NKT 38+73+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;671;NKT 38-73- exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;672;NKT 38-73- exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;673;NKT 38-73+ exp CD73_2;numeric;;Не подтверждена;;
+il2_postcovid;674;NKT 38-73+ exp CD38_2;numeric;;Не подтверждена;;
+il2_postcovid;675;NKT 38+73-_2;numeric;;Не подтверждена;;
+il2_postcovid;676;NKT 38+73+_2;numeric;;Не подтверждена;;
+il2_postcovid;677;NKT 38-73-_2;numeric;;Не подтверждена;;
+il2_postcovid;678;NKT 38-73+_2;numeric;;Не подтверждена;;
+il2_postcovid;679;CD3+_2.1;numeric;;Не подтверждена;;
+il2_postcovid;680;CD3+_2.2;numeric;;Не подтверждена;;
+il2_postcovid;681;T+B+NK_2;numeric;;Не подтверждена;;
+il2_postcovid;682;Monocytes_2;numeric;;Не подтверждена;;
+il2_postcovid;683;Ne_2;numeric;;Не подтверждена;;
+il2_postcovid;684;Mono CD14+CD16-_2;numeric;;Не подтверждена;;
+il2_postcovid;685;Mono CD14+CD16+_2;numeric;;Не подтверждена;;
+il2_postcovid;686;Mono CD14-CD16+_2;numeric;;Не подтверждена;;
+il2_postcovid;687;Mono CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;688;Expres Mono CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;689;Mono CD64-_2;numeric;;Не подтверждена;;
+il2_postcovid;690;Mono CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;691;Expres Mono CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;692;Mono CD195-_2;numeric;;Не подтверждена;;
+il2_postcovid;693;Mono CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;694;Expres Mono CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;695;Mono CD184-_2;numeric;;Не подтверждена;;
+il2_postcovid;696;Mono HLA-DR+_2;numeric;;Не подтверждена;;
+il2_postcovid;697;Expres Mono HLA-DR+_2;numeric;;Не подтверждена;;
+il2_postcovid;698;Mono HLA-DR-_2;numeric;;Не подтверждена;;
+il2_postcovid;699;Ne 64+_2;numeric;;Не подтверждена;;
+il2_postcovid;700;Expres Ne 64+_2;numeric;;Не подтверждена;;
+il2_postcovid;701;Ne 64-_2;numeric;;Не подтверждена;;
+il2_postcovid;702;Expres CD14+CD16-CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;703;CD14+CD16-CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;704;Expres CD14+CD16-CD64-_2;numeric;;Не подтверждена;;
+il2_postcovid;705;CD14+CD16-CD64-_2;numeric;;Не подтверждена;;
+il2_postcovid;706;Expres CD14+CD16-CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;707;CD14+CD16-CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;708;CD14+CD16-CD195-_2;numeric;;Не подтверждена;;
+il2_postcovid;709;Expres CD14+CD16-CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;710;CD14+CD16-CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;711;CD14+CD16-CD184-_2;numeric;;Не подтверждена;;
+il2_postcovid;712;Expres CD14+CD16-HLA-DR+_2;numeric;;Не подтверждена;;
+il2_postcovid;713;CD14+CD16-HLA-DR+_2;numeric;;Не подтверждена;;
+il2_postcovid;714;CD14+CD16-HLA-DR-_2;numeric;;Не подтверждена;;
+il2_postcovid;715;Expres CD14+CD16+CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;716;CD14+CD16+CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;717;CD14+CD16+CD64-_2;numeric;;Не подтверждена;;
+il2_postcovid;718;Expres CD14+CD16+CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;719;CD14+CD16+CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;720;CD14+CD16+CD195-_2;numeric;;Не подтверждена;;
+il2_postcovid;721;Expres CD14+CD16+CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;722;CD14+CD16+CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;723;CD14+CD16+CD184-_2;numeric;;Не подтверждена;;
+il2_postcovid;724;Expres CD14+CD16+HLA-DR+_2;numeric;;Не подтверждена;;
+il2_postcovid;725;CD14+CD16+HLA-DR+_2;numeric;;Не подтверждена;;
+il2_postcovid;726;CD14+CD16+HLA-DR-_2;numeric;;Не подтверждена;;
+il2_postcovid;727;Expres CD14-CD16+CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;728;CD14-CD16+CD64+_2;numeric;;Не подтверждена;;
+il2_postcovid;729;CD14-CD16+CD64-_2;numeric;;Не подтверждена;;
+il2_postcovid;730;Expres CD14-CD16+CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;731;CD14-CD16+CD195+_2;numeric;;Не подтверждена;;
+il2_postcovid;732;CD14-CD16+CD195-_2;numeric;;Не подтверждена;;
+il2_postcovid;733;Expres CD14-CD16+CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;734;CD14-CD16+CD184+_2;numeric;;Не подтверждена;;
+il2_postcovid;735;CD14-CD16+CD184-_2;numeric;;Не подтверждена;;
+il2_postcovid;736;Expres CD14-CD16+HLA-DR_2;numeric;;Не подтверждена;;
+il2_postcovid;737;CD14-CD16+HLA-DR_2;numeric;;Не подтверждена;;
+il2_postcovid;738;CD14-CD16+HLA-DR-_2;numeric;;Не подтверждена;;
+il2_postcovid;739;Mono CD45R0+CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;740;Mono CD45R0+CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;741;Mono CD45R0-CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;742;Mono CD45R0-CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;743;MonoCD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;744;EXP MonoCD25+_2;numeric;;Не подтверждена;;
+il2_postcovid;745;Mono CD38+CD39-_2;numeric;;Не подтверждена;;
+il2_postcovid;746;Mono CD38+CD39+_2;numeric;;Не подтверждена;;
+il2_postcovid;747;Mono CD38-CD39-_2;numeric;;Не подтверждена;;
+il2_postcovid;748;Mono CD38-CD39+_2;numeric;;Не подтверждена;;
+il2_postcovid;749;Mon CD94+CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;750;Mon CD94+CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;751;Mon CD94-CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;752;Mon CD94-CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;753;Neut CD94+CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;754;Neut CD94+CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;755;Neut CD94-CD57-_2;numeric;;Не подтверждена;;
+il2_postcovid;756;Neut CD94-CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;757;Ne CD62L-_2;numeric;;Не подтверждена;;
+il2_postcovid;758;Ne CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;759;Expres Ne CD62L+_2;numeric;;Не подтверждена;;
+il2_postcovid;760;sex;categorical;;Категория;;В таблице обучения есть 1.0 и 2.0. Смысл кодов требует сверки · Дублирует «пол» в обучающей таблице
+il2_postcovid;761;пол;categorical;;Категория;;В таблице обучения есть 1.0 и 2.0. Смысл кодов требует сверки · Дублирует «sex» в обучающей таблице

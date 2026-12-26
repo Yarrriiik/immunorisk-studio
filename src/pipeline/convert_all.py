@@ -11,9 +11,9 @@ import pandas as pd
 
 # src/pipeline/convert_all.py
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATA_RAW = PROJECT_ROOT / "data_raw"
-DATA_PARQUET = PROJECT_ROOT / "data_parquet"
-ARTIFACTS = PROJECT_ROOT / "artifacts"
+DATA_RAW = PROJECT_ROOT / "private_data" / "raw"
+DATA_PARQUET = PROJECT_ROOT / "private_data" / "conversion" / "prepared"
+CONVERSION_REPORTS = PROJECT_ROOT / "private_data" / "conversion" / "reports"
 
 COHORT_FILES = {
     "il2_postcovid": "Baza-s-kontrolem-vmeste-1-IL-2-i-postkovid.xlsx",
@@ -57,8 +57,16 @@ def clean_cell(x: Any) -> Any:
 _NUM_RE = re.compile(r"^[+-]?(?:\d+\.?\d*|\d*\.?\d+)$")
 
 
+def clean_source_cell(cohort: str, column: str, value: Any) -> Any:
+    """Only the verified PQ formatting artifact. Preserve ranges and ambiguous text."""
+    if cohort == "ihd" and column == "Интервал PQ мс." and isinstance(value, str):
+        if re.fullmatch(r"`[0-9]+", value):
+            return value[1:]
+    return value
+
+
 def maybe_to_numeric(series: pd.Series, min_share: float = 0.6) -> pd.Series:
-    if series.dtype != object:
+    if series.dtype != object and not pd.api.types.is_string_dtype(series.dtype):
         return series
 
     s = series.map(clean_cell)
@@ -177,11 +185,23 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
     non_empty_cols = [c for c in df.columns if df[c].notna().any()]
     df = df[non_empty_cols].copy()
 
+    # Report lossy conversion without copying free text or row identifiers.
+    conversion_losses, formatting_repairs = {}, {}
     # normalize cells + numeric conversion
     for c in df.columns:
-        if df[c].dtype == object:
-            df[c] = df[c].map(clean_cell)
+        if c.casefold() in {"пол", "sex"}:
+            df[c] = df[c].astype("string").str.strip().replace({"": pd.NA, "-": pd.NA, "—": pd.NA})
+        elif df[c].dtype == object or pd.api.types.is_string_dtype(df[c].dtype):
+            original = df[c].map(clean_cell)
+            df[c] = original.map(lambda v: clean_source_cell(cohort, c, v))
+            repaired = int((original.notna() & original.ne(df[c])).sum())
+            if repaired:
+                formatting_repairs[c] = repaired
+            count = int(df[c].notna().sum())
             df[c] = maybe_to_numeric(df[c])
+            lost = count - int(df[c].notna().sum())
+            if lost:
+                conversion_losses[c] = lost
 
     df, parsed_dates = parse_dates(df)
 
@@ -211,7 +231,7 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
     df, fixed_mixed = fix_mixed_object_columns(df)
     df.to_parquet(out_path, index=False)
 
-    art_dir = ARTIFACTS / cohort
+    art_dir = CONVERSION_REPORTS / cohort
     art_dir.mkdir(parents=True, exist_ok=True)
     schema = {
         "schema_version": "2.0",
@@ -221,6 +241,8 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
         "private_source": True,
         "public_demo": "synthetic",
         "conversion_summary": {
+            "numeric_conversion_losses": conversion_losses,
+            "formatting_repairs": formatting_repairs,
             "parsed_date_column_count": len(parsed_dates),
             "dropped_sparse_column_count": len(dropped_sparse),
             "fixed_mixed_object_column_count": len(fixed_mixed),
@@ -231,9 +253,9 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
                 "visit_dt": visit_dt_col is not None,
             },
         },
-        "prepared_path": str(out_path.relative_to(PROJECT_ROOT)),
+        "prepared_path": out_path.name,
     }
-    with open(art_dir / "schema.json", "w", encoding="utf-8") as f:
+    with open(art_dir / "conversion.json", "w", encoding="utf-8") as f:
         json.dump(schema, f, ensure_ascii=False, indent=2)
 
     return schema

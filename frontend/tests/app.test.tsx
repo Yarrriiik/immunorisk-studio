@@ -367,7 +367,7 @@ describe("Multiple case workflow", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Повторить исходный запрос" }),
     );
-    await screen.findByRole("heading", { name: "Результат исследования." });
+    await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
     expect(mock).toHaveBeenCalledWith(`/cases/${draftId}`);
     expect(send).toHaveBeenCalledWith("/analyses", input, key);
   });
@@ -415,7 +415,7 @@ describe("Draft lifecycle after direct links and refresh", () => {
         expect(post).not.toHaveBeenCalled();
         expect(pendingOperations("qa")).toHaveLength(1);
       } else {
-        await screen.findByRole("heading", { name: "Результат исследования." });
+        await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
         expect(post).toHaveBeenCalledWith("/analyses", input, key);
         expect(pendingOperations("qa")).toHaveLength(0);
       }
@@ -501,7 +501,7 @@ describe("Draft lifecycle after direct links and refresh", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Проверить результат" }),
     );
-    await screen.findByRole("heading", { name: "Результат исследования." });
+    await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
     expect(
       post.mock.calls.filter(([path]) => path === "/analyses"),
     ).toHaveLength(1);
@@ -780,5 +780,49 @@ describe("History filters", () => {
     await act(async () => finish({ items: [], next_cursor: null }));
     expect(screen.queryByText(/QA-copy/)).toBeNull();
     expect(screen.getByText(/Записи не найдены/)).toBeTruthy();
+  });
+});
+
+describe("Optional examples", () => {
+  function missingExamples() {
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    mock.mockImplementation(async (path, options) => {
+      if (path.startsWith("/examples")) throw new Error("offline");
+      if (path === "/drafts/sepsis" && !options?.method)
+        throw new network.ApiError(404, {
+          code: "draft_not_found",
+          message: "No draft",
+          issues: [],
+          request_id: "test",
+        });
+      return original(path, options);
+    });
+  }
+
+  it("offers a blank manual profile if examples fail", async () => {
+    location.hash = "/studio/sepsis";
+    missingExamples();
+    render(<App />);
+    await screen.findByText(/Учебные примеры недоступны/);
+    const field = screen.getByLabelText(
+      "Идентификатор кейса",
+    ) as HTMLInputElement;
+    expect(field.value).toMatch(/^CASE-/);
+    expect(
+      screen.getByRole("button", { name: /Синтетический пример/ }),
+    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: /Импорт/ })).toHaveProperty(
+      "disabled",
+      false,
+    );
+  });
+
+  it("still opens a stored calculation if examples fail", async () => {
+    location.hash = "/result/" + record.id;
+    missingExamples();
+    render(<App />);
+    await screen.findByRole("button", { name: /Сравнить сценарий/ });
+    expect(screen.getByRole("link", { name: /PDF/ })).toBeTruthy();
   });
 });

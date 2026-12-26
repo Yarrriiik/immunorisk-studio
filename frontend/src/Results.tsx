@@ -1,13 +1,32 @@
 import { useState } from "react";
+import { indicatorMeaning, indicatorSearch } from "./indicators";
 import type { Snapshot, Input } from "./contracts";
 import { filled, changes } from "./logic";
-import { delta, magnitude, valueText } from "./presentation";
+import { delta, magnitude, valueText, targets, taskHelp } from "./presentation";
+
+export function SourceReview({ snapshot }: { snapshot: Snapshot }) {
+  const notes = snapshot.quality.issues?.filter(i => i.severity === "warning" && i.code === "source_review") ?? [];
+  if (!notes.length) return null;
+  return (
+    <details className="snapshot-warnings source-review" open={notes.length === 1}>
+      <summary>Сверьте с исходными данными · {notes.map(n => n.field).join(", ")}</summary>
+      <ul>
+        {notes.map((n, i) => <li key={i}>{notes.length > 1 && <b>{n.field}: </b>}{n.message}</li>)}
+      </ul>
+    </details>
+  );
+}
 
 export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
   const reference = snapshot.input.reference.sofa,
     warnings = (snapshot.quality.issues ?? []).filter(
-      (issue) => issue.severity === "warning",
+      (issue) => issue.severity === "warning" && issue.code !== "source_review",
     );
+  const both = snapshot.input.model_mode === "both";
+  const experiment = snapshot.input.model_mode === "experimental" ? snapshot.experiment : undefined;
+  const count = snapshot.input.shared_only && snapshot.experiment
+    ? snapshot.experiment.used.length : experiment?.used.length ?? snapshot.quality.filled_count;
+  const total = experiment?.total ?? snapshot.quality.total_count;
   return (
     <section
       className="snapshot-summary"
@@ -15,41 +34,58 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
     >
       <dl className="snapshot-facts">
         <div>
-          <dt>Цель модели</dt>
-          <dd>{snapshot.model.target_col}</dd>
+          <dt>Что прогнозируем</dt>
+          <dd>{targets[snapshot.prediction.task]}</dd>
         </div>
         <div>
-          <dt>Заполнено показателей</dt>
+          <dt>{both ? "Передано в CatBoost" : "Заполнено показателей"}</dt>
           <dd>
-            {snapshot.quality.filled_count}{" "}
-            <small>из {snapshot.quality.total_count}</small>
+            {count}{" "}
+            <small>из {total}</small>
           </dd>
         </div>
         <div>
-          <dt>Не заполнено в схеме</dt>
+          <dt>{both ? "Без значения в CatBoost" : "Не заполнено в схеме"}</dt>
           <dd>
-            {snapshot.quality.total_count - snapshot.quality.filled_count}
+            {total - count}
           </dd>
         </div>
       </dl>
       <p className="field-note">
-        Количество заполненных полей описывает вход, а не надёжность прогноза.
+        {count < total && "Неполный профиль. "}
+        {snapshot.input.shared_only && "CatBoost получает только общие значения. "}
+        По числу заполненных полей нельзя судить о точности прогноза.
       </p>
+      <details className="reading-guide">
+        <summary>{snapshot.prediction.task === "regression" ? "Как читать баллы SOFA" : "Как читать вероятности и классы"}</summary>
+        <p>{taskHelp[snapshot.prediction.task]}</p>
+        <p>{snapshot.prediction.task === "regression"
+          ? "Сама шкала имеет диапазон от 0 до 24 баллов. Значение на экране рассчитала модель. Его можно сравнить с отдельно введённым наблюдаемым баллом."
+          : "Проценты показывают вероятность по оценке модели. По ним нельзя определить, насколько точен конкретный прогноз. Разницу вероятностей измеряем в процентных пунктах (п. п.). Например, рост с 20% до 25% даёт +5 п. п."}</p>
+        {snapshot.prediction.task === "multiclass" && (
+          <p>Метки групп в исходной таблице — {snapshot.prediction.probabilities.map(p => p.label).join(", ")}.</p>
+        )}
+        <p>Поле в таблице — «{snapshot.model.target_col}».</p>
+        <p>Версии на момент расчёта · {experiment?.name ?? "CatBoost"} {snapshot.model.id?.slice(0, 12)}
+          {both && snapshot.experiment && ` · ${snapshot.experiment.name} ${snapshot.experiment.id.slice(0, 12)}`}</p>
+      </details>
       {snapshot.prediction.task === "regression" && reference != null && (
         <div className="reference-comparison">
           <span>
             Наблюдаемая SOFA <b>{magnitude(reference)}</b>
           </span>
           <span>
-            Прогноз − наблюдаемая{" "}
-            <b>{delta(snapshot.prediction.value - reference)} баллы</b>
+            {snapshot.input.model_mode === "both" ? "CatBoost" : "Прогноз"} − наблюдаемая{" "}
+            <b>{delta(snapshot.prediction.value - reference)}</b>
           </span>
           <p className="field-note">
-            Наблюдаемое значение задано отдельно и не является входным признаком
-            модели.
+            {snapshot.prediction.value === reference ? "Прогноз совпал с введённым баллом." :
+              `Прогноз ${both ? "CatBoost " : ""}${snapshot.prediction.value > reference ? "выше" : "ниже"} введённого балла.`}{" "}
+            Наблюдаемое значение служит только для сравнения и не влияет на прогноз.
           </p>
         </div>
       )}
+      <SourceReview snapshot={snapshot} />
       {warnings.length > 0 && (
         <details className="snapshot-warnings">
           <summary>Примечания к входным данным · {warnings.length}</summary>
@@ -66,13 +102,20 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
     </section>
   );
 }
-export function SavedInputs({ values }: { values: Input["values"] }) {
+export function SavedInputs({
+  values,
+  units,
+}: {
+  values: Input["values"];
+  units?: Record<string, string>;
+}) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState<"all" | "filled" | "empty">("all"),
     [page, setPage] = useState(0);
+  const match = indicatorSearch(query);
   const entries = Object.entries(values).filter(
     ([name, value]) =>
-      name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
+      match(name) &&
       (filter === "all" ||
         (filter === "filled"
           ? filled({ value }) > 0
@@ -87,15 +130,14 @@ export function SavedInputs({ values }: { values: Input["values"] }) {
     >
       <h3>Входные показатели</h3>
       <p className="field-note">
-        Значения, сохранённые при расчёте после проверки формата. Здесь показаны
-        только переданные поля.
+        Здесь сохранены значения профиля после проверки формата. В профиле могут быть поля, которые модель не использовала.
       </p>
       <label className="search-field">
         <span className="sr-only">Найти показатель в снимке</span>
         <input
           type="search"
           value={query}
-          placeholder="Найти в сохранённом входе…"
+          placeholder="Название или расшифровка…"
           onChange={(event) => {
             setQuery(event.target.value);
             setPage(0);
@@ -145,7 +187,9 @@ export function SavedInputs({ values }: { values: Input["values"] }) {
               .slice(index * 24, (index + 1) * 24)
               .map(([name, value]) => (
                 <tr key={name}>
-                  <th scope="row">{name}</th>
+                  <th scope="row">{name}{units?.[name] && ` (${units[name]})`}
+                    {indicatorMeaning(name) && <small className="indicator-meaning">{indicatorMeaning(name)}</small>}
+                  </th>
                   <td>{valueText(value)}</td>
                 </tr>
               ))}
@@ -183,7 +227,9 @@ export function InputChanges({
   after,
   normalized,
   names,
+  units,
 }: {
+  units?: Record<string, string>;
   before: Input["values"];
   after: Input["values"];
   normalized: boolean;
@@ -195,12 +241,12 @@ export function InputChanges({
   return (
     <section className="input-changes" aria-label="Изменённые показатели">
       <div className="section-heading">
-        <h3>Что изменилось во входе</h3>
+        <h3>Изменения показателей</h3>
         <span>{changed.length}</span>
       </div>
       <p className="field-note">
         {normalized
-          ? "Сопоставлены значения после нормализации, использованные для двух расчётов."
+          ? "Сравниваем профили после проверки формата. Разница — новое значение минус исходное."
           : "Правки формы до пересчёта. Числовой формат будет проверен при расчёте."}
       </p>
       {changed.length === 0 ? (
@@ -229,7 +275,7 @@ export function InputChanges({
                     b = after[name];
                   return (
                     <tr key={name}>
-                      <th scope="row">{name}</th>
+                      <th scope="row">{name}{units?.[name] && ` (${units[name]})`}</th>
                       <td>{valueText(a, Object.hasOwn(before, name))}</td>
                       <td>{valueText(b, Object.hasOwn(after, name))}</td>
                       <td>

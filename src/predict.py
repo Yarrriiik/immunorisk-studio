@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from src.indicators import ALIASES, category_text, rule
 import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRegressor
 
@@ -80,7 +82,7 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 
 def _binary_threshold(metrics: dict[str, Any]) -> float:
-    value = metrics.get("best_thr", 0.5)
+    value = metrics.get("best_thr")
     if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 <= value <= 1:
         raise ArtifactError("Порог best_thr должен быть числом от 0 до 1.")
     return float(value)
@@ -225,7 +227,8 @@ def _aligned_input(df_raw: pd.DataFrame, meta: Artifacts) -> tuple[pd.DataFrame,
     for name in present:
         series = aligned[name]
         if name in categorical:
-            aligned[name] = series.astype("string").str.strip().replace("", pd.NA)
+            tokens = series.astype("string").str.strip().replace("", pd.NA)
+            aligned[name] = tokens.map(lambda v: category_text(meta.cohort, name, v), na_action="ignore").astype("string")
             continue
         if pd.api.types.is_numeric_dtype(series) and series.dtype.kind in "iuf":
             numbers = series.to_numpy(dtype=float, na_value=np.nan)
@@ -238,7 +241,16 @@ def _aligned_input(df_raw: pd.DataFrame, meta: Artifacts) -> tuple[pd.DataFrame,
         if invalid.any():
             rows = np.flatnonzero(invalid)[:10].tolist()
             raise InputDataError(f"Столбец «{name}», строки {rows}: требуется конечное число.")
+        bounds = rule(meta.cohort, name)
+        for index, value in enumerate(numbers):
+            if not np.isnan(value) and (reason := bounds.error(value)):
+                raise InputDataError(f"Столбец «{name}», строка {index}: {reason}")
         aligned[name] = numbers
+    for first, second in ALIASES.get(meta.cohort, ()):
+        if first in present and second in present:
+            a, b = aligned[first], aligned[second]
+            if (a.notna() & b.notna() & a.ne(b)).any():
+                raise InputDataError(f"Значения «{first}» и «{second}» расходятся.")
     populated = aligned.notna().sum(axis=1).astype(int).tolist()
     warnings: list[str] = []
     if missing:
@@ -295,7 +307,9 @@ def predict_df(
 
     try:
         if art.task == "regression":
-            pred = np.asarray(art.model.predict(X)).reshape(-1)
+            pred = np.asarray(art.model.predict(X), dtype=float).reshape(-1)
+            if pred.size != len(X) or not np.isfinite(pred).all():
+                raise ArtifactError("Некорректный ответ модели регрессии.")
             return {**common, "pred": [float(value) for value in pred]}
 
         proba = np.asarray(art.model.predict_proba(X), dtype=float)
@@ -304,9 +318,16 @@ def predict_df(
     except Exception as exc:
         raise InputDataError(f"Модель не смогла обработать входные данные: {exc}") from exc
 
-    classes = [_json_scalar(value) for value in getattr(art.model, "classes_", range(proba.shape[1]))]
+    classes = [_json_scalar(value) for value in getattr(art.model, "classes_", ())]
+    if (len(classes) < 2 or len(set(classes)) != len(classes)
+            or proba.shape != (len(X), len(classes)) or not np.isfinite(proba).all()
+            or (proba < 0).any() or (proba > 1).any()
+            or not np.allclose(proba.sum(axis=1), 1, rtol=0, atol=1e-6)):
+        raise ArtifactError("Некорректное распределение вероятностей или метки классов.")
     if art.task == "classification":
-        positive_index = classes.index(1) if 1 in classes else (classes.index("1") if "1" in classes else 1)
+        if set(classes) not in ({0, 1}, {"0", "1"}):
+            raise ArtifactError("Ожидались метки классов 0 и 1.")
+        positive_index = classes.index(1) if 1 in classes else classes.index("1")
         positive_proba = proba[:, positive_index].reshape(-1)
         threshold = _binary_threshold(art.metrics)
         pred = (positive_proba >= threshold).astype(int)
@@ -321,7 +342,7 @@ def predict_df(
     pred_idx = np.argmax(proba, axis=1)
     top3: list[list[tuple[Any, float]]] = []
     for row in proba:
-        indices = np.argsort(row)[::-1][: min(3, len(classes))]
+        indices = np.argsort(-row, kind="stable")[: min(3, len(classes))]
         top3.append([(classes[i], float(row[i])) for i in indices])
     return {
         **common,

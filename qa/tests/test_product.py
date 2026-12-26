@@ -283,6 +283,8 @@ def test_complete_schema_profile_keeps_every_feature(site, cohort):
     schema = client.get(f"/api/v1/cohorts/{cohort}/schema").json()
     # Technical stress fixture, not physiologically plausible patient data.
     data["values"] = {f["name"]: 0 if f["type"] == "numeric" else "QA" for f in schema["features"]}
+    if cohort == "sepsis":
+        data["values"].update({"Шкала Глазго": 3, "Шкала Глазго.1": 15})
     record = calculate(client, data)
     snapshot = record["snapshot"]
     assert snapshot["quality"]["filled_count"] == len(schema["features"])

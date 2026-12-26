@@ -19,9 +19,15 @@ import type {
 import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
+import { resultTitles, targets } from "./presentation";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
-import { Prediction, PairPlot, answerText, number } from "./Prediction";
-import { SnapshotSummary, SavedInputs, InputChanges } from "./Results";
+import { InputQuality } from "./InputQuality";
+import { StabilityPanel } from "./StabilityPanel";
+import { Sensitivity } from "./Sensitivity";
+import { ExplanationPanel } from "./ExplanationPanel";
+import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
+import { Prediction, PairPlot, number } from "./Prediction";
+import { SnapshotSummary, SourceReview, SavedInputs, InputChanges } from "./Results";
 import { filled, fingerprint, changes } from "./logic";
 import { CaseLibrary, ImportDestination } from "./Cases";
 import {
@@ -42,11 +48,24 @@ import "./atlas.css";
 import "./web.css";
 import "./results.css";
 
+function jumpTo(selector: string) {
+  const target = document.querySelector<HTMLElement>(selector);
+  if (!target) return;
+  if (target.tabIndex < 0) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}
+
 type Route = {
   screen: "home" | "studio" | "result" | "compare" | "history";
   id?: string;
   cohort?: Cohort["cohort"];
 };
+// Examples are optional. A failed request must not lock users out of their work.
+function loadExamples(cohort: Input["cohort"]) {
+  return api<Example[]>(`/examples?cohort=${cohort}`).catch(() => []);
+}
+
 function readRoute(): Route {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
   if (
@@ -84,8 +103,11 @@ export function App() {
     [preview, setPreview] = useState<ScenarioPreview | null>(null),
     [previewFingerprint, setPreviewFingerprint] = useState(""),
     [savedScenario, setSavedScenario] = useState<Analysis | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [pending, setPending] = useState(false),
     [error, setError] = useState(""),
+    [checked, setChecked] = useState<{ source: Input; quality: Validation } | null>(null),
     [issues, setIssues] = useState<Issue[]>([]),
     [modal, setModal] = useState<
       | "method"
@@ -103,6 +125,13 @@ export function App() {
   const [importValues, setImportValues] = useState<Input["values"] | null>(
     null,
   );
+  // A first autosave assigns a server ID without changing the open editor.
+  const [editorVersion, setEditorVersion] = useState(0);
+  const caseTrigger = useRef<HTMLButtonElement>(null);
+  const scenarioResult = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (preview) scenarioResult.current?.focus();
+  }, [preview]);
   const caseIds = useRef<Record<string, string | null>>({});
   const caseCreation = useRef<{ id: string; signature: string } | null>(null);
   const [history, setHistory] = useState<AnalysisPage>({
@@ -114,6 +143,16 @@ export function App() {
     [start, setStart] = useState(""),
     [end, setEnd] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyFailed, setHistoryFailed] = useState(false);
+  const [historyRetry, setHistoryRetry] = useState(0);
+  const filtered = Boolean(historyCohort || historyQuery || start || end);
+  const reversedDates = Boolean(start && end && start > end);
+  const resetFilters = () => {
+    setHistoryCohort("");
+    setHistoryQuery("");
+    setStart("");
+    setEnd("");
+  };
   const [theme, setTheme] = useState(
       () => localStorage.getItem("immunorisk-theme") ?? "light",
     ),
@@ -167,6 +206,7 @@ export function App() {
   };
   const work = async (fn: () => Promise<void>) => {
     setPending(true);
+    setChecked(null);
     setError("");
     setIssues([]);
     try {
@@ -192,6 +232,11 @@ export function App() {
     setPreview(null);
     setSavedScenario(null);
     setHistory({ items: [], next_cursor: null });
+    setHistoryCohort("");
+    setHistoryQuery("");
+    setStart("");
+    setEnd("");
+    setHistoryLoading(false);
     setIssues([]);
     setRecovery(null);
     versions.current = {};
@@ -257,9 +302,9 @@ export function App() {
     const main = document.querySelector("main");
     main?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
-    if (!reduced && !matchMedia("(prefers-reduced-motion:reduce)").matches)
+    if (!document.documentElement.classList.contains("no-motion") && !matchMedia("(prefers-reduced-motion:reduce)").matches)
       main?.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 260 });
-  }, [route, reduced]);
+  }, [route]);
 
   const saveDraft = (snapshot: Input) => {
     if (schema && snapshot.contract_hash !== schema.contract_hash)
@@ -388,6 +433,14 @@ export function App() {
   useEffect(() => {
     if (!booted || !session) return;
     let live = true;
+    setLoadError("");
+    const failLoad = (cause: unknown) => {
+      if (!live) return;
+      setDraftStatus("");
+      setLoadError(
+        cause instanceof Error ? cause.message : "Не удалось загрузить данные.",
+      );
+    };
     if (route.screen === "studio" && route.cohort) {
       const cohort = route.cohort;
       setLoaded(false);
@@ -398,7 +451,7 @@ export function App() {
       setDraftStatus("Загружаем черновик…");
       Promise.all([
         api<CohortSchema>(`/cohorts/${cohort}/schema`),
-        api<Example[]>(`/examples?cohort=${cohort}`),
+        loadExamples(cohort),
         drafts.current[cohort] && versions.current[cohort] !== undefined
           ? Promise.resolve(null)
           : api<Draft>(`/drafts/${cohort}`).catch((e) => {
@@ -416,7 +469,16 @@ export function App() {
             caseIds.current[cohort] = d.id ?? null;
             savedDrafts.current[cohort] = fingerprint(d.input);
           }
-          const restored = cached ?? d?.input ?? clone(e[0].input);
+          const restored: Input = cached ??
+            d?.input ??
+            e[0]?.input ?? {
+              cohort,
+              case_id: "CASE-" + crypto.randomUUID().slice(0, 8),
+              contract_hash: s.contract_hash,
+              revision: 0,
+              values: {},
+              reference: { sofa: null },
+            };
           setInput(clone(restored));
           setSelected(
             Math.max(
@@ -428,12 +490,12 @@ export function App() {
           setDraftStatus(
             d || cached
               ? "Черновик восстановлен"
-              : "Синтетический пример загружен",
+              : e.length
+                ? "Синтетический пример загружен"
+                : "Новый кейс",
           );
         })
-        .catch((e) => {
-          if (live) report(e);
-        });
+        .catch(failLoad);
     } else if (
       (route.screen === "result" || route.screen === "compare") &&
       route.id
@@ -448,7 +510,7 @@ export function App() {
         .then(async (r) => {
           const [s, e, p] = await Promise.all([
             api<CohortSchema>(`/cohorts/${r.snapshot.input.cohort}/schema`),
-            api<Example[]>(`/examples?cohort=${r.snapshot.input.cohort}`),
+            loadExamples(r.snapshot.input.cohort),
             r.parent_id
               ? api<Analysis>(`/analyses/${r.parent_id}`)
               : Promise.resolve(null),
@@ -466,14 +528,19 @@ export function App() {
             ),
           );
         })
-        .catch((e) => {
-          if (live) report(e);
-        });
+        .catch(failLoad);
     }
     return () => {
       live = false;
     };
-  }, [route.screen, route.id, route.cohort, booted, session?.user.username]);
+  }, [
+    route.screen,
+    route.id,
+    route.cohort,
+    booted,
+    session?.user.username,
+    loadAttempt,
+  ]);
 
   const historyUrl = (cursor?: string) => {
     const params = new URLSearchParams({ limit: "20" });
@@ -493,6 +560,12 @@ export function App() {
   };
   useEffect(() => {
     if (route.screen !== "history" || !session) return;
+    setHistoryFailed(false);
+    if (reversedDates) {
+      setHistoryLoading(false);
+      setHistory({ items: [], next_cursor: null });
+      return;
+    }
     let live = true;
     setHistoryLoading(true);
     setHistory({ items: [], next_cursor: null });
@@ -502,8 +575,8 @@ export function App() {
           .then((p) => {
             if (live) setHistory(p);
           })
-          .catch((e) => {
-            if (live) report(e);
+          .catch(() => {
+            if (live) setHistoryFailed(true);
           })
           .finally(() => {
             if (live) setHistoryLoading(false);
@@ -519,6 +592,7 @@ export function App() {
     session?.user.username,
     historyCohort,
     historyQuery,
+    historyRetry,
     start,
     end,
   ]);
@@ -526,11 +600,13 @@ export function App() {
   const updateInput = (next: Input) => {
     drafts.current[next.cohort] = clone(next);
     setInput(next);
+    setChecked(null);
     setIssues([]);
     setError("");
     setRecovery(null);
   };
   const acceptDraft = (saved: Draft) => {
+    setEditorVersion((version) => version + 1);
     versions.current[saved.input.cohort] = saved.version;
     caseIds.current[saved.input.cohort] = saved.id ?? null;
     savedDrafts.current[saved.input.cohort] = fingerprint(saved.input);
@@ -670,9 +746,10 @@ export function App() {
       dropOperation(entry.key);
       await go({ screen: "result", id: calculation.analysis.id });
     });
-  const editSnapshot = (record: Analysis) =>
+  const editSnapshot = (record: Analysis, compare = false) =>
     work(async () => {
       const inp = clone(record.snapshot.input);
+      if (compare) inp.model_mode = "both";
       inp.revision++;
       await createCase(inp);
     });
@@ -727,6 +804,7 @@ export function App() {
     work(async () => {
       if (!input) return;
       const v = await post<Validation>("/inputs/validate", input);
+      setChecked(v.valid ? { source: input, quality: v } : null);
       setIssues(v.issues);
       setDraftStatus(
         v.valid
@@ -734,6 +812,31 @@ export function App() {
           : "Проверьте ошибки в профиле",
       );
     });
+  const loading = (message: string) => (
+    <section className="workspace">
+      {loadError ? (
+        <>
+          <p role="alert">{loadError}</p>
+          <div className="result-actions">
+            <button
+              className="primary"
+              onClick={() => setLoadAttempt((n) => n + 1)}
+            >
+              Повторить загрузку
+            </button>
+            <button
+              className="secondary"
+              onClick={() => go({ screen: "history" })}
+            >
+              К истории
+            </button>
+          </div>
+        </>
+      ) : (
+        <p role="status">{message}</p>
+      )}
+    </section>
+  );
   const nav = (active: string) => (
     <nav className="work-nav" aria-label="Разделы студии">
       <button
@@ -760,7 +863,10 @@ export function App() {
         Примеры
       </button>
       <button onClick={() => setModal("method")}>Методология</button>
-      <button onClick={logout} disabled={pending}>
+      <button
+        onClick={session?.user.username.startsWith("demo:") ? () => setModal("login") : logout}
+        disabled={pending}
+      >
         Выйти
       </button>
     </nav>
@@ -782,7 +888,7 @@ export function App() {
   const notice = (
     <div className="demo-note">
       {session?.user.username.startsWith("demo:")
-        ? "Локальная синтетическая сессия. Примеры не содержат данных реальных пациентов."
+        ? "Учебная сессия с синтетическими примерами."
         : "Локальное исследование. Используйте обезличенный идентификатор кейса."}{" "}
       Ответ модели не является клинической рекомендацией.
     </div>
@@ -808,10 +914,12 @@ export function App() {
           <button onClick={() => setModal("method")}>О проекте</button>
           <button
             className="nav-open"
-            onClick={open}
+            onClick={route.screen === "studio" && input && schema
+              ? () => jumpTo(".form-submit")
+              : open}
             disabled={pending || !booted}
           >
-            В студию ↗
+            {route.screen === "studio" && input && schema ? "К расчёту ↓" : "В студию ↗"}
           </button>
           <button
             onClick={() => setModal("login")}
@@ -908,7 +1016,7 @@ export function App() {
         <div className="sr-only" aria-live="polite">
           {pending ? "Выполняем запрос" : draftStatus}
         </div>
-        {error && (
+        {error && modal !== "login" && (
           <div className="global-error" role="alert">
             <p>{error}</p>
             <button onClick={() => setError("")} aria-label="Скрыть сообщение">
@@ -955,9 +1063,7 @@ export function App() {
         {route.screen === "studio" &&
           session &&
           (!schema || !input ? (
-            <section className="workspace">
-              <p role="status">Загружаем профиль…</p>
-            </section>
+            loading("Загружаем профиль…")
           ) : (
             <section className="workspace">
               <div className="work-top">
@@ -972,9 +1078,17 @@ export function App() {
                   <div className="work-heading">
                     <span className="label">01 / ПРОФИЛЬ ИССЛЕДОВАНИЯ</span>
                     <h1>Данные кейса.</h1>
-                    <p>Соберите вход для своей модели.</p>
+                    <p>Введите показатели, загрузите файл или откройте учебный пример.</p>
                   </div>
                   {notice}
+                  {examples.length < 2 && (
+                    <p role="status">
+                      {examples.length
+                        ? "Доступен один учебный пример."
+                        : "Учебные примеры недоступны."}{" "}
+                      Можно ввести показатели вручную или импортировать файл.
+                    </p>
+                  )}
                   {needsMigration && (
                     <SchemaMigration
                       key={input.contract_hash}
@@ -993,12 +1107,12 @@ export function App() {
                       <select
                         value={input.cohort}
                         disabled={pending}
-                        onChange={(e) =>
-                          go({
-                            screen: "studio",
-                            cohort: e.target.value as Cohort["cohort"],
-                          })
-                        }
+                        onChange={(e) => {
+                          const cohort = e.target.value as Cohort["cohort"];
+                          if (cohort !== input.cohort) {
+                            void work(() => go({ screen: "studio", cohort }));
+                          }
+                        }}
                       >
                         {cohorts.map((c) => (
                           <option value={c.cohort} key={c.cohort}>
@@ -1029,6 +1143,7 @@ export function App() {
                     <button
                       className="secondary"
                       disabled={pending}
+                      ref={caseTrigger}
                       onClick={openCaseLibrary}
                     >
                       Кейсы / переключить
@@ -1042,11 +1157,14 @@ export function App() {
                     </button>
                     <button
                       className="text-link"
-                      disabled={pending || needsMigration}
+                      disabled={pending || needsMigration || !examples.length}
                       onClick={() => setModal("examples")}
                     >
                       Синтетический пример ↗
                     </button>
+                  </div>
+                  <details className="draft-tools">
+                    <summary>Черновик и архивы</summary>
                     <button
                       className="text-link"
                       onClick={restoreDraft}
@@ -1061,11 +1179,15 @@ export function App() {
                     >
                       Архивы переноса
                     </button>
-                  </div>
+                  </details>
+                  <ModelChooser
+                    cohort={cohorts[selected]}
+                    input={input}
+                    change={updateInput}
+                    disabled={pending || needsMigration}
+                  />
                   <p className="units-note">
-                    Названия и типы берутся из схемы модели. Пропуски допустимы;
-                    единицы измерения и словари категорий требуют предметной
-                    проверки.
+                    Не знаете значение, единицу или код? Оставьте поле пустым. Ноль участвует в расчёте.
                   </p>
                   <form
                     onSubmit={(e) => {
@@ -1074,7 +1196,8 @@ export function App() {
                     }}
                   >
                     <FeatureEditor
-                      key={caseIds.current[input.cohort] ?? input.cohort}
+                      key={editorVersion + (input.model_mode ?? "original")}
+                      experimentFields={cohorts[selected].versions?.features}
                       schema={schema}
                       input={input}
                       change={updateInput}
@@ -1084,11 +1207,11 @@ export function App() {
                     {cohorts[selected]?.task === "regression" && (
                       <label className="field reference-input">
                         <span className="field-label">
-                          Наблюдаемая SOFA (необязательно; не является входным
-                          признаком)
+                          Наблюдаемая SOFA, баллы (необязательно)
                         </span>
                         <input
                           type="number"
+                          aria-describedby="sofa-reference-note"
                           min={0}
                           max={24}
                           step="any"
@@ -1107,6 +1230,9 @@ export function App() {
                             })
                           }
                         />
+                        <span className="field-note" id="sofa-reference-note">
+                          От 0 до 24. Введите известный балл только для сравнения с прогнозом. Модель его не получит.
+                        </span>
                       </label>
                     )}
                     {issues
@@ -1124,14 +1250,16 @@ export function App() {
                           {i.message}
                         </p>
                       ))}
-                    <div className="form-submit">
+                    <div className="form-submit" role="group" aria-label="Расчёт профиля" tabIndex={-1}>
                       <button
                         type="submit"
                         className="primary"
                         disabled={
                           pending ||
                           needsMigration ||
-                          !cohorts[selected]?.available
+                          !cohorts[selected]?.available ||
+                          (!!input.model_mode && input.model_mode !== "original" &&
+                            !cohorts[selected].versions?.features.length)
                         }
                       >
                         {pending
@@ -1150,17 +1278,16 @@ export function App() {
                         Проверить профиль
                       </button>
                       <span className="field-note">
-                        Сохранится отдельный снимок входа
+                        Проверка не создаёт запись. «Получить результат» сохранит показатели и прогноз в истории.
                       </span>
                     </div>
                   </form>
+                  {checked?.source === input && <InputQuality quality={checked.quality} edit={updateInput}
+                    input={input} available={cohorts[selected].versions?.features} />}
                   {recovery?.persistence === "pending_retry" && (
                     <div className="recovery" role="status">
                       <h3>Ответ вычислен, сохранение ожидает повтора.</h3>
-                      <Prediction
-                        answer={recovery.snapshot.prediction}
-                        compact
-                      />
+                      <ModelAnswers snapshot={recovery.snapshot} />
                       <p>{recovery.message}</p>
                       <p className="field-note">
                         ID расчёта {recovery.calculation_id}
@@ -1172,7 +1299,7 @@ export function App() {
                   <div className="summary-art">
                     <Dock compact />
                   </div>
-                  <span className="label">СТРУКТУРА ВВОДА</span>
+                  <span className="label">ЗАПОЛНЕНО В ПРОФИЛЕ</span>
                   <div className="summary-count">
                     <b>{profileFilled}</b>
                     <span> / {schema.features.length}</span>
@@ -1185,18 +1312,12 @@ export function App() {
                     />
                   </div>
                   <p>
-                    Количество заполненных признаков.
-                    <br />
-                    Геометрия показывает состояние ввода.
+                    Заполненность профиля не показывает точность прогноза.
                   </p>
                   <div className="summary-note">
-                    <span className="label">
-                      {schema.features.length} ПРИЗНАКОВ В СХЕМЕ
-                    </span>
+                    <span className="label">КАК ДОБАВИТЬ ПОЛЕ</span>
                     <p>
-                      Полная схема доступна через поиск. Минимум для вызова
-                      модели: {schema.min_present_features}. Это технический
-                      порог, не оценка надёжности.
+                      Введите название в поиске и нажмите «Добавить». Технический минимум для каждой модели — {schema.min_present_features} {schema.min_present_features === 1 ? "поле" : "поля"}.
                     </p>
                   </div>
                   <div className="summary-note">
@@ -1215,9 +1336,7 @@ export function App() {
         {route.screen === "result" &&
           session &&
           (!result ? (
-            <section className="workspace">
-              <p role="status">Загружаем сохранённый снимок…</p>
-            </section>
+            loading("Загружаем сохранённый снимок…")
           ) : (
             <section className="workspace">
               <div className="work-top">
@@ -1234,22 +1353,33 @@ export function App() {
                 <div className="result-main">
                   <div className="result-head">
                     <div className="work-heading">
-                      <span className="label">02 / ОТВЕТ МОДЕЛИ</span>
-                      <h1>Результат исследования.</h1>
+                      <span className="label">02 / {cohorts[selected]?.display_name} · {versionTitle(result.snapshot)}</span>
+                      <h1>{resultTitles[result.snapshot.prediction.task]}</h1>
                     </div>
                     <span className="result-meta">
                       {formatDate(result.snapshot.created_at)}
                     </span>
                   </div>
                   {notice}
-                  <div className="result-stage">
+                  {result.snapshot.experiment ? (
+                    <ModelAnswers snapshot={result.snapshot} />
+                  ) : <div className="result-stage">
                     <Prediction answer={result.snapshot.prediction} />
                     <div className="result-art">
                       <Dock compact />
                       <span className="label">ПРОФИЛЬ / СНИМОК ВХОДА</span>
                     </div>
-                  </div>
-                  <SnapshotSummary snapshot={result.snapshot} />
+                  </div>}
+                  <nav className="result-jumps" aria-label="Разделы результата">
+                    <button onClick={() => jumpTo(".result-head")}>Прогноз ↑</button>
+                    {!!result.snapshot.quality.reports?.length &&
+                      <button onClick={() => jumpTo(".result-main .input-quality")}>Качество данных</button>}
+                    <button onClick={() => jumpTo(".result-main .explain")}>Вклады</button>
+                    <button onClick={() => jumpTo(".sensitivity")}>График</button>
+                    {parent && <button onClick={() => jumpTo(".parent-comparison")}>Разница</button>}
+                    <button onClick={() => jumpTo(".saved-inputs")}>Показатели</button>
+                    <button onClick={() => jumpTo(".result-main .export-links")}>Скачать</button>
+                  </nav>
                   <div className="result-actions">
                     <button
                       className="primary"
@@ -1257,6 +1387,11 @@ export function App() {
                     >
                       Сравнить сценарий ↗
                     </button>
+                    {result.snapshot.input.model_mode !== "both" && !!cohorts[selected]?.versions?.features.length && (
+                      <button className="secondary" disabled={pending} onClick={() => editSnapshot(result, true)}>
+                        Сравнить модели на копии
+                      </button>
+                    )}
                     <button
                       className="secondary"
                       onClick={() => editSnapshot(result)}
@@ -1264,15 +1399,34 @@ export function App() {
                       Редактировать копию входа
                     </button>
                   </div>
+                  <p className="field-note">
+                    Сценарий меняет показатели при тех же моделях. Копия открывается в новом черновике.
+                  </p>
+                  <StabilityPanel key={"stability-" + result.id} snapshot={result.snapshot} />
+                  <SnapshotSummary snapshot={result.snapshot} />
                   {exports(result)}
+                  <p className="field-note">
+                    PDF — отчёт для чтения, CSV — таблица, JSON — данные расчёта.
+                    {parent && " В файлах есть сценарий и расчёт, на основе которого он создан."}
+                  </p>
+                  <InputQuality quality={result.snapshot.quality} />
+                  <ExplanationPanel key={result.id} snapshot={result.snapshot} />
+                  <Sensitivity key={"curve-" + result.id} analysis={result}
+                    openScenario={() => go({ screen: "compare", id: result.id })} />
                   {parent && (
                     <div className="parent-comparison">
-                      <h3>Сравнение с исходным анализом</h3>
+                      <h3>{parent.kind === "scenario" ? "Сравнение с предыдущим сценарием" : "Сравнение с исходным анализом"}</h3>
+                      {result.snapshot.input.model_mode === "both" && <h3>CatBoost</h3>}
                       <PairPlot
                         before={parent.snapshot.prediction}
                         after={result.snapshot.prediction}
                       />
+                      {result.snapshot.input.model_mode === "both" && parent.snapshot.experiment && result.snapshot.experiment && <>
+                        <h3>{result.snapshot.experiment.name}</h3>
+                        <PairPlot before={parent.snapshot.experiment.prediction} after={result.snapshot.experiment.prediction} />
+                      </>}
                       <InputChanges
+                        units={{ ...parent.snapshot.quality.units, ...result.snapshot.quality.units }}
                         before={parent.snapshot.input.values}
                         after={result.snapshot.input.values}
                         normalized
@@ -1281,13 +1435,14 @@ export function App() {
                         className="text-link"
                         onClick={() => go({ screen: "result", id: parent.id })}
                       >
-                        Открыть исходный снимок ↗
+                        {parent.kind === "scenario" ? "Открыть предыдущий сценарий" : "Открыть исходный снимок"} ↗
                       </button>
                     </div>
                   )}
                   <div className="result-details">
                     <SavedInputs
                       key={result.id}
+                      units={result.snapshot.quality.units}
                       values={result.snapshot.input.values}
                     />
                     <div>
@@ -1295,7 +1450,10 @@ export function App() {
                       <details className="model-details">
                         <summary>Идентификаторы модели и снимка</summary>
                         <p>ID: {result.id}</p>
-                        <p>Модель: {result.snapshot.model.id}</p>
+                        <p>Версия {result.snapshot.input.model_mode === "experimental" ? result.snapshot.experiment?.name : "CatBoost"} · {result.snapshot.model.id}</p>
+                        {result.snapshot.input.model_mode === "both" && result.snapshot.experiment && (
+                          <p>Версия {result.snapshot.experiment.name} · {result.snapshot.experiment.id}</p>
+                        )}
                         <p>Схема: {result.snapshot.model.contract_hash}</p>
                       </details>
                       <p>
@@ -1317,9 +1475,7 @@ export function App() {
         {route.screen === "compare" &&
           session &&
           (!result || !candidate || !schema ? (
-            <section className="workspace">
-              <p role="status">Загружаем сравнение…</p>
-            </section>
+            loading("Загружаем сравнение…")
           ) : (
             <section className="workspace compare-workspace">
               <div className="work-top">
@@ -1336,13 +1492,11 @@ export function App() {
               <div className="work-heading">
                 <span className="label">03 / ПОВТОРНЫЙ ПРОГНОЗ</span>
                 <h1>
-                  Два состояния.
-                  <br />
-                  Один кейс.
+                  Сравнение сценария.
                 </h1>
                 <p>
-                  Измените один или несколько показателей. Исходный снимок
-                  сохраняется.
+                  {versionTitle(result.snapshot)} · Измените показатели и пересчитайте прогноз.
+                  В историю попадёт только сохранённый сценарий. Исходная запись останется без изменений.
                 </p>
               </div>
               {notice}
@@ -1367,8 +1521,13 @@ export function App() {
               </div>
               <div className="comparison">
                 <section className="compare-column">
-                  <h2>Исходный анализ</h2>
+                  <h2>{result.kind === "scenario" ? "Исходный сценарий" : "Исходный анализ"}</h2>
+                  {result.snapshot.input.model_mode === "both" && <p>CatBoost</p>}
                   <Prediction answer={result.snapshot.prediction} compact />
+                  {result.snapshot.input.model_mode === "both" && result.snapshot.experiment && <>
+                    <p>{result.snapshot.experiment.name}</p>
+                    <Prediction answer={result.snapshot.experiment.prediction} compact />
+                  </>}
                   <p className="compare-small">
                     Неизменяемый снимок ·{" "}
                     {formatDate(result.snapshot.created_at)}
@@ -1376,7 +1535,13 @@ export function App() {
                 </section>
                 <section className="compare-column">
                   <h2>Новый профиль</h2>
-                  <p>Заполнено признаков: {filled(candidate.values)}</p>
+                  <button type="button" className="text-link" onClick={() => jumpTo("#scenario-fields")}>
+                    Перейти к полям сценария ↓
+                  </button>
+                  {currentPreview && !preview!.changed_features.length && (
+                    <p className="field-note">Значения совпадают с исходными. Измените поле в форме ниже и повторите расчёт.</p>
+                  )}
+                  <p>Заполнено полей в профиле: {filled(candidate.values)}</p>
                   <div className="scenario-actions">
                     <button
                       className="primary"
@@ -1388,6 +1553,8 @@ export function App() {
                     <button
                       className="secondary"
                       onClick={() => {
+                        setIssues([]);
+                        setError("");
                         setCandidate(clone(result.snapshot.input));
                         setPreview(null);
                         setSavedScenario(null);
@@ -1400,13 +1567,19 @@ export function App() {
                   </div>
                 </section>
                 <section className="compare-column">
-                  <h2>Новый результат</h2>
+                  <h2 ref={scenarioResult} tabIndex={-1}>Новый результат</h2>
                   {currentPreview ? (
                     <>
+                      {result.snapshot.input.model_mode === "both" && <p>CatBoost</p>}
                       <Prediction
                         answer={preview!.snapshot.prediction}
                         compact
                       />
+                      <SourceReview snapshot={preview!.snapshot} />
+                      {preview!.snapshot.input.model_mode === "both" && preview!.snapshot.experiment && <>
+                        <p>{preview!.snapshot.experiment.name}</p>
+                        <Prediction answer={preview!.snapshot.experiment.prediction} compact />
+                      </>}
                       <p className="compare-small">
                         {savedScenario
                           ? "Сценарий сохранён в истории."
@@ -1443,13 +1616,19 @@ export function App() {
                   )}
                 </section>
               </div>
+              {currentPreview && result.snapshot.input.model_mode === "both" && <h3>CatBoost</h3>}
               {currentPreview && (
                 <PairPlot
                   before={result.snapshot.prediction}
                   after={preview!.snapshot.prediction}
                 />
               )}
+              {currentPreview && result.snapshot.input.model_mode === "both" && result.snapshot.experiment && preview!.snapshot.experiment && <>
+                <h3>{result.snapshot.experiment.name}</h3>
+                <PairPlot before={result.snapshot.experiment.prediction} after={preview!.snapshot.experiment.prediction} />
+              </>}
               <InputChanges
+                units={{ ...result.snapshot.quality.units, ...(currentPreview ? preview!.snapshot.quality.units : {}) }}
                 before={result.snapshot.input.values}
                 after={
                   currentPreview
@@ -1460,11 +1639,19 @@ export function App() {
                 names={currentPreview ? preview!.changed_features : undefined}
               />
               <div className="scenario-editor">
-                <h2>Изменить входные данные</h2>
+                {currentPreview && <StabilityPanel key={preview!.preview_id + "-stability"} snapshot={preview!.snapshot} />}
+                {currentPreview && <InputQuality quality={preview!.snapshot.quality} />}
+                {currentPreview && <ExplanationPanel key={preview!.preview_id} snapshot={preview!.snapshot} />}
+                <h2 id="scenario-fields" tabIndex={-1}>Изменить входные данные</h2>
+                <p className="field-note">После пересчёта вы увидите новый прогноз. Чтобы оставить его в истории, нажмите «Сохранить сценарий».</p>
+                {candidate.shared_only && <p>В сравнении участвуют только общие поля. Остальные сохраняются в профиле.</p>}
                 <FeatureEditor
                   schema={schema}
+                  experimentFields={cohorts[selected].versions?.features}
                   input={candidate}
                   change={(next) => {
+                    setIssues([]);
+                    setError("");
                     setCandidate(next);
                     setSavedScenario(null);
                     setRecovery(null);
@@ -1472,6 +1659,12 @@ export function App() {
                   disabled={pending}
                   issues={issues}
                 />
+                <button type="button" className="primary" disabled={pending} onClick={previewScenario}>
+                  Рассчитать и показать прогноз ↑
+                </button>
+                <button type="button" className="text-link back-to-comparison" onClick={() => jumpTo(".comparison")}>
+                  К сравнению ↑
+                </button>
               </div>
               {issues
                 .filter((i) => !i.field)
@@ -1481,11 +1674,7 @@ export function App() {
                   </p>
                 ))}
               <p className="comparison-note">
-                {currentPreview
-                  ? "Оба расчёта выполнены одной версией модели."
-                  : "Сценарий будет рассчитан той же версией модели."}{" "}
-                Сценарий показывает чувствительность прогноза к входу; причинный
-                эффект лечения не оценён.
+                Версии моделей остаются прежними. Изменение прогноза не доказывает эффект лечения.
               </p>
               {recovery?.persistence === "pending_retry" && (
                 <p className="recovery" role="status">
@@ -1506,6 +1695,7 @@ export function App() {
                 <div className="work-heading">
                   <span className="label">СОХРАНЁННЫЕ СНИМКИ</span>
                   <h1>История исследования.</h1>
+                  <p>Откройте кейс по названию, чтобы увидеть расчёт на момент сохранения или скачать отчёт. Правки черновика сюда не попадают.</p>
                 </div>
                 {notice}
                 <div className="history-filters">
@@ -1545,10 +1735,22 @@ export function App() {
                     <input
                       type="date"
                       value={end}
+                      aria-invalid={reversedDates}
+                      aria-describedby={reversedDates ? "date-error" : undefined}
                       onChange={(e) => setEnd(e.target.value)}
                     />
                   </label>
                 </div>
+                {filtered && (
+                  <button className="text-link" onClick={resetFilters}>Сбросить фильтры</button>
+                )}
+                {reversedDates && <p role="alert" id="date-error" className="field-error">
+                  Дата окончания раньше даты начала. Проверьте период.
+                </p>}
+                {historyFailed && <div role="alert">
+                  <p>Не удалось загрузить историю.</p>
+                  <button className="secondary" onClick={() => setHistoryRetry(n => n + 1)}>Повторить загрузку</button>
+                </div>}
                 {history.items.map((r) => (
                   <div className="history-row" key={r.id}>
                     <button onClick={() => go({ screen: "result", id: r.id })}>
@@ -1562,22 +1764,21 @@ export function App() {
                         )?.display_name
                       }
                     </span>
-                    <span>{answerText(r.snapshot.prediction)}</span>
+                    <span>{versionTitle(r.snapshot)}<br />{shortAnswer(r.snapshot)}</span>
                     <time dateTime={r.snapshot.created_at}>
                       {formatDate(r.snapshot.created_at)}
                     </time>
                   </div>
                 ))}
                 {historyLoading && <p role="status">Загружаем историю…</p>}
-                {!historyLoading && !history.items.length && (
+                {!historyLoading && !historyFailed && !reversedDates && !history.items.length && (
                   <div className="history-empty">
-                    <p>
-                      Записи не найдены. Измените фильтр или выполните первый
-                      расчёт.
-                    </p>
-                    <button className="primary" onClick={open}>
-                      Открыть студию ↗
-                    </button>
+                    {filtered ? <p role="status">Записи не найдены. Измените или сбросьте фильтры.</p> : <>
+                      <p>Здесь появятся ваши расчёты и сохранённые сценарии.</p>
+                      <button className="primary" onClick={open}>
+                        Открыть студию ↗
+                      </button>
+                    </>}
                   </div>
                 )}
                 {history.next_cursor && (
@@ -1611,21 +1812,31 @@ export function App() {
       </main>
       <footer className="footer">
         <span>Учебная исследовательская система</span>
-        <span>CatBoost · локальное выполнение · четыре направления</span>
+        <span>Локальное выполнение · четыре направления</span>
       </footer>
       {modal === "method" && (
         <Modal title="О методе" close={() => setModal(null)}>
           <p>
             Immunorisk Studio — учебная среда исследования табличных данных.
-            Расчёты выполняют существующие модели CatBoost из проекта.
+            По умолчанию используется CatBoost. При наличии локальных моделей можно выбрать экспериментальную версию или сравнить ответы обеих на одном профиле.
           </p>
           <ul>
             {cohorts.map((c) => (
               <li key={c.cohort}>
-                {c.display_name}: {c.target_col}, {c.feature_count} признаков.
+                {c.display_name} — {targets[c.task].toLocaleLowerCase("ru")}, полей CatBoost: {c.feature_count}.
               </li>
             ))}
           </ul>
+          <p>
+            В схемах сепсиса и перитонита есть повторные измерения. В схеме ИБС
+            есть показатели из более поздней точки. Эти расчёты не подтверждают,
+            что исход можно предсказать заранее.
+          </p>
+          <p>
+            При ИБС один из классов представлен всего 13 примерами из 101.
+            В данных по постковиду заполненность полей зависит от группы.
+            Модель может учитывать сам факт пропуска.
+          </p>
           <p>
             Формы используют точные названия из схем. Неоднозначные короткие
             имена не подставляются автоматически. Единицы измерения и словари
@@ -1653,7 +1864,7 @@ export function App() {
             examples={examples}
             apply={(e) => {
               work(async () => {
-                await createCase({ ...clone(e.input), revision: 0 });
+                await createCase({ ...clone(e.input), model_mode: input?.model_mode, shared_only: input?.shared_only, revision: 0 });
               });
             }}
           />
@@ -1674,6 +1885,7 @@ export function App() {
       {modal === "cases" && schema && input && (
         <Modal
           title="Кейсы и черновики"
+          returnFocus={caseTrigger}
           close={() => {
             if (!pending) setModal(null);
           }}
@@ -1775,16 +1987,25 @@ export function App() {
       {modal === "login" && (
         <Modal
           title={session ? "Аккаунт и сессия" : "Войти в студию"}
-          close={() => setModal(null)}
+          close={() => {
+            if (pending) return;
+            setError("");
+            setModal(null);
+          }}
         >
           {session && (
             <div className="account-summary">
               <p>{session.user.display_name}</p>
               <p className="field-note">
                 {session.user.username.startsWith("demo:")
-                  ? "Локальная сессия доступна в этом браузере до выхода. Для постоянного доступа используйте аккаунт исходного приложения."
+                  ? "После выхода или смены аккаунта вы потеряете доступ к истории и черновикам этой учебной сессии. Скачайте нужные отчёты заранее."
                   : "История веб-версии хранится отдельно от истории Streamlit."}
               </p>
+              {session.user.username.startsWith("demo:") && (
+                <button className="primary" onClick={() => setModal(null)} disabled={pending}>
+                  Остаться в студии
+                </button>
+              )}
               <button className="secondary" onClick={logout} disabled={pending}>
                 Выйти из сессии
               </button>

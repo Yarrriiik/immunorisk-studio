@@ -244,3 +244,53 @@ it("does not silently preview the first row for an invalid row number", async ()
   fireEvent.change(field, { target: { value: "2" } });
   expect(check.disabled).toBe(false);
 });
+
+const described = {
+  ...schema,
+  features: [
+    { ...schema.features[0], unit: "лет", unit_status: "reviewed", hint: "Возраст · от 0" },
+    { ...schema.features[1], unit: "баллы", unit_status: "reviewed", hint: "целое число · от 3 до 15" },
+    { ...schema.features[2], unit: "мг", unit_status: "needs_review" },
+  ],
+} as CohortSchema;
+
+it("connects field rules and actual model scope to each input", async () => {
+  const input = {
+    values: { "Показатель 0": 0, "Показатель 1": 8, "Показатель 2": "" },
+    model_mode: "both", shared_only: true,
+  } as Input;
+  render(<FeatureEditor schema={described} input={input} change={vi.fn()} experimentFields={["Показатель 0"]} />);
+  const note = (i: number) => {
+    const field = screen.getByRole("textbox", { name: "Показатель " + i });
+    return document.getElementById(field.getAttribute("aria-describedby")!.split(" ")[0])!.textContent;
+  };
+  expect(note(0)).toMatch(/Обе модели.*лет.*65,5/);
+  expect(note(1)).toMatch(/Вне расчёта.*баллы.*целое число.*от 3 до 15/);
+  expect(note(2)).toContain("единица не подтверждена");
+  expect(note(2)).not.toContain("мг");
+  await userEvent.click(screen.getByText("Как вводить значения и пропуски"));
+  expect(screen.getByText(/медианой/).textContent).toContain("CatBoost");
+});
+
+it("shows only verified import units without rescaling values", async () => {
+  vi.spyOn(network, "post").mockResolvedValueOnce({...imported,
+    values: {"Показатель 0": 4.03, "Показатель 2": 1}});
+  render(<Importer schema={described} apply={vi.fn()} />);
+  fireEvent.change(screen.getByLabelText("Содержимое"), {target: {value:'{}'}});
+  await userEvent.click(screen.getByText("Проверить выбранную строку"));
+  expect(await screen.findByText("Показатель 0 (лет)")).toBeTruthy();
+  expect(screen.getByText("4,03")).toBeTruthy();
+  expect(screen.queryByText(/мг/)).toBeNull();
+});
+
+it("searches descriptions without merging repeated measurements or changing submitted keys", async () => {
+  const change = vi.fn();
+  const features = ["MCV", "MCV.1", "MCH"].map(name => ({...schema.features[0],name,label:name}));
+  const input = {values: {MCV: 0}} as Input;
+  render(<FeatureEditor schema={{...schema, features}} input={input} change={change}/>);
+  await userEvent.type(screen.getByRole("searchbox"), "средний объем");
+  expect(screen.getByRole("textbox", {name: "MCV"})).toBeTruthy();
+  expect(screen.queryByText("MCH")).toBeNull();
+  await userEvent.click(screen.getByRole("button", {name:/MCV\.1.*Добавить/}));
+  expect(change.mock.calls[0][0].values).toEqual({MCV:0, "MCV.1":""});
+});

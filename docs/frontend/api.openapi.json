@@ -2044,6 +2044,145 @@
         }
       }
     },
+    "/api/v1/analyses/{identifier}/sensitivity": {
+      "post": {
+        "summary": "Sensitivity",
+        "operationId": "sensitivity_api_v1_analyses__identifier__sensitivity_post",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SweepRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sweep"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/analyses/{identifier}/scenarios/preview": {
       "post": {
         "summary": "Scenario",
@@ -4439,6 +4578,16 @@
       },
       "Cohort": {
         "properties": {
+          "versions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelVersions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cohort": {
             "type": "string",
             "enum": [
@@ -4689,6 +4838,120 @@
         ],
         "title": "Example"
       },
+      "Experiment": {
+        "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "used": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Used"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "prediction": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Regression"
+              },
+              {
+                "$ref": "#/components/schemas/Binary"
+              },
+              {
+                "$ref": "#/components/schemas/Multiclass"
+              }
+            ],
+            "title": "Prediction",
+            "discriminator": {
+              "propertyName": "task",
+              "mapping": {
+                "classification": "#/components/schemas/Binary",
+                "multiclass": "#/components/schemas/Multiclass",
+                "regression": "#/components/schemas/Regression"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "used",
+          "total",
+          "prediction"
+        ],
+        "title": "Experiment"
+      },
+      "Explanation": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "shap",
+              "linear",
+              "path"
+            ],
+            "title": "Method"
+          },
+          "base": {
+            "type": "number",
+            "title": "Base"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "contributions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Contributions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "base",
+          "score",
+          "label",
+          "contributions"
+        ],
+        "title": "Explanation"
+      },
       "FieldInfo": {
         "properties": {
           "name": {
@@ -4721,6 +4984,17 @@
               }
             ],
             "title": "Unit"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
           },
           "unit_status": {
             "type": "string",
@@ -4935,6 +5209,21 @@
       },
       "Input": {
         "properties": {
+          "shared_only": {
+            "type": "boolean",
+            "title": "Shared Only",
+            "default": false
+          },
+          "model_mode": {
+            "type": "string",
+            "enum": [
+              "original",
+              "experimental",
+              "both"
+            ],
+            "title": "Model Mode",
+            "default": "original"
+          },
           "cohort": {
             "type": "string",
             "enum": [
@@ -4994,6 +5283,105 @@
           "values"
         ],
         "title": "Input"
+      },
+      "InputReport": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "catboost",
+              "coefficient",
+              "trees"
+            ],
+            "title": "Method"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "excluded": {
+            "type": "integer",
+            "title": "Excluded"
+          },
+          "priority": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Priority"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "withheld": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Withheld"
+          },
+          "reference_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Rows"
+          },
+          "unchecked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unchecked"
+          },
+          "below": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Below"
+          },
+          "above": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Above"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "method",
+          "used",
+          "total",
+          "excluded",
+          "priority",
+          "missing",
+          "withheld",
+          "reference_rows",
+          "unchecked",
+          "below",
+          "above"
+        ],
+        "title": "InputReport"
       },
       "Issue": {
         "properties": {
@@ -5096,6 +5484,67 @@
           "target_col"
         ],
         "title": "ModelIdentity"
+      },
+      "ModelVersions": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          },
+          "historical": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historical"
+          },
+          "evaluation": {
+            "type": "string",
+            "title": "Evaluation"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "features",
+          "unavailable",
+          "historical",
+          "evaluation",
+          "note"
+        ],
+        "title": "ModelVersions"
       },
       "Multiclass": {
         "properties": {
@@ -5434,6 +5883,62 @@
       },
       "Snapshot": {
         "properties": {
+          "stability": {
+            "items": {
+              "$ref": "#/components/schemas/Stability"
+            },
+            "type": "array",
+            "title": "Stability"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "other_scope": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Regression"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Binary"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Multiclass"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "task",
+                  "mapping": {
+                    "classification": "#/components/schemas/Binary",
+                    "multiclass": "#/components/schemas/Multiclass",
+                    "regression": "#/components/schemas/Regression"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Scope"
+          },
+          "experiment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Experiment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "input": {
             "$ref": "#/components/schemas/Input"
           },
@@ -5480,6 +5985,295 @@
           "created_at"
         ],
         "title": "Snapshot"
+      },
+      "Stability": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "original",
+              "experimental"
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "omissions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Omissions",
+            "default": 0
+          },
+          "variations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Variations",
+            "default": 0
+          },
+          "flips": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Flips",
+            "default": 0
+          },
+          "max_shift": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Shift"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/StabilityExample"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Examples"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "status"
+        ],
+        "title": "Stability"
+      },
+      "StabilityExample": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "shift": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Shift"
+          },
+          "flipped": {
+            "type": "boolean",
+            "title": "Flipped"
+          },
+          "prediction": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Regression"
+              },
+              {
+                "$ref": "#/components/schemas/Binary"
+              },
+              {
+                "$ref": "#/components/schemas/Multiclass"
+              }
+            ],
+            "title": "Prediction",
+            "discriminator": {
+              "propertyName": "task",
+              "mapping": {
+                "classification": "#/components/schemas/Binary",
+                "multiclass": "#/components/schemas/Multiclass",
+                "regression": "#/components/schemas/Regression"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fields",
+          "value",
+          "shift",
+          "flipped",
+          "prediction"
+        ],
+        "title": "StabilityExample"
+      },
+      "Sweep": {
+        "properties": {
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "integer": {
+            "type": "boolean",
+            "title": "Integer"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "linked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked"
+          },
+          "baseline": {
+            "type": "number",
+            "title": "Baseline"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SweepPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "minimum",
+          "maximum",
+          "integer",
+          "features",
+          "feature",
+          "linked",
+          "baseline",
+          "points"
+        ],
+        "title": "Sweep"
+      },
+      "SweepPoint": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "primary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Regression"
+              },
+              {
+                "$ref": "#/components/schemas/Binary"
+              },
+              {
+                "$ref": "#/components/schemas/Multiclass"
+              }
+            ],
+            "title": "Primary"
+          },
+          "secondary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Regression"
+              },
+              {
+                "$ref": "#/components/schemas/Binary"
+              },
+              {
+                "$ref": "#/components/schemas/Multiclass"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "primary",
+          "secondary"
+        ],
+        "title": "SweepPoint"
+      },
+      "SweepRequest": {
+        "properties": {
+          "feature": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SweepRequest"
       },
       "UnsavedCalculation": {
         "properties": {
@@ -5575,6 +6369,20 @@
       },
       "Validation": {
         "properties": {
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/InputReport"
+            },
+            "type": "array",
+            "title": "Reports"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Units"
+          },
           "valid": {
             "type": "boolean",
             "title": "Valid"

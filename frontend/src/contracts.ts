@@ -18,7 +18,10 @@ export type Error = {
 
 export type Reference = { sofa?: number | null };
 
+export type Mode = "original" | "experimental" | "both";
 export type Input = {
+  model_mode?: Mode;
+  shared_only?: boolean;
   cohort: "sepsis" | "peritonitis" | "ihd" | "il2_postcovid";
   case_id: string;
   contract_hash: string;
@@ -27,7 +30,24 @@ export type Input = {
   reference: Reference;
 };
 
+export type InputReport = {
+  name: string;
+  method: "catboost" | "coefficient" | "trees";
+  used: number;
+  total: number;
+  excluded: number;
+  priority: string[];
+  missing: string[];
+  withheld: string[];
+  reference_rows: number | null;
+  unchecked: string[];
+  below: string[];
+  above: string[];
+};
+
 export type Validation = {
+  reports?: InputReport[];
+  units?: Record<string, string>;
   valid: boolean;
   normalized_input: Input;
   filled_count: number;
@@ -67,7 +87,42 @@ export type Multiclass = {
 
 export type Prediction = Regression | Binary | Multiclass;
 
+export type Explanation = {
+  method: "shap" | "linear" | "path";
+  label: string | null;
+  base: number;
+  score: number;
+  contributions: Record<string, number>;
+};
+
+export type StabilityReport = {
+  source: "original" | "experimental";
+  status: "ready" | "insufficient" | "unavailable";
+  omissions: number;
+  variations: number;
+  flips: number;
+  max_shift: number | null;
+  examples: Array<{
+    fields: string[];
+    value: number | null;
+    shift: number;
+    flipped: boolean;
+    prediction: Prediction;
+  }>;
+};
+
 export type Snapshot = {
+  stability?: StabilityReport[];
+  explanation?: Explanation;
+  other_scope?: Prediction;
+  experiment?: {
+    explanation?: Explanation;
+    id: string;
+    name: string;
+    used: string[];
+    total: number;
+    prediction: Prediction;
+  };
   input: Input;
   prediction: Prediction;
   model: ModelIdentity;
@@ -208,12 +263,22 @@ export type Field = {
   type: "numeric" | "categorical";
   required: boolean;
   unit: string | null;
+  hint?: string | null;
   unit_status: "reviewed" | "needs_review";
   section: string;
   options: Array<string> | null;
 };
 
 export type Cohort = {
+  versions?: {
+    id: string;
+    name: string;
+    features: string[];
+    historical: string | null;
+    evaluation: string;
+    note: string;
+    unavailable: string | null;
+  } | null;
   cohort: "sepsis" | "peritonitis" | "ihd" | "il2_postcovid";
   display_name: string;
   task: "regression" | "classification" | "multiclass";
