@@ -240,10 +240,12 @@ class Report:
         reports = s["quality"].get("reports", [])
         outside = {field for r in reports for field in r["below"] + r["above"]}
         flagged = [i["field"] for i in s["quality"].get("issues", []) if i["code"] == "source_review"]
+        if any(r.get("approximate") for r in reports):
+            self.note("Переносная версия. Границы округлены наружу, поэтому небольшие отклонения могут остаться незамеченными.")
         if outside or flagged:
             self.title("Что стоит перепроверить")
             if outside:
-                self.note(f"Показателей за пределами диапазона хотя бы одной выборки: {len(outside)}. "
+                self.note(f"Показателей за пределами хотя бы одного проверенного диапазона: {len(outside)}. "
                           "Сверьте значения и единицы с источником. Диапазон выборки не задаёт медицинскую норму.")
             if flagged:
                 self.note("Сверьте с источником: " + ", ".join(map(field_name, flagged)) + ".")

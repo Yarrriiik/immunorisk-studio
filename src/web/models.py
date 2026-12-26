@@ -104,6 +104,7 @@ class InputReport(WireModel):
     missing: list[str]
     withheld: list[str]
     reference_rows: int | None
+    approximate: bool = Field(default=False, exclude_if=lambda value: not value)
     unchecked: list[str]
     below: list[str]
     above: list[str]

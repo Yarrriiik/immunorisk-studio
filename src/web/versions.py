@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
-DIRECTORY = Path(__file__).resolve().parents[2] / "private_data/validation/stage5-final"
+ROOT = Path(__file__).resolve().parents[2]
+DIRECTORY = ROOT / ("portable/models" if (ROOT / "portable").is_dir() else "private_data/validation/stage5-final")
 
 # Reviewed hashes bind each executable joblib to its cohort, reference and study.
 BUNDLES = {
