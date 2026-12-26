@@ -71,8 +71,24 @@ def check(archive, target):
         finally:
             if server.poll() is None:
                 subprocess.run(["taskkill", "/pid", str(server.pid), "/t", "/f"], check=True)
+            server.wait(timeout=15)
+
+
+def cleanup(temp):
+    # Windows can hold mapped DLLs briefly even after taskkill has returned.
+    for attempt in range(10):
+        try:
+            temp.cleanup()
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(1)
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="Студия QA ") as d:
-        check(Path(sys.argv[1]), Path(d).resolve())
+    temp = tempfile.TemporaryDirectory(prefix="Студия QA ")
+    try:
+        check(Path(sys.argv[1]), Path(temp.name).resolve())
+    finally:
+        cleanup(temp)
