@@ -362,7 +362,22 @@ describe("stability of the saved prediction", () => {
     render(<StabilityPanel snapshot={{...snapshot, prediction: before,
       stability: [{...ready, max_shift:.25, examples: [{...ready.examples[0], prediction: after, shift:.25}]}]}} />);
     expect(screen.getByText(/60% → 35%/)).toBeTruthy();
-    expect(screen.getByText("Класс A → B")).toBeTruthy();
+    expect(screen.getByText("Группа A → B")).toBeTruthy();
+  });
+
+  it("names the tracked group of each model in a paired stability summary", () => {
+    const groups = [["ПостКовид_0", .3], ["ПостКовид_2", .7]] as Array<[string, number]>;
+    const first = multi(groups, "ПостКовид_2");
+    const second = multi([["ПостКовид_0", .8], ["ПостКовид_2", .2]], "ПостКовид_0");
+    const check = {...ready, examples: [], flips: 0};
+    const paired = {...snapshot, input: {...snapshot.input, model_mode: "both", shared_only: true},
+      prediction: first, experiment: {name: "Logit", prediction: second},
+      stability: [check, {...check, source: "experimental"}]} as Snapshot;
+    const {container} = render(<StabilityPanel snapshot={paired} />);
+    const rows = container.querySelectorAll(".stability-summary");
+    expect(rows[0].textContent).toContain("вероятности группы 2");
+    expect(rows[1].textContent).toContain("вероятности группы 0");
+    expect(container.textContent).not.toContain("ПостКовид_");
   });
 
   it("distinguishes no data, a failed check, a flat result, and a legacy record", () => {

@@ -1,5 +1,5 @@
 import type { Prediction, Snapshot, StabilityReport } from "./contracts";
-import { magnitude, percent, valueText } from "./presentation";
+import { magnitude, percent, valueText, groupCode } from "./presentation";
 import "./stability.css";
 
 function title(report: StabilityReport, snapshot: Snapshot) {
@@ -17,11 +17,16 @@ function summary(report: StabilityReport, answer: Prediction) {
   if (report.status === "unavailable") return "Проверка недоступна";
   if (report.status === "insufficient" || report.max_shift === null) return "Недостаточно данных";
   const count = report.omissions + report.variations;
-  const classes = answer.task === "regression" ? "" : report.flips
+  const metric = answer.task === "multiclass"
+    ? `вероятности группы ${groupCode(answer.predicted_label)}`
+    : answer.task === "classification" ? "вероятности резистентности" : "прогноза";
+  const classes = answer.task === "regression" ? "" : answer.task === "multiclass"
+    ? report.flips ? `Проверок со сменой группы — ${report.flips} из ${count}. ` : "Группа сохранилась. "
+    : report.flips
     ? `Проверок со сменой класса — ${report.flips} из ${count}. ` : "Класс сохранился. ";
   return classes + (report.max_shift <= 1e-12
     ? "Оценка не изменилась"
-    : "Максимальное изменение — " + change(report.max_shift, answer));
+    : `Максимальное изменение ${metric} — ${change(report.max_shift, answer)}`);
 }
 
 function exampleLabel(snapshot: Snapshot, fields: string[], value: number | null) {
@@ -48,6 +53,10 @@ function agreement(snapshot: Snapshot) {
   }
   if (cat.task !== "regression" && exp.task !== "regression") {
     const same = cat.predicted_label === exp.predicted_label;
+    if (cat.task === "multiclass") {
+      return same ? `На общих полях обе модели выбрали группу ${groupCode(cat.predicted_label)}`
+        : `На общих полях группы различаются. CatBoost — ${groupCode(cat.predicted_label)}, ${snapshot.experiment.name} — ${groupCode(exp.predicted_label)}`;
+    }
     return same ? "На общих полях обе модели выбрали класс " + cat.predicted_label
       : `На общих полях классы различаются. CatBoost — ${cat.predicted_label}, ${snapshot.experiment.name} — ${exp.predicted_label}`;
   }
@@ -66,7 +75,7 @@ function ModelCheck({ report, snapshot }: { report: StabilityReport; snapshot: S
         <p>Проверок с пропуском — {report.omissions}. С изменением числа — {report.variations}.
           {report.omissions === 0 && " Для проверки пропуска нужно больше полей."}
           {answer.task === "classification" && ` Смотрим вероятность класса 1. Порог — ${percent(answer.threshold)}.`}
-          {answer.task === "multiclass" && ` Смотрим вероятность исходного класса ${label}, даже если лидером стал другой класс.`}
+          {answer.task === "multiclass" && ` Отслеживаем вероятность группы ${groupCode(answer.predicted_label)}, даже если модель выбрала другую группу.`}
         </p>
         {report.examples.map(({ fields, value, prediction, flipped }, i) => (
           <div className="stability-case" key={i}>
@@ -74,7 +83,9 @@ function ModelCheck({ report, snapshot }: { report: StabilityReport; snapshot: S
             <strong>{measure(answer, label)} → {measure(prediction, label)}
               {answer.task === "regression" && " SOFA"}
               {flipped && prediction.task !== "regression" && answer.task !== "regression" &&
-                <small>Класс {answer.predicted_label} → {prediction.predicted_label}</small>}
+                <small>{answer.task === "multiclass"
+                  ? `Группа ${groupCode(answer.predicted_label)} → ${groupCode(prediction.predicted_label)}`
+                  : `Класс ${answer.predicted_label} → ${prediction.predicted_label}`}</small>}
             </strong>
           </div>
         ))}
@@ -93,7 +104,7 @@ export function StabilityPanel({ snapshot }: { snapshot: Snapshot }) {
         <span className="stability-heading">Устойчивость прогноза</span>
         {snapshot.stability.map(r => <span className="stability-summary" key={r.source}>
           <b>{title(r, snapshot)}</b>
-          <span>{summary(r, snapshot.prediction)}</span>
+          <span>{summary(r, r.source === "original" ? snapshot.prediction : snapshot.experiment!.prediction)}</span>
         </span>)}
         {comparison && <span className="stability-comparison">{comparison}</span>}
       </summary>
