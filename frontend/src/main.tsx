@@ -19,7 +19,7 @@ import type {
 import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
-import { targets } from "./presentation";
+import { resultTitles, targets } from "./presentation";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
 import { InputQuality } from "./InputQuality";
 import { StabilityPanel } from "./StabilityPanel";
@@ -1354,7 +1354,7 @@ export function App() {
                   <div className="result-head">
                     <div className="work-heading">
                       <span className="label">02 / {cohorts[selected]?.display_name} · {versionTitle(result.snapshot)}</span>
-                      <h1>Результат исследования.</h1>
+                      <h1>{resultTitles[result.snapshot.prediction.task]}</h1>
                     </div>
                     <span className="result-meta">
                       {formatDate(result.snapshot.created_at)}

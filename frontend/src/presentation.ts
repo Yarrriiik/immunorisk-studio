@@ -25,6 +25,12 @@ export function valueText(
 }
 
 /** Human-facing labels for the four supported cohort contracts. */
+export const resultTitles = {
+  regression: "Прогноз по шкале SOFA",
+  classification: "Резистентность при втором измерении",
+  multiclass: "Группа в исследовании IL-2",
+};
+
 export const targets = {
   regression: "Балл по шкале SOFA",
   classification: "Резистентность во второй точке измерения",

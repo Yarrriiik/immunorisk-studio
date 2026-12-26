@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StabilityPanel } from "../src/StabilityPanel";
-import { Prediction, PairPlot } from "../src/Prediction";
+import { Prediction, PairPlot, answerText } from "../src/Prediction";
 import { SavedInputs, InputChanges, SnapshotSummary } from "../src/Results";
 import { delta, percent, valueText } from "../src/presentation";
 import type {
@@ -59,15 +59,30 @@ describe("readable saved results", () => {
     render(<Prediction answer={binary(0.3, 0.4)} />);
     expect(
       screen
-        .getByRole("meter", { name: "Класс 0" })
+        .getByRole("meter", { name: "Класс 0 · нет резистентности" })
         .getAttribute("aria-valuenow"),
     ).toBe("70");
     expect(
       screen
-        .getByRole("meter", { name: "Класс 1" })
+        .getByRole("meter", { name: "Класс 1 · есть резистентность" })
         .getAttribute("aria-valuetext"),
     ).toBe("30%");
     expect(screen.getByText(/не ниже 40%/)).toBeTruthy();
+  });
+  it("preserves the saved decision when the rounded probability looks like the threshold", () => {
+    const saved = binary(.199999, .2);
+    const {container} = render(<Prediction answer={saved} />);
+    expect(container.querySelector(".class-value")!.textContent).toBe("20%");
+    expect(container.textContent).toContain("класс 0");
+    expect(container.textContent).toContain("до округления");
+    expect(answerText(saved)).toContain("класс 0 (нет)");
+  });
+  it("uses the saved group even for tied probabilities and label zero", () => {
+    const saved = multi([[2, .4], [0, .4], [1, .2]], 0);
+    render(<Prediction answer={saved} />);
+    expect(screen.getByText("Группа 0", {selector: ".class-value"})).toBeTruthy();
+    expect(screen.getByText(/этой группы по оценке модели — 40%/)).toBeTruthy();
+    expect(answerText(saved)).toBe("Группа 0 · 40%");
   });
   it("shows every supplied multiclass probability, beyond top three", () => {
     render(
@@ -86,7 +101,7 @@ describe("readable saved results", () => {
     expect(screen.getAllByRole("meter")).toHaveLength(4);
     expect(
       screen
-        .getByRole("meter", { name: "Класс D" })
+        .getByRole("meter", { name: "Группа D" })
         .getAttribute("aria-valuetext"),
     ).toBe("10%");
   });

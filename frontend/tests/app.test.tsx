@@ -367,7 +367,7 @@ describe("Multiple case workflow", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Повторить исходный запрос" }),
     );
-    await screen.findByRole("heading", { name: "Результат исследования." });
+    await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
     expect(mock).toHaveBeenCalledWith(`/cases/${draftId}`);
     expect(send).toHaveBeenCalledWith("/analyses", input, key);
   });
@@ -415,7 +415,7 @@ describe("Draft lifecycle after direct links and refresh", () => {
         expect(post).not.toHaveBeenCalled();
         expect(pendingOperations("qa")).toHaveLength(1);
       } else {
-        await screen.findByRole("heading", { name: "Результат исследования." });
+        await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
         expect(post).toHaveBeenCalledWith("/analyses", input, key);
         expect(pendingOperations("qa")).toHaveLength(0);
       }
@@ -501,7 +501,7 @@ describe("Draft lifecycle after direct links and refresh", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Проверить результат" }),
     );
-    await screen.findByRole("heading", { name: "Результат исследования." });
+    await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
     expect(
       post.mock.calls.filter(([path]) => path === "/analyses"),
     ).toHaveLength(1);

@@ -2,12 +2,16 @@ import type { Prediction as Answer } from "./contracts";
 import { regressionScale } from "./logic";
 import { number, magnitude, delta, percent } from "./presentation";
 export { number } from "./presentation";
+function groupProbability(p: Extract<Answer, {task: "multiclass"}>) {
+  return p.probabilities.find(entry => entry.label === p.predicted_label)?.probability;
+}
+
 export function answerText(p: Answer) {
-  return p.task === "regression"
-    ? `SOFA ${magnitude(p.value)}`
-    : p.task === "classification"
-      ? `Класс ${p.predicted_label} · ${p.predicted_label ? "резистентность" : "нет резистентности"}`
-      : `Группа ${p.predicted_label}`;
+  if (p.task === "regression") return `SOFA ${magnitude(p.value)}`;
+  if (p.task === "classification")
+    return `Резистентность · ${percent(p.positive_probability)} при пороге ${percent(p.threshold)} · класс ${p.predicted_label} (${p.predicted_label ? "да" : "нет"})`;
+  const score = groupProbability(p);
+  return `Группа ${p.predicted_label}${score == null ? "" : " · " + percent(score)}`;
 }
 function ProbabilityBar({
   label,
@@ -60,9 +64,11 @@ export function Prediction({
         <div className={compact ? "compare-number" : "result-value"}>
           {magnitude(answer.value)}
         </div>
-        <div className="result-unit">Прогноз по шкале SOFA, баллы</div>
+        <div className="result-unit">Прогноз в баллах SOFA</div>
+        {!compact && <p className="field-note">SOFA отражает нарушения работы шести систем органов. Модель оценивает сумму баллов, поэтому прогноз может быть дробным.</p>}
       </div>
     );
+  const groupScore = answer.task === "multiclass" ? groupProbability(answer) : undefined;
   const probabilities =
     answer.task === "classification"
       ? [
@@ -73,21 +79,24 @@ export function Prediction({
   return (
     <div className="class-answer">
       <span className="label">
-        {answer.task === "classification" ? "ПРОГНОЗ РЕЗИСТЕНТНОСТИ" : "ГРУППА ПО ПРОГНОЗУ МОДЕЛИ"}
+        {answer.task === "classification" ? "ВЕРОЯТНОСТЬ РЕЗИСТЕНТНОСТИ" : "ВЫБОР МОДЕЛИ"}
       </span>
       <div className={compact ? "compare-number" : "class-value"}>
-        Класс {answer.predicted_label}
+        {answer.task === "classification"
+          ? percent(answer.positive_probability)
+          : `Группа ${answer.predicted_label}`}
       </div>
-      {answer.task === "classification" && (
-        <div className="result-unit">
-          {answer.predicted_label === 1 ? "Модель ожидает резистентность" : "Модель не ожидает резистентности"}
-        </div>
-      )}
+      <div className="result-unit">
+        {answer.task === "classification" ? <>
+          <span>{answer.predicted_label === 1 ? "Модель ожидает резистентность" : "Модель не ожидает резистентности"}</span>
+          {" · класс "}{answer.predicted_label}
+        </> : groupScore != null && <>Вероятность этой группы по оценке модели — {percent(groupScore)}</>}
+      </div>
       <div className="probabilities">
         {probabilities.map((p) => (
           <ProbabilityBar
             key={`${typeof p.label}:${p.label}`}
-            label={`Класс ${p.label}`}
+            label={answer.task === "classification" ? `Класс ${p.label} · ${p.label === 1 ? "есть резистентность" : "нет резистентности"}` : `Группа ${p.label}`}
             probability={p.probability}
             threshold={answer.task === "classification" && p.label === 1 ? answer.threshold : undefined}
           />
@@ -95,8 +104,10 @@ export function Prediction({
       </div>
       <p className="field-note">
         {answer.task === "classification"
-          ? `Метка на полосе показывает порог. При вероятности класса 1 не ниже ${percent(answer.threshold)} модель выбирает класс 1, иначе класс 0.`
-          : "Выбран класс с наибольшей вероятностью. Номер класса обозначает группу, а не степень тяжести."}
+          ? compact ? `Порог для класса 1 — ${percent(answer.threshold)}. Сравнение до округления.`
+            : `Метка на полосе — порог. Модель выбирает класс 1 при вероятности резистентности не ниже ${percent(answer.threshold)}. Сравнение идёт до округления.`
+          : compact ? "Номер группы не указывает на тяжесть состояния."
+            : "Модель выбрала группу с наибольшей вероятностью. Номер группы не указывает на тяжесть состояния. Медицинская расшифровка групп не подтверждена."}
       </p>
     </div>
   );

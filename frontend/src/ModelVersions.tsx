@@ -1,6 +1,6 @@
 import type { Cohort, Input, Mode, Snapshot } from "./contracts";
 import { Prediction, answerText } from "./Prediction";
-import { delta, percent, magnitude, metricHelp } from "./presentation";
+import { delta, percent, magnitude, metricHelp, taskHelp } from "./presentation";
 import "./versions.css";
 
 const modes: Record<Mode, string> = {
@@ -124,11 +124,11 @@ function ModelDelta({ snapshot }: { snapshot: Snapshot }) {
   if (a.task === "regression" && b.task === "regression")
     return <strong>{delta(b.value - a.value)} балла SOFA</strong>;
   if (a.task === "classification" && b.task === "classification")
-    return <strong>Класс 1 · {delta((b.positive_probability - a.positive_probability) * 100)} п. п.</strong>;
+    return <strong>Вероятность резистентности · {delta((b.positive_probability - a.positive_probability) * 100)} п. п.</strong>;
   if (a.task === "multiclass" && b.task === "multiclass")
     return <div className="version-deltas">{b.probabilities.map(p => {
       const first = a.probabilities.find(v => v.label === p.label);
-      return first && <b key={`${typeof p.label}:${p.label}`}>Класс {p.label} · {delta((p.probability - first.probability) * 100)} п. п.</b>;
+      return first && <b key={`${typeof p.label}:${p.label}`}>Группа {p.label} · {delta((p.probability - first.probability) * 100)} п. п.</b>;
     })}</div>;
   return null;
 }
@@ -140,6 +140,7 @@ export function ModelAnswers({ snapshot }: { snapshot: Snapshot }) {
   const ref = snapshot.input.reference.sofa;
   return (
     <section className="version-answers" aria-label={versionTitle(snapshot)}>
+      <p className="field-note">{taskHelp[snapshot.prediction.task]}</p>
       {both && <p className="comparison-scope">{snapshot.input.shared_only ? "Только общие поля" : "Все доступные поля"}</p>}
       <div className={both ? "version-pair" : ""}>
         {both && <article>
@@ -162,9 +163,7 @@ export function ModelAnswers({ snapshot }: { snapshot: Snapshot }) {
         <ModelDelta snapshot={snapshot} />
         {snapshot.prediction.task !== "regression" && exp.prediction.task !== "regression" &&
           <p>{snapshot.prediction.predicted_label === exp.prediction.predicted_label
-            ? "Классы совпали." : "Модели выбрали разные классы."}
-            {snapshot.prediction.task === "classification" && exp.prediction.task === "classification" &&
-              ` Пороги — ${percent(snapshot.prediction.threshold)} и ${percent(exp.prediction.threshold)}.`}</p>}
+            ? "Обе модели сделали одинаковый выбор." : "Модели сделали разный выбор."}</p>}
         <p>{snapshot.prediction.task !== "regression" && "Разница вероятностей указана в процентных пунктах (п. п.). "}
           Разницу считаем до округления. Она не показывает, какая модель точнее.</p>
         <details>
@@ -193,9 +192,7 @@ function ScopeCheck({ snapshot }: { snapshot: Snapshot }) {
   const shared = snapshot.input.shared_only ? snapshot.prediction : snapshot.other_scope!;
   const show = (p: Snapshot["prediction"]) => p.task === "classification"
     ? `Класс ${p.predicted_label} · вероятность класса 1 — ${percent(p.positive_probability)}`
-    : p.task === "multiclass"
-      ? `Класс ${p.predicted_label} · ${percent(p.probabilities.find(v => v.label === p.predicted_label)!.probability)}`
-      : answerText(p);
+    : answerText(p);
   return (
     <div className="scope-check">
       <h3>Как влияет состав данных</h3>
