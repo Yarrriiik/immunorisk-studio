@@ -28,6 +28,8 @@
 
 ### Границы справки
 
+[Повторная сверка по четырём направлениям](../indicator-review.md) описывает расширенный словарь и правила подтверждения единиц.
+
 Названия и ограничения сверены со [справочником полей](../indicators.csv), [проверкой единиц](../../qa/STAGE3.md) и [описанием вкладов](../../qa/STAGE7.md). Словарь охватывает часть сокращений. Неизвестные единицы и коды нужно сверять с исходной таблицей. Поиск по расшифровкам сохраняет исходные имена столбцов, включая суффиксы повторных измерений.
 
 При проверке терминов использованы [описание SOFA](https://pmc.ncbi.nlm.nih.gov/articles/PMC12573119/), [шкала Глазго](https://www.glasgowcomascale.org/what-is-gcs/), [коагулограмма](https://gnicpm.ru/laboratornaya-diagnostika-opisaniya/koagulogramma.html), [показатели анализа крови](https://alfaclinic.moscow/analizy/o-chem-govorjat-analizy-krovi/), [АЛТ и АСТ](https://t-j.ru/biochemical-analysis/), [нейтрофилы](https://www.cmd-online.ru/analizy-i-tseny/katalog-analizov/neytrofily/) и [ИВЛ](https://www.msdmanuals.com/ru/home/заболевания-легких-и-дыхательных-путей/дыхательная-недостаточность-и-острый-респираторный-дистресс-синдром/искусственная-вентиляция-легких).

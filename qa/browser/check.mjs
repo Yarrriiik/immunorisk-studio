@@ -589,6 +589,24 @@ tests.models = async () => {
       await click(which, dialog());
       await dialog().waitFor({ state: "hidden" });
       assert((await profile().inputValue()).includes(cohort.toUpperCase()));
+      const guidance = {
+        sepsis: /Масштаб сверен по эритроцитарным индексам/,
+        peritonitis: /Коды в легенде и таблице расходятся/,
+        ihd: /Безразмерное отношение/,
+        il2_postcovid: /Доля от числа лейкоцитов/,
+      };
+      await p.locator(".field-note").filter({hasText: guidance[cohort]}).first().waitFor();
+      const [term, expected] = {
+        sepsis: ["коэффициент вариации", "RDW-CV"],
+        peritonitis: ["системного воспалительного", "SIRS"],
+        ihd: ["липопротеины низкой", "ЛПНП"],
+        il2_postcovid: ["естественные киллеры", "NK"],
+      }[cohort];
+      const search = label("Найти показатель в полной схеме");
+      await search.fill(term);
+      await p.locator(".fields label, .feature-picker button").filter({hasText: expected}).first().waitFor();
+      await noOverflow();
+      await search.clear();
       await calc();
       await noOverflow();
       await shot("result-" + cohort);
