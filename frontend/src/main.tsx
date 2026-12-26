@@ -19,6 +19,7 @@ import type {
 import { api, post, ApiError, useSession } from "./api";
 import { Scene, Dock, Mark } from "./Scene";
 import { Landing } from "./Landing";
+import { targets } from "./presentation";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
 import { InputQuality } from "./InputQuality";
 import { Sensitivity } from "./Sensitivity";
@@ -1318,7 +1319,7 @@ export function App() {
                 <div className="result-main">
                   <div className="result-head">
                     <div className="work-heading">
-                      <span className="label">02 / {versionTitle(result.snapshot)}</span>
+                      <span className="label">02 / {cohorts[selected]?.display_name} · {versionTitle(result.snapshot)}</span>
                       <h1>Результат исследования.</h1>
                     </div>
                     <span className="result-meta">
@@ -1356,6 +1357,10 @@ export function App() {
                     </button>
                   </div>
                   {exports(result)}
+                  <p className="field-note">
+                    PDF — отчёт для чтения, CSV — таблица, JSON — данные расчёта.
+                    {result.kind === "scenario" && " В файлах есть и исходный анализ, и сценарий."}
+                  </p>
                   <InputQuality quality={result.snapshot.quality} />
                   <ExplanationPanel key={result.id} snapshot={result.snapshot} />
                   <Sensitivity key={"curve-" + result.id} analysis={result} />
@@ -1396,7 +1401,10 @@ export function App() {
                       <details className="model-details">
                         <summary>Идентификаторы модели и снимка</summary>
                         <p>ID: {result.id}</p>
-                        <p>Модель: {result.snapshot.model.id}</p>
+                        <p>Версия {result.snapshot.input.model_mode === "experimental" ? result.snapshot.experiment?.name : "CatBoost"} · {result.snapshot.model.id}</p>
+                        {result.snapshot.input.model_mode === "both" && result.snapshot.experiment && (
+                          <p>Версия {result.snapshot.experiment.name} · {result.snapshot.experiment.id}</p>
+                        )}
                         <p>Схема: {result.snapshot.model.contract_hash}</p>
                       </details>
                       <p>
@@ -1636,6 +1644,7 @@ export function App() {
                 <div className="work-heading">
                   <span className="label">СОХРАНЁННЫЕ СНИМКИ</span>
                   <h1>История исследования.</h1>
+                  <p>Откройте кейс по названию, чтобы увидеть расчёт на момент сохранения или скачать отчёт. Правки черновика сюда не попадают.</p>
                 </div>
                 {notice}
                 <div className="history-filters">
@@ -1692,7 +1701,7 @@ export function App() {
                         )?.display_name
                       }
                     </span>
-                    <span>{versionTitle(r.snapshot)} · {shortAnswer(r.snapshot)}</span>
+                    <span>{versionTitle(r.snapshot)}<br />{shortAnswer(r.snapshot)}</span>
                     <time dateTime={r.snapshot.created_at}>
                       {formatDate(r.snapshot.created_at)}
                     </time>
@@ -1752,7 +1761,7 @@ export function App() {
           <ul>
             {cohorts.map((c) => (
               <li key={c.cohort}>
-                {c.display_name}: {c.target_col}, {c.feature_count} признаков.
+                {c.display_name} — {targets[c.task].toLocaleLowerCase("ru")}, полей CatBoost: {c.feature_count}.
               </li>
             ))}
           </ul>

@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type { Snapshot, Input } from "./contracts";
 import { filled, changes } from "./logic";
-import { delta, magnitude, valueText } from "./presentation";
+import { delta, magnitude, valueText, targets, taskHelp } from "./presentation";
 
 export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
   const reference = snapshot.input.reference.sofa,
     warnings = (snapshot.quality.issues ?? []).filter(
       (issue) => issue.severity === "warning",
     );
+  const both = snapshot.input.model_mode === "both";
   const experiment = snapshot.input.model_mode === "experimental" ? snapshot.experiment : undefined;
   const count = snapshot.input.shared_only && snapshot.experiment
     ? snapshot.experiment.used.length : experiment?.used.length ?? snapshot.quality.filled_count;
@@ -19,28 +20,38 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
     >
       <dl className="snapshot-facts">
         <div>
-          <dt>Цель модели</dt>
-          <dd>{snapshot.model.target_col}</dd>
+          <dt>Что прогнозируем</dt>
+          <dd>{targets[snapshot.prediction.task]}</dd>
         </div>
         <div>
-          <dt>{snapshot.input.shared_only ? "Общие значения для CatBoost" : "Заполнено показателей"}</dt>
+          <dt>{both ? "Передано в CatBoost" : "Заполнено показателей"}</dt>
           <dd>
             {count}{" "}
             <small>из {total}</small>
           </dd>
         </div>
         <div>
-          <dt>Не заполнено в схеме</dt>
+          <dt>{both ? "Без значения в CatBoost" : "Не заполнено в схеме"}</dt>
           <dd>
             {total - count}
           </dd>
         </div>
       </dl>
       <p className="field-note">
-        {count < total &&
-          "Неполный профиль. Модель получила пропуски. "}
-        Количество заполненных полей описывает вход, а не надёжность прогноза.
+        {count < total && "Неполный профиль. "}
+        {snapshot.input.shared_only && "CatBoost получает только общие значения. "}
+        По числу заполненных полей нельзя судить о точности прогноза.
       </p>
+      <details className="reading-guide">
+        <summary>{snapshot.prediction.task === "regression" ? "Как читать баллы SOFA" : "Как читать вероятности и классы"}</summary>
+        <p>{taskHelp[snapshot.prediction.task]}</p>
+        <p>{snapshot.prediction.task === "regression"
+          ? "Сама шкала имеет диапазон от 0 до 24 баллов. Значение на экране рассчитала модель. Его можно сравнить с отдельно введённым наблюдаемым баллом."
+          : "Проценты показывают оценку модели для этого профиля. Разницу вероятностей измеряем в процентных пунктах (п. п.). Например, рост с 20% до 25% даёт +5 п. п."}</p>
+        <p>Поле в таблице — «{snapshot.model.target_col}».</p>
+        <p>Версии на момент расчёта · {experiment?.name ?? "CatBoost"} {snapshot.model.id?.slice(0, 12)}
+          {both && snapshot.experiment && ` · ${snapshot.experiment.name} ${snapshot.experiment.id.slice(0, 12)}`}</p>
+      </details>
       {snapshot.prediction.task === "regression" && reference != null && (
         <div className="reference-comparison">
           <span>
@@ -48,11 +59,10 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
           </span>
           <span>
             {snapshot.input.model_mode === "both" ? "CatBoost" : "Прогноз"} − наблюдаемая{" "}
-            <b>{delta(snapshot.prediction.value - reference)} баллы</b>
+            <b>{delta(snapshot.prediction.value - reference)}</b>
           </span>
           <p className="field-note">
-            Наблюдаемое значение задано отдельно и не является входным признаком
-            модели.
+            Разница в баллах SOFA. Наблюдаемое значение служит только для сравнения и не влияет на прогноз.
           </p>
         </div>
       )}

@@ -358,3 +358,28 @@
     font-size: 24px;
   }
 }
+
+.reading-guide {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.reading-guide > summary {
+  display: list-item;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+}
+.reading-guide > p {
+  max-width: 70ch;
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+.workspace summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

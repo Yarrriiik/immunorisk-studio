@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { Cohort } from "./contracts";
 import { Dock, Mark } from "./Scene";
+import { taskHelp } from "./presentation";
 export const kinds = {
-  regression: "Регрессия SOFA",
+  regression: "Прогноз SOFA в баллах",
   classification: "Класс резистентности",
-  multiclass: "Многоклассовый ответ",
+  multiclass: "Одна из четырёх групп",
 };
 export function Landing({
   cohorts,
@@ -62,14 +63,14 @@ export function Landing({
               результаты.
             </h2>
             <p>
-              От одного профиля —<br />к следующему вопросу.
+              Измените показатель<br />и сравните прогнозы.
             </p>
           </div>
           <div className="scene-coordinate">
-            <span>{c.cohort.toUpperCase()}</span>
+            <span>{c.cohort === "ihd" ? "ИБС" : c.display_name}</span>
             <span>{kinds[c.task]}</span>
             <span>
-              ПРИЗНАКИ В СХЕМЕ / <b>{c.feature_count}</b>
+              ПОЛЕЙ CATBOOST / <b>{c.feature_count}</b>
             </span>
           </div>
           <button
@@ -116,16 +117,12 @@ export function Landing({
           <div>
             <h2>{c.display_name}</h2>
             <span className="study-subtitle">
-              Собственная схема.
-              <br />
-              Собственный тип ответа.
+              {kinds[c.task]}
             </span>
           </div>
           <div>
             <p>
-              {c.task === "regression"
-                ? "Показатели профиля становятся входом для регрессии SOFA. Сохраните исходный ответ, измените данные в отдельном сценарии и сравните два состояния."
-                : "Исследуйте ответ модели классификации. Сохраните распределение вероятностей и сравните его с отдельным сценарием."}
+              {taskHelp[c.task]}
             </p>
             <button
               className="text-link"
@@ -172,7 +169,7 @@ export function Landing({
         <div className="example-content" data-step={step}>
           <div className="example-explanation">
             <span className="label">
-              {c.cohort.toUpperCase()} / 0{step + 1}
+              {c.display_name} / 0{step + 1}
             </span>
             <h3>
               {
@@ -188,12 +185,12 @@ export function Landing({
                 [
                   "Загрузите основной или расширенный синтетический пример. Каждый показатель связан с точным названием в схеме модели.",
                   "Расчёт сохраняет вход, ответ и идентификатор модели. Можно вернуться к этому снимку в истории.",
-                  "Измените один или несколько входов. Новый ответ сравнивается с исходным; сохранение создаёт отдельную запись.",
+                  "Измените показатели и пересчитайте прогноз. Сценарий можно сохранить отдельно от исходного анализа.",
                 ][step]
               }
             </p>
             <span className="demo-badge">
-              Синтетические данные · реальный инференс
+              Учебные данные · расчёт модели
             </span>
           </div>
           <div className="example-data">
@@ -229,10 +226,10 @@ export function Landing({
         </h2>
         <div className="method-flow">
           {[
-            ["01", "Схема входов", "Название, тип и привязка поля."],
-            ["02", "Модель", "Модель собственного направления."],
-            ["03", "Расчёт", "Ответ и контекст выполнения."],
-            ["04", "Снимок", "Данные, связанные с результатом."],
+            ["01", "Профиль", "Показатели одного случая, введённые вручную или из файла."],
+            ["02", "Модель", "Версия алгоритма, которая обработала эти показатели."],
+            ["03", "Прогноз", "Балл SOFA или класс с вероятностями по группам."],
+            ["04", "Снимок", "Сохранённые вместе показатели, прогноз и версия модели."],
           ].map(([n, t, p]) => (
             <div key={n}>
               <span>{n}</span>

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ExplanationPanel } from "../src/ExplanationPanel";
-import { ModelAnswers, ModelChooser } from "../src/ModelVersions";
+import { ModelAnswers, ModelChooser, shortAnswer } from "../src/ModelVersions";
 import type { Cohort, Input, Snapshot } from "../src/contracts";
 import { inputDigest } from "../src/operations";
 
@@ -86,7 +86,17 @@ describe("model management", () => {
                     prediction: { task: "regression", value: 7.9566 } },
     } as Snapshot;
     render(<ModelAnswers snapshot={snapshot} />);
+    expect(shortAnswer(snapshot)).toBe("CatBoost · SOFA 6,33 / ExtraTrees · SOFA 7,96");
     expect(screen.getByText("+1,62 балла SOFA")).toBeTruthy();
     expect(screen.getByText("Использовано 1 из 20")).toBeTruthy();
   });
+});
+
+it.each([
+  ["regression", /MAE показывает/],
+  ["classification", /F1 учитывает, сколько/],
+  ["multiclass", /Macro-F1 усредняет/],
+] as const)("explains metrics for %s on demand", (task, expected) => {
+  render(<ModelChooser input={input} cohort={{...cohort, task}} change={vi.fn()} disabled={false} />);
+  expect(screen.getByText(expected).closest("details")!.open).toBe(false);
 });

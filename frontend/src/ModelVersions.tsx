@@ -1,6 +1,6 @@
 import type { Cohort, Input, Mode, Snapshot } from "./contracts";
 import { Prediction, answerText } from "./Prediction";
-import { delta, percent, magnitude } from "./presentation";
+import { delta, percent, magnitude, metricHelp } from "./presentation";
 import "./versions.css";
 
 const modes: Record<Mode, string> = {
@@ -54,6 +54,8 @@ export function ModelChooser({ cohort, input, change, disabled }: {
           <p>{versions.name} · заполнено {used.length} из {names.length}</p>
         )}
       </div>
+      {names.length > 0 && mode === "original" &&
+        <p>Для первого расчёта подойдёт CatBoost. Выберите «Сравнить обе», чтобы проверить ответ другого алгоритма на этом профиле.</p>}
       {versions?.unavailable && <p role="status">{versions.unavailable}</p>}
       {versions && names.length > 0 && mode !== "original" && (
         <>
@@ -68,8 +70,8 @@ export function ModelChooser({ cohort, input, change, disabled }: {
           <p>{mode === "both"
             ? input.shared_only
               ? `Обе модели получат одинаковые значения (${used.length}). Остальные поля сохранятся в профиле. У CatBoost они будут пропусками.`
-              : "Каждая модель использует доступные ей поля. На экране результата можно проверить влияние дополнительных данных."
-            : "Остальные поля сохранятся в профиле и не повлияют на ответ."}</p>
+              : "Модели используют разные наборы полей. Выберите «Только общие поля», чтобы обе получили одни и те же значения."
+            : "Эта версия использует часть полей. Остальные сохранятся в профиле и не повлияют на ответ."}</p>
           {used.length === 0 && <p className="field-error">Заполните хотя бы одно поле экспериментальной модели.</p>}
           {missing.length > 0 && <button className="text-link" type="button" disabled={disabled}
             onClick={() => change({ ...input, revision: input.revision + 1,
@@ -80,18 +82,20 @@ export function ModelChooser({ cohort, input, change, disabled }: {
       )}
       {versions && <details>
         <summary>О версиях и качестве моделей</summary>
+        <p>Экспериментальная версия решает ту же задачу другим алгоритмом на отобранных полях. Так можно проверить, как меняется прогноз. Преимущество этой версии пока не доказано.</p>
+        <p>{metricHelp[cohort.task]}</p>
         <div className="version-meta">
           <div>
             <b>CatBoost · {cohort.feature_count} полей</b>
             <p>{versions.historical ?? "Оценка недоступна"}</p>
-            <p>Исторический результат. Состав тестовой выборки неизвестен.</p>
-            {cohort.model_id && <code>{cohort.model_id.slice(0, 12)}</code>}
+            {versions.historical && <p>Оценка из старого отчёта. Точный состав проверочной выборки неизвестен.</p>}
+            {cohort.model_id && <code>Версия {cohort.model_id.slice(0, 12)}</code>}
           </div>
           <div>
             <b>{versions.name}{names.length ? ` · ${names.length} полей` : ""}</b>
             <p>{versions.evaluation}</p>
-            <p>Среднее по трём разбиениям для процедуры подбора. Отдельной проверки итоговой версии нет.</p>
-            <code>{versions.id.slice(0, 12)}</code>
+            <p>Среднее по трём проверкам при подборе модели. Итоговую версию отдельно не проверяли.</p>
+            <code>Версия {versions.id.slice(0, 12)}</code>
           </div>
         </div>
         <p>Оценки получены разными способами. Сравнивать их напрямую нельзя. {versions.note}</p>
@@ -106,12 +110,13 @@ export function ModelChooser({ cohort, input, change, disabled }: {
 
 export function versionTitle(snapshot: Snapshot) {
   if (snapshot.input.model_mode === "both") return snapshot.input.shared_only ? "Сравнение · общие поля" : "Сравнение моделей";
-  return snapshot.experiment?.name ?? "CatBoost";
+  return snapshot.experiment ? `Экспериментальная · ${snapshot.experiment.name}` : "Исходная · CatBoost";
 }
 
 export function shortAnswer(snapshot: Snapshot) {
-  return answerText(snapshot.prediction) + (snapshot.input.model_mode === "both" && snapshot.experiment
-    ? " / " + answerText(snapshot.experiment.prediction) : "");
+  const first = answerText(snapshot.prediction);
+  if (snapshot.input.model_mode !== "both" || !snapshot.experiment) return first;
+  return `CatBoost · ${first} / ${snapshot.experiment.name} · ${answerText(snapshot.experiment.prediction)}`;
 }
 
 function ModelDelta({ snapshot }: { snapshot: Snapshot }) {
@@ -123,7 +128,7 @@ function ModelDelta({ snapshot }: { snapshot: Snapshot }) {
   if (a.task === "multiclass" && b.task === "multiclass")
     return <div className="version-deltas">{b.probabilities.map(p => {
       const first = a.probabilities.find(v => v.label === p.label);
-      return first && <b key={p.label}>{p.label} · {delta((p.probability - first.probability) * 100)} п. п.</b>;
+      return first && <b key={`${typeof p.label}:${p.label}`}>Класс {p.label} · {delta((p.probability - first.probability) * 100)} п. п.</b>;
     })}</div>;
   return null;
 }
@@ -160,13 +165,21 @@ export function ModelAnswers({ snapshot }: { snapshot: Snapshot }) {
             ? "Классы совпали." : "Модели выбрали разные классы."}
             {snapshot.prediction.task === "classification" && exp.prediction.task === "classification" &&
               ` Пороги — ${percent(snapshot.prediction.threshold)} и ${percent(exp.prediction.threshold)}.`}</p>}
-        <p>Разница рассчитана до округления. Она не показывает, какая модель точнее.</p>
+        <p>{snapshot.prediction.task !== "regression" && "Разница вероятностей указана в процентных пунктах (п. п.). "}
+          Разницу считаем до округления. Она не показывает, какая модель точнее.</p>
+        <details>
+          <summary>Почему ответы могут отличаться?</summary>
+          <p>CatBoost и {exp.name} по-разному учитывают сочетания показателей и пропуски.
+            {snapshot.input.shared_only
+              ? " В этом расчёте обе версии получили одни и те же значения."
+              : " В режиме «Все доступные поля» CatBoost также может учитывать дополнительные показатели."}
+            {snapshot.prediction.task === "classification" && " Каждая версия сравнивает вероятность класса 1 со своим порогом."}</p>
+        </details>
       </div>}
       {both && snapshot.other_scope && <ScopeCheck snapshot={snapshot} />}
       <details>
         <summary>Поля, использованные экспериментальной моделью ({exp.used.length})</summary>
         <ul>{exp.used.map(name => <li key={name}>{name}</li>)}</ul>
-        <code>{exp.id}</code>
       </details>
     </section>
   );
@@ -179,15 +192,15 @@ function ScopeCheck({ snapshot }: { snapshot: Snapshot }) {
   const full = snapshot.input.shared_only ? snapshot.other_scope! : snapshot.prediction;
   const shared = snapshot.input.shared_only ? snapshot.prediction : snapshot.other_scope!;
   const show = (p: Snapshot["prediction"]) => p.task === "classification"
-    ? `Класс ${p.predicted_label} · P(1) ${percent(p.positive_probability)}`
+    ? `Класс ${p.predicted_label} · вероятность класса 1 — ${percent(p.positive_probability)}`
     : p.task === "multiclass"
-      ? `${p.predicted_label} · ${percent(p.probabilities.find(v => v.label === p.predicted_label)!.probability)}`
+      ? `Класс ${p.predicted_label} · ${percent(p.probabilities.find(v => v.label === p.predicted_label)!.probability)}`
       : answerText(p);
   return (
     <div className="scope-check">
       <h3>Как влияет состав данных</h3>
       {extra.length ? <>
-        <p>CatBoost на двух наборах заполненных полей. У экспериментальной модели вход одинаковый.</p>
+        <p>Здесь оба ответа дал CatBoost. Во втором расчёте мы оставили только значения, доступные обеим моделям.</p>
         <div className="version-meta">
           <div>Все доступные · {snapshot.quality.filled_count}<b>{show(full)}</b></div>
           <div>Только общие · {common.length}<b>{show(shared)}</b></div>

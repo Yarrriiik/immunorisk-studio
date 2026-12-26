@@ -273,3 +273,26 @@ describe("readable saved results", () => {
     expect(screen.getByText("Неполный профиль")).toBeTruthy();
   });
 });
+
+it("explains SOFA in a closed disclosure using the saved version", async () => {
+  const snapshot = {
+    input: { reference: {} }, model: { target_col: "SOFA", id: "0123456789abcdef" },
+    prediction: regression(6.33), quality: { filled_count: 8, total_count: 74 },
+  } as Snapshot;
+  render(<SnapshotSummary snapshot={snapshot} />);
+  const guide = screen.getByText("Как читать баллы SOFA");
+  expect(guide.closest("details")!.open).toBe(false);
+  await userEvent.click(guide);
+  expect(guide.closest("details")!.open).toBe(true);
+  expect(screen.getByText(/шести систем органов/)).toBeTruthy();
+  expect(screen.getByText(/CatBoost 0123456789ab/)).toBeTruthy();
+});
+
+it("uses the saved binary decision at the threshold even below 50%", () => {
+  const {rerender, container} = render(<Prediction answer={binary(.2, .2)} />);
+  expect(screen.getByText("Модель ожидает резистентность")).toBeTruthy();
+  expect(container.querySelector<HTMLElement>(".probability-threshold")?.style.left).toBe("20%");
+  rerender(<Prediction answer={binary(.2, .6)} />);
+  expect(screen.getByText("Модель не ожидает резистентности")).toBeTruthy();
+  expect(screen.getByText(/не ниже 60%/)).toBeTruthy();
+});

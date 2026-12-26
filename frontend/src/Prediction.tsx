@@ -4,8 +4,10 @@ import { number, magnitude, delta, percent } from "./presentation";
 export { number } from "./presentation";
 export function answerText(p: Answer) {
   return p.task === "regression"
-    ? `${magnitude(p.value)} SOFA`
-    : `Класс ${p.predicted_label}`;
+    ? `SOFA ${magnitude(p.value)}`
+    : p.task === "classification"
+      ? `Класс ${p.predicted_label} · ${p.predicted_label ? "резистентность" : "нет резистентности"}`
+      : `Группа ${p.predicted_label}`;
 }
 function ProbabilityBar({
   label,
@@ -58,7 +60,7 @@ export function Prediction({
         <div className={compact ? "compare-number" : "result-value"}>
           {magnitude(answer.value)}
         </div>
-        <div className="result-unit">SOFA · баллы · прогноз модели</div>
+        <div className="result-unit">Прогноз по шкале SOFA, баллы</div>
       </div>
     );
   const probabilities =
@@ -70,23 +72,31 @@ export function Prediction({
       : answer.probabilities;
   return (
     <div className="class-answer">
-      <span className="label">ПРЕДСКАЗАННЫЙ КЛАСС</span>
+      <span className="label">
+        {answer.task === "classification" ? "ПРОГНОЗ РЕЗИСТЕНТНОСТИ" : "ГРУППА ПО ПРОГНОЗУ МОДЕЛИ"}
+      </span>
       <div className={compact ? "compare-number" : "class-value"}>
         Класс {answer.predicted_label}
       </div>
+      {answer.task === "classification" && (
+        <div className="result-unit">
+          {answer.predicted_label === 1 ? "Модель ожидает резистентность" : "Модель не ожидает резистентности"}
+        </div>
+      )}
       <div className="probabilities">
         {probabilities.map((p) => (
           <ProbabilityBar
             key={`${typeof p.label}:${p.label}`}
             label={`Класс ${p.label}`}
             probability={p.probability}
+            threshold={answer.task === "classification" && p.label === 1 ? answer.threshold : undefined}
           />
         ))}
       </div>
       <p className="field-note">
         {answer.task === "classification"
-          ? `0 — нет резистентности; 1 — резистентность. Класс 1 выбирается при вероятности не ниже ${percent(answer.threshold)}. Порог относится к решению модели.`
-          : "Вероятности показаны для всех исходных меток классов. Их предметная интерпретация требует подтверждения."}
+          ? `Метка на полосе показывает порог. При вероятности класса 1 не ниже ${percent(answer.threshold)} модель выбирает класс 1, иначе класс 0.`
+          : "Выбран класс с наибольшей вероятностью. Номер класса обозначает группу, а не степень тяжести."}
       </p>
     </div>
   );
@@ -168,8 +178,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
           <span>02 — сценарий</span>
         </div>
         <p className="field-note">
-          Шкала подстроена под два ответа. Клинические пороги не показаны.
-          Разница рассчитана до округления.
+          Границы графика зависят от этих двух прогнозов. Они не задают медицинскую норму.
         </p>
       </section>
     );
@@ -181,7 +190,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         aria-label="Разница вероятностей"
       >
         <div className="difference-heading">
-          <span className="label">ВЕРОЯТНОСТЬ КЛАССА 1</span>
+          <span className="label">КЛАСС 1 · СЦЕНАРИЙ − ИСХОДНЫЙ</span>
           <strong>
             {delta(
               (after.positive_probability - before.positive_probability) * 100,
@@ -276,7 +285,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         </div>
         <p className="field-note">
           Использованы исходные метки модели, без медицинской расшифровки.
-          Разницы рассчитаны до округления вероятностей.
+          Разницу считаем в процентных пунктах (п.п.) до округления.
         </p>
       </section>
     );
