@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Prediction, PairPlot } from "../src/Prediction";
+import { StabilityPanel } from "../src/StabilityPanel";
+import { Prediction, PairPlot, answerText } from "../src/Prediction";
 import { SavedInputs, InputChanges, SnapshotSummary } from "../src/Results";
 import { delta, percent, valueText } from "../src/presentation";
 import type {
@@ -42,8 +43,8 @@ describe("readable saved results", () => {
   it("keeps the direction of tiny nonzero differences and true zeros", () => {
     expect(delta(0)).toBe("0");
     expect(delta(-0)).toBe("0");
-    expect(delta(0.001)).toBe("+<0,01");
-    expect(delta(-0.001)).toBe("−<0,01");
+    expect(delta(0.001)).toBe("+0,001");
+    expect(delta(-0.001)).toBe("−0,001");
     expect(delta(1.25)).toBe("+1,25");
     expect(delta(-1.25)).toBe("−1,25");
   });
@@ -58,15 +59,30 @@ describe("readable saved results", () => {
     render(<Prediction answer={binary(0.3, 0.4)} />);
     expect(
       screen
-        .getByRole("meter", { name: "Класс 0" })
+        .getByRole("meter", { name: "Класс 0 · нет резистентности" })
         .getAttribute("aria-valuenow"),
     ).toBe("70");
     expect(
       screen
-        .getByRole("meter", { name: "Класс 1" })
+        .getByRole("meter", { name: "Класс 1 · есть резистентность" })
         .getAttribute("aria-valuetext"),
     ).toBe("30%");
-    expect(screen.getByText(/не ниже 40%/)).toBeTruthy();
+    expect(screen.getByText(/Порог для класса 1 — 40%/)).toBeTruthy();
+  });
+  it("preserves the saved decision when the rounded probability looks like the threshold", () => {
+    const saved = binary(.199999, .2);
+    const {container} = render(<Prediction answer={saved} />);
+    expect(container.querySelector(".class-value")!.textContent).toBe("20%");
+    expect(container.textContent).toContain("класс 0");
+    expect(container.textContent).toContain("до округления");
+    expect(answerText(saved)).toContain("класс 0 (нет)");
+  });
+  it("uses the saved group even for tied probabilities and label zero", () => {
+    const saved = multi([[2, .4], [0, .4], [1, .2]], 0);
+    render(<Prediction answer={saved} />);
+    expect(screen.getByText("Группа 0", {selector: ".class-value"})).toBeTruthy();
+    expect(screen.getByText(/этой группы по оценке модели — 40%/)).toBeTruthy();
+    expect(answerText(saved)).toBe("Группа 0 · 40%");
   });
   it("shows every supplied multiclass probability, beyond top three", () => {
     render(
@@ -85,7 +101,7 @@ describe("readable saved results", () => {
     expect(screen.getAllByRole("meter")).toHaveLength(4);
     expect(
       screen
-        .getByRole("meter", { name: "Класс D" })
+        .getByRole("meter", { name: "Группа D" })
         .getAttribute("aria-valuetext"),
     ).toBe("10%");
   });
@@ -110,7 +126,11 @@ describe("readable saved results", () => {
       screen.getByText("+40", { exact: false, selector: "strong" }),
     ).toBeTruthy();
     expect(screen.getByText(/Класс 0 → класс 1/)).toBeTruthy();
-    expect(screen.getByText(/Исходный: 40%; сценарий: 55%/)).toBeTruthy();
+    expect(screen.getByText(/В исходном расчёте — 40%, в сценарии — 55%/)).toBeTruthy();
+  });
+  it("distinguishes a probability shift from a changed decision", () => {
+    render(<PairPlot before={binary(.21, .2)} after={binary(.25, .2)} />);
+    expect(screen.getByText(/вероятность изменилась, выбор модели остался прежним/)).toBeTruthy();
   });
   it("joins multiclass snapshots by label, not position, and never invents absent probabilities", () => {
     render(
@@ -271,5 +291,103 @@ describe("readable saved results", () => {
     ).toBe("73");
     await userEvent.click(screen.getByText("Примечания к входным данным · 1"));
     expect(screen.getByText("Неполный профиль")).toBeTruthy();
+  });
+});
+
+it("explains SOFA in a closed disclosure using the saved version", async () => {
+  const snapshot = {
+    input: { reference: {} }, model: { target_col: "SOFA", id: "0123456789abcdef" },
+    prediction: regression(6.33), quality: { filled_count: 8, total_count: 74 },
+  } as Snapshot;
+  render(<SnapshotSummary snapshot={snapshot} />);
+  const guide = screen.getByText("Как читать баллы SOFA");
+  expect(guide.closest("details")!.open).toBe(false);
+  await userEvent.click(guide);
+  expect(guide.closest("details")!.open).toBe(true);
+  expect(screen.getByText(/шести систем органов/)).toBeTruthy();
+  expect(screen.getByText(/CatBoost 0123456789ab/)).toBeTruthy();
+});
+
+it("uses the saved binary decision at the threshold even below 50%", () => {
+  const {rerender, container} = render(<Prediction answer={binary(.2, .2)} />);
+  expect(screen.getByText("Модель ожидает резистентность")).toBeTruthy();
+  expect(container.querySelector<HTMLElement>(".probability-threshold")?.style.left).toBe("20%");
+  rerender(<Prediction answer={binary(.2, .6)} />);
+  expect(screen.getByText("Модель не ожидает резистентности")).toBeTruthy();
+  expect(screen.getByText(/Порог для класса 1 — 60%/)).toBeTruthy();
+});
+
+it("finds abbreviated fields by their full meaning in saved data", async () => {
+  render(<SavedInputs values={{"СОЭ": 1, "СОЭ.2": 2, "СОЭ неизвестное": 3}}/>);
+  await userEvent.type(screen.getByRole("searchbox"), "скорость оседания");
+  expect(screen.getAllByRole("rowheader")).toHaveLength(2);
+  expect(screen.getAllByText("Скорость оседания эритроцитов")).toHaveLength(2);
+});
+
+describe("stability of the saved prediction", () => {
+  const ready = {
+    source: "original" as const, status: "ready" as const,
+    omissions: 4, variations: 2, flips: 1, max_shift: .02,
+    examples: [{ fields: ["СОЭ"], value: null, shift: .02, flipped: true, prediction: binary(.19, .2) }],
+  };
+  const snapshot = {
+    input: { values: { "СОЭ": 0 } }, quality: { units: {} },
+    prediction: binary(.21, .2), stability: [ready],
+  } as unknown as Snapshot;
+
+  it("shows a switch before opening and the model threshold and numbers inside", async () => {
+    render(<StabilityPanel snapshot={snapshot} />);
+    const summary = screen.getByText("Устойчивость прогноза").closest("summary")!;
+    expect(summary.textContent).toContain("Проверок со сменой класса — 1 из 6");
+    expect(summary.textContent).toContain("2 п. п.");
+    expect(summary.closest("details")!.open).toBe(false);
+    await userEvent.click(summary);
+    expect(screen.getByText(/Порог — 20%/)).toBeTruthy();
+    expect(screen.getByText(/21% → 19%/)).toBeTruthy();
+    expect(screen.getByText("Класс 1 → 0")).toBeTruthy();
+  });
+
+  it("compares the shared input prediction, not the larger original profile", () => {
+    const both = {...snapshot, input: {...snapshot.input, model_mode: "both"},
+      other_scope: binary(.1, .2), experiment: {name: "Logit", prediction: binary(.3, .6)}} as Snapshot;
+    const {rerender} = render(<StabilityPanel snapshot={both} />);
+    expect(screen.getByText(/обе модели выбрали класс 0/)).toBeTruthy();
+    rerender(<StabilityPanel snapshot={{...both, input: {...both.input, shared_only: true}}} />);
+    expect(screen.getByText(/классы различаются/)).toBeTruthy();
+  });
+
+  it("keeps the original multiclass probability when the winner changes", () => {
+    const before = multi([["B", .4], ["A", .6]], "A");
+    const after = multi([["A", .35], ["B", .65]], "B");
+    render(<StabilityPanel snapshot={{...snapshot, prediction: before,
+      stability: [{...ready, max_shift:.25, examples: [{...ready.examples[0], prediction: after, shift:.25}]}]}} />);
+    expect(screen.getByText(/60% → 35%/)).toBeTruthy();
+    expect(screen.getByText("Группа A → B")).toBeTruthy();
+  });
+
+  it("names the tracked group of each model in a paired stability summary", () => {
+    const groups = [["ПостКовид_0", .3], ["ПостКовид_2", .7]] as Array<[string, number]>;
+    const first = multi(groups, "ПостКовид_2");
+    const second = multi([["ПостКовид_0", .8], ["ПостКовид_2", .2]], "ПостКовид_0");
+    const check = {...ready, examples: [], flips: 0};
+    const paired = {...snapshot, input: {...snapshot.input, model_mode: "both", shared_only: true},
+      prediction: first, experiment: {name: "Logit", prediction: second},
+      stability: [check, {...check, source: "experimental"}]} as Snapshot;
+    const {container} = render(<StabilityPanel snapshot={paired} />);
+    const rows = container.querySelectorAll(".stability-summary");
+    expect(rows[0].textContent).toContain("вероятности группы 2");
+    expect(rows[1].textContent).toContain("вероятности группы 0");
+    expect(container.textContent).not.toContain("ПостКовид_");
+  });
+
+  it("distinguishes no data, a failed check, a flat result, and a legacy record", () => {
+    const {rerender, container} = render(<StabilityPanel snapshot={{...snapshot, stability: undefined}} />);
+    expect(container.textContent).toBe("");
+    for (const status of ["insufficient", "unavailable"] as const) {
+      rerender(<StabilityPanel snapshot={{...snapshot, stability:[{...ready, status, max_shift:null}]}} />);
+      expect(container.textContent).not.toContain("Класс сохранился");
+    }
+    rerender(<StabilityPanel snapshot={{...snapshot, stability:[{...ready, flips:0, examples:[], max_shift:0}]}} />);
+    expect(screen.getByText(/Оценка не изменилась/)).toBeTruthy();
   });
 });

@@ -17,6 +17,8 @@ export async function inputDigest(input: Input) {
   const bytes = new TextEncoder().encode(
     JSON.stringify({
       cohort: input.cohort,
+      ...(input.model_mode && input.model_mode !== "original" ? { model_mode: input.model_mode } : {}),
+      ...(input.shared_only ? { shared_only: true } : {}),
       case_id: input.case_id,
       contract_hash: input.contract_hash,
       revision: input.revision,

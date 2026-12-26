@@ -3,33 +3,15 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
+
+from src.synthetic import VARIANTS, build_record
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "demo_cases"
-
-
-def _numeric_value(feature: str, variant: str) -> float:
-    digest = hashlib.sha256(f"{variant}:{feature}".encode("utf-8")).digest()
-    return round(0.5 + int.from_bytes(digest[:2], "big") % 950 / 100.0, 2)
-
-
-def build_record(meta: dict, variant: str) -> dict[str, object]:
-    features = list(meta.get("features", []))
-    categorical = set(meta.get("cat_features", []))
-    limit = 8 if variant == "minimal" else 24
-    selected = features[:limit]
-    record: dict[str, object] = {
-        "_synthetic": True,
-        "_demo_variant": variant,
-    }
-    for feature in selected:
-        record[feature] = "synthetic-category" if feature in categorical else _numeric_value(feature, variant)
-    return record
 
 
 def generate_demo_cases(artifacts_dir: Path, output_dir: Path) -> list[Path]:
@@ -39,7 +21,7 @@ def generate_demo_cases(artifacts_dir: Path, output_dir: Path) -> list[Path]:
     for meta_path in sorted(artifacts_dir.glob("*/meta.json")):
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         cohort = str(meta.get("cohort") or meta_path.parent.name)
-        for variant in ("minimal", "extended"):
+        for variant in VARIANTS:
             destination = output_dir / f"{cohort}_{variant}.json"
             destination.write_text(
                 json.dumps(build_record(meta, variant), ensure_ascii=False, indent=2) + "\n",

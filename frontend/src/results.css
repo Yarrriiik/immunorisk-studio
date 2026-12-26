@@ -54,6 +54,10 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+.source-review {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 12px;
+}
 .snapshot-warnings summary {
   cursor: pointer;
   min-height: 44px;
@@ -357,4 +361,38 @@
   .comparison-values dd {
     font-size: 24px;
   }
+}
+
+.reading-guide {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.reading-guide > summary {
+  display: list-item;
+  color: var(--accent);
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+}
+.reading-guide > p {
+  max-width: 70ch;
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+.workspace summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.indicator-meaning {
+  display:block;
+  margin-top:3px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:400;
+  line-height:1.45;
 }

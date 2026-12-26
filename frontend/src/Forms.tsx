@@ -1,6 +1,14 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type {
   CohortSchema,
+  Field,
   Input,
   Issue,
   Example,
@@ -9,13 +17,16 @@ import type {
 } from "./contracts";
 import { api, post } from "./api";
 import { filled } from "./logic";
-import { number } from "./Prediction";
+import { valueText } from "./presentation";
+import { indicatorMeaning, indicatorSearch } from "./indicators";
 
 export function Modal({
   title,
   close,
   children,
+  returnFocus,
 }: {
+  returnFocus?: RefObject<HTMLElement | null>;
   title: string;
   close: () => void;
   children: ReactNode;
@@ -23,13 +34,13 @@ export function Modal({
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
-    const previous = document.activeElement;
+    const previous = returnFocus?.current ?? document.activeElement;
     dialog.current?.showModal();
     return () => {
       dialog.current?.close();
       if (previous instanceof HTMLElement) previous.focus();
     };
-  }, []);
+  }, [returnFocus]);
   return (
     <dialog
       ref={dialog}
@@ -38,7 +49,7 @@ export function Modal({
         if (e.key !== "Tab") return;
         const controls = Array.from(
           dialog.current?.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            'button:not([disabled]), a[href], summary, input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
           ) ?? [],
         ).filter((element) => element.getClientRects().length > 0);
         const first = controls[0],
@@ -70,7 +81,27 @@ export function Modal({
   );
 }
 
+function reviewedUnit(field: Field) {
+  return field.unit_status === "reviewed" ? field.unit : null;
+}
+
+// Keep validation rules (including aliases and bounds) in the server schema.
+function fieldDescription(field: Field) {
+  const unit = reviewedUnit(field);
+  const format = field.type === "categorical"
+    ? "Категория из исходной таблицы"
+    : unit
+      ? unit === "безразм." ? "Безразмерное отношение" : `Единица: ${unit}`
+      : /код/i.test(field.hint ?? "") ? "" : "Число · единица не подтверждена";
+  const example = unit === "лет"
+    ? "65,5 — это 65 лет и 6 месяцев. Дни отдельно не считаются."
+    : unit === "%" ? "Для 25% введите 25." : "";
+  const meaning = unit === "лет" ? "" : indicatorMeaning(field.name);
+  return [meaning, format, field.hint, example].filter(Boolean).join(" · ");
+}
+
 export function FeatureEditor({
+  experimentFields,
   schema,
   input,
   change,
@@ -82,19 +113,24 @@ export function FeatureEditor({
   change: (input: Input) => void;
   disabled?: boolean;
   issues?: Issue[];
+  experimentFields?: string[];
 }) {
   const [query, setQuery] = useState(""),
     [page, setPage] = useState(0),
-    [filter, setFilter] = useState<"all" | "filled" | "empty" | "errors">(
+    [filter, setFilter] = useState<"all" | "filled" | "empty" | "errors" | "model">(
       "all",
     ),
     [editing, setEditing] = useState<string | null>(null);
+  const fields = useRef<HTMLDivElement>(null);
+  const experimental = input.model_mode && input.model_mode !== "original"
+    ? new Set(experimentFields) : null;
   const active = schema.features.filter((f) =>
     Object.hasOwn(input.values, f.name),
   );
+  const match = indicatorSearch(query);
   const matches = schema.features.filter(
     (f) =>
-      f.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
+      match(f.name, f.label) &&
       !Object.hasOwn(input.values, f.name),
   );
   const errorNames = new Set(
@@ -102,15 +138,26 @@ export function FeatureEditor({
       .filter((issue) => issue.severity === "error" && issue.field)
       .map((issue) => issue.field),
   );
+  const firstError = active.findIndex(field => errorNames.has(field.name));
+  const showFields = (position = 0) => {
+    setQuery("");
+    setFilter("all");
+    setEditing(null);
+    setPage(Math.floor(position / 24));
+    requestAnimationFrame(() => {
+      const field = fields.current?.querySelectorAll("input")[position % 24];
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+    });
+  };
   const populated = (name: string) => filled({ value: input.values[name] }) > 0;
   const populatedCount = active.filter((field) => populated(field.name)).length;
   const visible = active.filter(
     (field) =>
-      (field.name + " " + field.label)
-        .toLocaleLowerCase()
-        .includes(query.toLocaleLowerCase()) &&
+      match(field.name, field.label) &&
       (field.name === editing ||
         filter === "all" ||
+        (filter === "model" && experimental?.has(field.name)) ||
         (filter === "filled" && populated(field.name)) ||
         (filter === "empty" && !populated(field.name)) ||
         (filter === "errors" && errorNames.has(field.name))),
@@ -125,6 +172,16 @@ export function FeatureEditor({
     });
   return (
     <>
+      <details className="reading-guide">
+        <summary>Как вводить значения и пропуски</summary>
+        <p>Введите число без единицы измерения. Для дробной части подходят запятая и точка. У возраста дробная часть означает долю года. Под полями указаны ограничения ввода. Медицинские нормы здесь не проверяются.</p>
+        <p>Сверьте единицы и коды с исходной таблицей. Студия их не пересчитывает. Если значение неизвестно, оставьте поле пустым. Ноль считается введённым значением.</p>
+        <p>{input.model_mode !== "experimental" && "CatBoost учитывает пропуски. "}
+          {experimental && "Экспериментальная модель заменяет пропущенное число медианой — серединой упорядоченного ряда значений при обучении."}</p>
+        <p>Если у сокращения есть расшифровка, её тоже можно ввести в поиске. Суффиксы .1, .2 и _2 обозначают разные столбцы.</p>
+        {schema.cohort !== "sepsis" && <p>В названиях клеток CD обозначает маркер. Знаки + и − рядом с ним показывают, выявлен ли маркер. «Абс.» и abs означают абсолютное количество без указания масштаба.</p>}
+        <p>Если два поля отмечены как дубли, при заполнении обоих укажите одинаковые значения. Студия не копирует их автоматически.</p>
+      </details>
       <div className="form-tools">
         <label className="search-field">
           <span className="sr-only">Найти показатель в полной схеме</span>
@@ -135,7 +192,7 @@ export function FeatureEditor({
               setQuery(e.target.value);
               setPage(0);
             }}
-            placeholder={`Поиск среди ${schema.features.length} признаков…`}
+            placeholder={`Поиск по всем полям (${schema.features.length})…`}
             disabled={disabled}
           />
         </label>
@@ -148,6 +205,9 @@ export function FeatureEditor({
         {(
           [
             ["all", "Все поля", active.length],
+            ...(experimental ? [
+              ["model", "Поля экспериментальной", active.filter(f => experimental.has(f.name)).length] as const,
+            ] : []),
             ["filled", "Заполненные", populatedCount],
             ["empty", "Пустые", active.length - populatedCount],
             [
@@ -194,7 +254,9 @@ export function FeatureEditor({
               }}
               type="button"
             >
-              <span>{f.label}</span>
+              <span>{f.label}{reviewedUnit(f) && <small> ({f.unit})</small>}{experimental?.has(f.name) && " · экспериментальная"}
+                {indicatorMeaning(f.name) && <small className="indicator-meaning">{indicatorMeaning(f.name)}</small>}
+              </span>
               <span>Добавить +</span>
             </button>
           ))}
@@ -217,10 +279,10 @@ export function FeatureEditor({
               : "Показатели профиля"}
           </h2>
           <span>
-            {active.length} полей в форме · {populatedCount} заполнено
+            Полей в форме: {active.length} · заполнено: {populatedCount}
           </span>
         </div>
-        <div className="fields">
+        <div className="fields" ref={fields}>
           {visible.slice(index * 24, (index + 1) * 24).map((f, i) => {
             const error = issues.find(
               (issue) => issue.field === f.name && issue.severity === "error",
@@ -266,11 +328,12 @@ export function FeatureEditor({
                   {error?.message}
                 </span>
                 <span className="field-note" id={`${id}-note`}>
-                  {f.type === "numeric"
-                    ? f.unit_status === "reviewed" && f.unit
-                      ? `Единица: ${f.unit}`
-                      : "Числовой признак · единица требует проверки"
-                    : "Категория · значение по исходной схеме, словарь не подтверждён"}
+                  {experimental && <span className="model-field-hint">
+                    {experimental.has(f.name)
+                      ? input.model_mode === "both" ? "Обе модели" : "Входит в расчёт"
+                      : input.shared_only || input.model_mode === "experimental" ? "Вне расчёта" : "Только CatBoost"} ·{" "}
+                  </span>}
+                  {fieldDescription(f)}
                 </span>
               </div>
             );
@@ -283,9 +346,16 @@ export function FeatureEditor({
         )}
         {active.length > 0 && !visible.length && (
           <p role="status">
-            В выбранном фильтре показателей нет. Измените поиск или покажите все
-            поля.
+            В текущем профиле по этим условиям ничего нет.{" "}
+            <button type="button" className="text-link" disabled={disabled} onClick={() => showFields()}>
+              Сбросить поиск и фильтр
+            </button>
           </p>
+        )}
+        {firstError >= 0 && (
+          <button type="button" className="text-link" disabled={disabled} onClick={() => showFields(firstError)}>
+            К первой ошибке · {active[firstError].name}
+          </button>
         )}
         {pages > 1 && (
           <div className="pagination">
@@ -355,11 +425,13 @@ export function Importer({
   apply: (values: Input["values"]) => void;
   chooseDestination?: boolean;
 }) {
+  const units = new Map(schema.features.map(f => [f.name, reviewedUnit(f)]));
+  const fileInput = useRef<HTMLInputElement>(null);
   const [text, setText] = useState(""),
     [source, setSource] = useState<"json" | "text">("json"),
     [upload, setUpload] = useState<Upload | null>(null),
     [sheet, setSheet] = useState(""),
-    [row, setRow] = useState(1),
+    [row, setRow] = useState("1"),
     [result, setResult] = useState<ImportPreview | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -377,7 +449,12 @@ export function Importer({
       setBusy(false);
     }
   };
-  const inspect = () =>
+  const maxRow =
+    upload?.sheets.find((s) => s.name === sheet)?.row_count ?? 1000;
+  const rowNumber = Number(row);
+  const validRow =
+    Number.isInteger(rowNumber) && rowNumber >= 1 && rowNumber <= maxRow;
+  const inspect = (columns = mapping) =>
     work(async () => {
       setResult(null);
       const preview = upload
@@ -386,29 +463,37 @@ export function Importer({
             cohort: schema.cohort,
             contract_hash: schema.contract_hash,
             sheet,
-            row_index: row - 1,
-            mapping,
+            row_index: rowNumber - 1,
+            mapping: columns,
           })
         : await post<ImportPreview>("/imports/preview", {
             source,
             cohort: schema.cohort,
             contract_hash: schema.contract_hash,
             content: text,
-            row_index: row - 1,
+            row_index: rowNumber - 1,
+            mapping: columns,
           });
       setResult(preview);
       setUnknown(preview.unrecognized_columns[0] ?? "");
+      setTarget("");
     });
-  const reset = () => setResult(null);
+  const reset = () => {
+    setResult(null);
+    setError("");
+    setMapping({});
+    setTarget("");
+  };
   return (
     <>
       <p>
         CSV / JSON / TXT / XLSX · до 2 МБ и 1000 строк. Применяется один
-        выбранный профиль. Названия должны совпадать со схемой.
+        выбранный профиль. Сверьте единицы до импорта. Студия не пересчитывает значения.
       </p>
       <label className="upload-control">
         Выбрать файл
         <input
+          ref={fileInput}
           type="file"
           accept=".csv,.json,.txt,.xlsx"
           disabled={busy}
@@ -418,8 +503,7 @@ export function Importer({
             reset();
             setUpload(null);
             setSheet("");
-            setRow(1);
-            setMapping({});
+            setRow("1");
             work(async () => {
               if (file.size > 2_000_000)
                 throw new Error("Максимальный размер файла — 2 МБ.");
@@ -431,7 +515,7 @@ export function Importer({
               });
               setUpload(up);
               setSheet(up.sheets[0].name);
-              setRow(1);
+              setRow("1");
             });
           }}
         />
@@ -480,14 +564,13 @@ export function Importer({
             value={sheet}
             onChange={(e) => {
               setSheet(e.target.value);
-              setRow(1);
-              setMapping({});
+              setRow("1");
               reset();
             }}
           >
             {upload.sheets.map((s) => (
               <option key={s.name} value={s.name}>
-                {s.name} · {s.row_count} строк
+                {s.name} · строк: {s.row_count}
               </option>
             ))}
           </select>
@@ -495,7 +578,9 @@ export function Importer({
             className="text-link"
             disabled={busy}
             onClick={() => {
+              if (fileInput.current) fileInput.current.value = "";
               setUpload(null);
+              setRow("1");
               reset();
             }}
           >
@@ -504,24 +589,30 @@ export function Importer({
         </>
       )}
       <label className="field-label" htmlFor="import-row">
-        Строка данных (после заголовка, начиная с 1)
+        Строка данных (с 1, без заголовка, с учётом пустых строк)
       </label>
       <input
         id="import-row"
         disabled={busy}
         type="number"
         min={1}
-        max={upload?.sheets.find((s) => s.name === sheet)?.row_count ?? 1000}
+        max={maxRow}
+        aria-invalid={!validRow}
         value={row}
         onChange={(e) => {
-          setRow(Math.max(1, Number(e.target.value)));
+          setRow(e.target.value);
           reset();
         }}
       />
+      {!validRow && (
+        <p className="field-error" role="alert">
+          Введите целый номер строки от 1 до {maxRow}.
+        </p>
+      )}
       <button
         className="primary"
-        onClick={inspect}
-        disabled={busy || (!upload && !text)}
+        onClick={() => inspect()}
+        disabled={busy || (!upload && !text) || !validRow}
       >
         {busy ? "Читаем…" : "Проверить выбранную строку"}
       </button>
@@ -529,6 +620,18 @@ export function Importer({
         <p className="error-banner" role="alert">
           {error}
         </p>
+      )}
+      {Object.keys(mapping).length > 0 && (
+        <button
+          className="text-link"
+          disabled={busy}
+          onClick={() => {
+            setMapping({});
+            inspect({});
+          }}
+        >
+          Сбросить сопоставления
+        </button>
       )}
       {result && (
         <div className="import-result">
@@ -549,7 +652,7 @@ export function Importer({
               {i.message}
             </p>
           ))}
-          {result.unrecognized_columns.length > 0 && upload && (
+          {result.unrecognized_columns.length > 0 && (
             <div className="mapping">
               <h3>Сопоставить вручную</h3>
               <label htmlFor="mapping-source" className="field-label">
@@ -588,8 +691,9 @@ export function Importer({
                 className="secondary"
                 disabled={!schema.features.some((f) => f.name === target)}
                 onClick={() => {
-                  setMapping({ ...mapping, [unknown]: target });
-                  setResult(null);
+                  const next = { ...mapping, [unknown]: target };
+                  setMapping(next);
+                  inspect(next);
                 }}
               >
                 Добавить сопоставление и проверить снова
@@ -601,10 +705,8 @@ export function Importer({
               .slice(0, 60)
               .map(([k, v]) => (
                 <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>
-                    {typeof v === "number" ? number(v) : (v ?? "Пропуск")}
-                  </dd>
+                  <dt>{k}{units.get(k) && ` (${units.get(k)})`}</dt>
+                  <dd>{valueText(v)}</dd>
                 </div>
               ))}
           </dl>
@@ -621,7 +723,7 @@ export function Importer({
           >
             {chooseDestination
               ? "Выбрать кейс для импорта"
-              : `Применить ${Object.keys(result.values).length} полей к черновику`}
+              : `Применить к черновику (полей: ${Object.keys(result.values).length})`}
           </button>
           <p className="field-note">
             {chooseDestination

@@ -1,6 +1,7 @@
 """Owner-scoped SQLite persistence and a durable calculation recovery journal."""
 import hashlib
 import json
+import logging
 import os
 import secrets
 import sqlite3
@@ -8,6 +9,14 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 from .domain import Problem, digest, utcnow
+
+
+def _cleanup_saved_journal(journal: Path):
+    # SQLite is authoritative after commit. A later lookup retries cleanup.
+    try:
+        journal.unlink(missing_ok=True)
+    except OSError as exc:
+        logging.getLogger(__name__).warning("Recovery journal cleanup deferred (errno %s)", exc.errno)
 
 
 def encode(value):
@@ -276,6 +285,7 @@ class Store:
         with self.connect(immediate=True) as db:
             row = db.execute("SELECT payload FROM operations WHERE owner=? AND route=? AND key=?", (owner, route, key)).fetchone()
             if row:
+                _cleanup_saved_journal(journal)
                 return {"status": "saved", "calculation": json.loads(row["payload"])}
             if not journal.exists():
                 return {"status": "not_found", "calculation": None}
@@ -284,7 +294,7 @@ class Store:
                 raise Problem(410, "calculation_expired", "Срок повторного сохранения истёк. Проверьте историю перед новым расчётом.")
             result = self._commit_operation(db, owner, route, key, recovery) if retry else self._pending_calculation(recovery)
         if result["persistence"] == "saved":
-            journal.unlink(missing_ok=True)
+            _cleanup_saved_journal(journal)
         return {"status": result["persistence"], "calculation": result}
 
     def operation(self, owner, route, key, request, build):
@@ -298,6 +308,7 @@ class Store:
             if row:
                 if row["request_hash"] != request_hash:
                     raise Problem(409, "idempotency_conflict", "Этот ключ уже использован с другими данными.")
+                _cleanup_saved_journal(journal)
                 return json.loads(row["payload"])
             if journal.exists():
                 recovery = json.loads(journal.read_text(encoding="utf-8"))
@@ -315,5 +326,5 @@ class Store:
                 temporary.replace(journal)
             result = self._commit_operation(db, owner, route, key, recovery)
         if result["persistence"] == "saved":
-            journal.unlink(missing_ok=True)
+            _cleanup_saved_journal(journal)
         return result

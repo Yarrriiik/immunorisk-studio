@@ -10,6 +10,7 @@ from auth_service import hash_password
 from src.predict import predict_df
 from src.web.app import create_app
 from src.web.domain import ROOT, Problem, digest
+from src.web.importing import parse_file, parse_text
 from src.web.storage import Store
 
 
@@ -270,3 +271,305 @@ def test_boolean_values_and_contract_changes_rejected(web):
     assert client.post("/api/v1/inputs/validate", json=inp).status_code == 409
     inp = example(client); inp["values"]["Возраст"] = True
     assert client.post("/api/v1/inputs/validate", json=inp).status_code == 422
+
+@pytest.mark.parametrize("blank", ["", ";", "  ;  "])
+def test_import_counts_empty_records_without_substituting_next_case(web, blank):
+    _, client = web
+    payload = dict(source="text", cohort="sepsis", contract_hash=example(client)["contract_hash"],
+                   content=f"Возраст;Шкала Глазго\n11;2\n{blank}\n33;4\n")
+    url = "/api/v1/imports/preview"
+    empty = client.post(url, json=dict(payload, row_index=1))
+    assert empty.status_code == 422 and empty.json()["code"] == "empty_row"
+    third = client.post(url, json=dict(payload, row_index=2)).json()
+    assert third["record_count"] == 3 and third["values"]["Возраст"] == 33
+
+
+def test_import_xlsx_gap_and_zero(web):
+    from io import BytesIO
+    from openpyxl import Workbook
+
+    _, client = web
+    book = Workbook()
+    book.active["A1"] = "Возраст"
+    book.active["A2"] = 0
+    book.active["A4"] = 33
+    buf = BytesIO()
+    book.save(buf)
+    upload = client.post("/api/v1/imports/upload", files={"file": ("sample.xlsx", buf.getvalue())}).json()
+    assert upload["sheets"][0]["row_count"] == 3
+    def select(index):
+        return client.post("/api/v1/imports/select", json=dict(upload_id=upload["upload_id"],
+            cohort="sepsis", contract_hash=example(client)["contract_hash"], row_index=index))
+    assert select(0).json()["values"] == {"Возраст": 0}
+    assert select(1).json()["code"] == "empty_row"
+    assert select(2).json()["values"] == {"Возраст": 33}
+
+
+@pytest.mark.parametrize("content", [
+    "Возраст: 0,0001\nHGB Гемоглобин: 8,1789",
+    "Возраст;HGB Гемоглобин\n0,0001;8,1789",
+    'Возраст,HGB Гемоглобин\n"0,0001","8,1789"',
+    "Возраст\tHGB Гемоглобин\n0,0001\t8,1789",
+])
+def test_precise_import_formats(web, content):
+    _, client = web
+    response = client.post("/api/v1/imports/preview", json=dict(source="text", cohort="sepsis",
+        contract_hash=example(client)["contract_hash"], content=content))
+    assert response.json()["values"] == {"Возраст": 0.0001, "HGB Гемоглобин": 8.1789}
+
+
+def test_pasted_mapping_and_empty_hint(web):
+    _, client = web
+    body = dict(cohort="sepsis", contract_hash=example(client)["contract_hash"], source="text", content="Лет: 4,03")
+    url = "/api/v1/imports/preview"
+    errors = client.post(url, json=body).json()["issues"]
+    assert any("хотя бы один признак" in i["message"] for i in errors)
+    mapped = client.post(url, json=dict(body, mapping={"Лет": "Возраст"})).json()
+    assert mapped["values"] == {"Возраст": 4.03}
+
+
+@pytest.mark.parametrize("delimiter, label", [
+    (",", 'Комментарий; "А"'),
+    (";", "Показатель, ед."),
+    (",", "Текст\tс отступом"),
+])
+def test_quoted_header_does_not_change_delimiter(delimiter, label):
+    quoted = label.replace('"', '""')
+    text = f'Возраст{delimiter}"{quoted}"\n5{delimiter}"6,25"'
+    assert parse_text(text, "text") == [{"Возраст": "5", label: "6,25"}]
+
+
+@pytest.mark.parametrize("cohort", ["sepsis", "peritonitis", "ihd", "il2_postcovid"])
+def test_distributed_csv_example_uses_model_feature_order(cohort):
+    file = ROOT / "templates" / f"{cohort}_example.csv"
+    row = parse_file(file.name, file.read_bytes())["Данные"][0]
+    meta = json.loads((ROOT / "artifacts" / cohort / "meta.json").read_text(encoding="utf-8"))
+    assert list(row) == meta["features"]
+
+
+@pytest.mark.parametrize("retry", [False, True])
+def test_journal_cleanup_failure_does_not_hide_committed_analysis(tmp_path, monkeypatch, retry):
+    store = Store(tmp_path)
+    analysis = {"id": "test", "kind": "baseline", "parent_id": None,
+                "snapshot": {"input": {"cohort": "sepsis"}, "created_at": "2026-01-01T00:00:00+00:00"}}
+    args = ("owner", "analysis", "key")
+    if retry:
+        def fail_save(*args):
+            raise sqlite3.OperationalError("disk full")
+        with monkeypatch.context() as patch:
+            patch.setattr(store, "_save_analysis", fail_save)
+            assert store.operation(*args, {}, lambda: analysis)["persistence"] == "pending_retry"
+
+    def busy_file(*args, **kwargs):
+        raise PermissionError("file in use")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "unlink", busy_file)
+        if retry:
+            result = store.recover_operation(*args, retry=True)["calculation"]
+        else:
+            result = store.operation(*args, {}, lambda: analysis)
+        assert result["persistence"] == "saved"
+        assert store.get("owner", "analysis", analysis["id"]) == analysis
+    assert store.recover_operation(*args)["calculation"] == result
+    assert not list(store.journals.glob("*.json"))
+
+
+@pytest.mark.parametrize("missing", ["minimal", "extended", "both"])
+def test_optional_demo_files_do_not_block_manual_input_or_history(web, tmp_path, monkeypatch, missing):
+    _, client = web
+    inp = example(client)
+    directory = tmp_path / "demo_cases"
+    directory.mkdir()
+    if missing != "both":
+        other = "minimal" if missing == "extended" else "extended"
+        filename = f"sepsis_{other}.json"
+        (directory / filename).write_bytes((ROOT / "demo_cases" / filename).read_bytes())
+    else:
+        (directory / "sepsis_minimal.json").write_text("{}", encoding="utf-8")
+        (directory / "sepsis_extended.json").write_text("invalid", encoding="utf-8")
+    monkeypatch.setattr("src.web.app.ROOT", tmp_path)
+    examples = client.get("/api/v1/examples?cohort=sepsis").json()
+    assert [item["variant"] for item in examples] == ([] if missing == "both" else [other])
+    inp.update(case_id="MANUAL", values={"Возраст": 45})
+    result = run(client, inp)
+    assert result["snapshot"]["quality"]["profile_total_count"] == 8
+    assert client.get("/api/v1/analyses").json()["items"][0]["id"] == result["id"]
+    assert client.get(f"/api/v1/analyses/{result['id']}/export?format=pdf").content.startswith(b"%PDF")
+
+
+@pytest.mark.parametrize("cohort,field,value", [
+    ("sepsis", "Возраст", -1), ("sepsis", "Возраст.1", -1), ("ihd", "age", -1),
+    ("il2_postcovid", "лет", -1), ("sepsis", "Шкала Глазго", 8.5),
+    ("sepsis", "HCT Гематокрит.1", 101), ("ihd", "гематокрит.2", -1),
+    ("peritonitis", "CD3+CD4+", 101), ("il2_postcovid", "NK CD8+_2", 101),
+    ("sepsis", "Шкала Глазго.1", 16), ("peritonitis", "Количество операций", 0.5),
+    ("peritonitis", "Продолжительность ИВЛ (Ч.)", -1), ("ihd", "Возраст старше 75 лет", 50),
+    ("il2_postcovid", "Лимфоциты, %_2", 101), ("ihd", "Mon+Tromb%_1", -1),
+])
+def test_indicator_validation_everywhere(web, cohort, field, value):
+    from src.predict import InputDataError
+    _, client = web
+    inp = example(client, cohort)
+    parent = run(client, inp)
+    inp["values"][field] = value
+    with pytest.raises(InputDataError):
+        predict_df(cohort, pd.DataFrame([inp["values"]]))
+    responses = [
+        client.post("/api/v1/inputs/validate", json=inp),
+        client.post("/api/v1/imports/preview", json=dict(source="text", cohort=cohort,
+                    contract_hash=inp["contract_hash"], content=f"{field}: {value}")),
+        client.post("/api/v1/analyses", json=inp, headers={"idempotency-key": "invalid"}),
+        client.post(f"/api/v1/analyses/{parent['id']}/scenarios/preview", json={"input": inp}),
+    ]
+    assert [r.status_code for r in responses] == [200, 200, 422, 422]
+    for response in responses:
+        assert any(i["field"] == field and i["code"] == "invalid_value" for i in response.json()["issues"])
+
+
+def test_duplicate_age_conflict_and_snapshot_units(web):
+    _, client = web
+    inp = example(client)
+    inp["values"] = {"Возраст": "0,5", "age": 2, "Возраст.1": 10}
+    check = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert not check["valid"] and check["issues"][0]["code"] == "alias_conflict"
+    inp["values"]["age"] = 0.5
+    record = run(client, inp)
+    assert record["snapshot"]["quality"]["units"] == dict.fromkeys(inp["values"], "лет")
+
+
+def test_export_units_coverage_and_legacy_snapshot(web):
+    import csv
+    import io
+    from src.web.exporting import export, difference_text, percent
+    _, client = web
+    record = run(client, example(client))
+    def rows():
+        data, _ = export(record, None, "csv")
+        return {r["name"]: r for r in csv.DictReader(io.StringIO(data.decode("utf-8-sig")))}
+    content = rows()
+    assert content["Возраст"]["unit"] == "лет"
+    assert content["Шкала Глазго"]["unit"] == "баллы"
+    assert content["HGB Гемоглобин"]["unit"] == ""
+    assert content["HCT Гематокрит"]["unit"] == "%"
+    assert {r["filled_count"] for r in content.values()} == {"8"}
+    assert {r["total_count"] for r in content.values()} == {"74"}
+    record["snapshot"]["quality"].pop("units")
+    assert rows()["Возраст"]["unit"] == ""
+    assert rows()["HCT Гематокрит"]["unit"] == ""
+    assert export(record, None, "pdf")[0].startswith(b"%PDF")
+    base = record["snapshot"]["prediction"]
+    assert difference_text(base, dict(base, value=6.005179234)) == "-0,33 балла"
+    assert percent(0.9999999) == ">99,99%" and percent(0.0000001) == "<0,01%"
+    binary = dict(task="classification", positive_probability=0.1)
+    assert difference_text(binary, dict(binary, positive_probability=0.3)) == "20,00 п. п."
+
+
+@pytest.mark.parametrize("cohort,key,value,expected", [
+    ("sepsis", "Пол", "МУЖСКОЙ", "мужской"),
+    ("ihd", "sex", "женский", "Женский"),
+    ("peritonitis", "Пол", "1", "1.0"),
+    ("il2_postcovid", "пол", "2,0", "2.0"),
+])
+def test_category_representation_is_canonical_for_profile_and_import(web, cohort, key, value, expected):
+    _, client = web
+    inp = example(client, cohort)
+    inp["values"][key] = value
+    checked = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert checked["valid"] and checked["normalized_input"]["values"][key] == expected
+    assert "category_format" in {i["code"] for i in checked["issues"]}
+    imported = client.post("/api/v1/imports/preview", json=dict(source="text", cohort=cohort,
+                           contract_hash=inp["contract_hash"], content=f"{key}: {value}")).json()
+    assert imported["values"][key] == expected
+    snap = run(client, inp)["snapshot"]
+    assert snap["input"]["values"][key] == expected
+    assert snap["prediction"] == run(client, checked["normalized_input"], "canonical")["snapshot"]["prediction"]
+
+
+def test_source_warnings_follow_values_without_rewriting_measurements(web):
+    _, client = web
+    inp = example(client, "ihd")
+    inp["values"].update({"MCHC": 32, "MCH": 32, "MCV": 100, "гемоглобин": 128, "гематокрит": 40})
+    record = run(client, inp)
+    assert record["snapshot"]["input"]["values"]["MCHC"] == 32
+    notes = record["snapshot"]["quality"]["issues"]
+    assert any(i["code"] == "source_review" and "10 раз" in i["message"] for i in notes)
+    inp["values"]["MCHC"] = 320
+    updated = client.post(f"/api/v1/analyses/{record['id']}/scenarios/preview", json={"input": inp}).json()
+    assert not any(i["code"] == "source_review" for i in updated["snapshot"]["quality"]["issues"])
+
+
+def test_il2_never_guesses_sex_from_letters(web):
+    _, client = web
+    inp = example(client, "il2_postcovid")
+    inp["values"]["пол"] = "ж"
+    checked = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert checked["normalized_input"]["values"]["пол"] == "ж"
+    assert any(i["field"] == "пол" and i["code"] == "source_review" for i in checked["issues"])
+
+
+@pytest.mark.parametrize("cohort,expected", [
+    ("sepsis", "Прогноз по шкале SOFA"),
+    ("peritonitis", "Прогноз по шкале SOFA"),
+    ("ihd", "Резистентность при втором измерении"),
+    ("il2_postcovid", "Медицинская расшифровка групп не подтверждена"),
+])
+def test_pdf_saved_results_by_cohort(web, cohort, expected, monkeypatch):
+    from reportlab.platypus import Paragraph
+    from src.web.pdf_report import headline, models
+
+    _, client = web
+    text = []
+    draw = Paragraph.draw
+
+    def capture(paragraph):
+        text.append(paragraph.getPlainText())
+        return draw(paragraph)
+
+    monkeypatch.setattr(Paragraph, "draw", capture)
+    for mode in ("original", "both", "experimental"):
+        text.clear()
+        record = run(client, dict(example(client, cohort), model_mode=mode), mode + "-pdf-test")
+        response = client.get(f"/api/v1/analyses/{record['id']}/export?format=pdf")
+        assert response.headers["content-type"] == "application/pdf"
+        assert response.content.startswith(b"%PDF")
+        rendered = " ".join(text)
+        assert expected in rendered
+        for name, prediction, used, total in models(record["snapshot"]):
+            assert name in rendered and headline(prediction)[0] in text
+            assert f"Использовано полей: {used} из {total}" in text
+        assert ("Сравнение моделей" in text) == (mode == "both")
+        assert ("Исходная  /  CatBoost" in rendered or "Исходная / CatBoost" in rendered) == (mode != "experimental")
+        assert text.index("Устойчивость прогноза") < text.index("Сведения о расчёте")
+        assert record["id"] in text
+
+
+def test_pdf_scenario_first_and_paginated_values(web, monkeypatch):
+    from copy import deepcopy
+    from reportlab.platypus import Paragraph
+    from src.web.exporting import export
+
+    _, client = web
+    base = run(client, example(client))
+    child = deepcopy(base)
+    child.update(kind="scenario", id="new-case")
+    data = child["snapshot"]["input"]
+    data["case_id"] = "A&B <test>"
+    data["reference"]["sofa"] = 0
+    data["values"].update({f"Показатель {i}": i for i in range(761)})
+    saved = deepcopy(child)
+    lines = []
+    original = Paragraph.draw
+
+    def capture(p):
+        lines.append(p.getPlainText())
+        return original(p)
+
+    monkeypatch.setattr(Paragraph, "draw", capture)
+    pdf, _ = export(child, base, "pdf")
+    assert pdf.startswith(b"%PDF") and child == saved
+    assert lines.index("Что изменилось в сценарии") < lines.index("new-case") < lines.index("Показатель", lines.index("new-case"))
+    assert any("Наблюдаемая SOFA: 0,00" in line for line in lines)
+    assert any("A&B <test>" in line for line in lines)
+    assert lines.count("Сценарий") > 5
+    assert all(f"Показатель {i}" in lines for i in range(761))

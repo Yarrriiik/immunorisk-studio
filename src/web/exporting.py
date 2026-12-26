@@ -2,15 +2,7 @@
 import csv
 import io
 import json
-from xml.sax.saxutils import escape
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-from report_generator import _register_cyrillic_fonts
-from pathlib import Path
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+from .pdf_report import build_pdf, explanations, difference_text, percent, display_number, prediction_text
 
 
 def csv_cell(value):
@@ -26,38 +18,51 @@ def export(analysis, parent, format):
     if format == "csv":
         stream = io.StringIO(newline="")
         writer = csv.writer(stream)
-        writer.writerow(["analysis_id", "kind", "case_id", "cohort", "created_at", "model_id", "section", "name", "value"])
+        writer.writerow(["analysis_id", "kind", "case_id", "cohort", "created_at", "model_id", "section", "name", "value", "unit", "filled_count", "total_count"])
         for record in records:
             s = record["snapshot"]
             prefix = [record["id"], record["kind"], s["input"]["case_id"], s["input"]["cohort"], s["created_at"], s["model"]["id"]]
+            quality = s["quality"]
+            coverage = [quality["filled_count"], quality["total_count"]]
+            exp = s.get("experiment")
+            mode = s["input"].get("model_mode", "original")
+            shared = s["input"].get("shared_only", False)
+            if shared:
+                coverage[0] = len(exp["used"])
+            if mode == "experimental":
+                coverage = [len(exp["used"]), exp["total"]]
+            if s.get("other_scope"):
+                alt_count = quality["filled_count"] if shared else len(exp["used"])
+                writer.writerow([csv_cell(v) for v in [*prefix, "other_scope", "full" if shared else "shared",
+                                 json.dumps(s["other_scope"], ensure_ascii=False), "", alt_count, coverage[1]]])
+                writer.writerow([csv_cell(v) for v in [*prefix, "comparison_scope", "scope",
+                                 "shared" if shared else "full", "", *coverage]])
+            for report in quality.get("reports", []):
+                identifier = s["model"]["id"] if report["method"] == "catboost" else exp["id"]
+                writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "input_quality", report["name"],
+                                 json.dumps(report, ensure_ascii=False), "", report["used"], report["total"]]])
+            for check in s.get("stability", []):
+                experimental = check["source"] == "experimental"
+                identifier = exp["id"] if experimental else s["model"]["id"]
+                title = exp["name"] if experimental else "CatBoost"
+                counts = [len(exp["used"]), exp["total"]] if experimental else coverage
+                unit = "баллы SOFA" if s["prediction"]["task"] == "regression" else "доля вероятности"
+                writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "stability", title,
+                                 json.dumps(check, ensure_ascii=False), unit, *counts]])
+            for title, identifier, explanation, used, total in explanations(s):
+                writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "explanation", title,
+                                 json.dumps(explanation, ensure_ascii=False), "", len(used), total]])
             for key, value in s["input"]["values"].items():
-                writer.writerow([csv_cell(v) for v in [*prefix, "input", key, value]])
-            writer.writerow([csv_cell(v) for v in [*prefix, "output", s["model"]["target_col"], json.dumps(s["prediction"], ensure_ascii=False)]])
-            writer.writerow([csv_cell(v) for v in [*prefix, "reference", "SOFA", s["input"]["reference"].get("sofa")]])
+                writer.writerow([csv_cell(v) for v in [*prefix, "input", key, value, quality.get("units", {}).get(key), *coverage]])
+            writer.writerow([csv_cell(v) for v in [*prefix, "output", s["model"]["target_col"], json.dumps(s["prediction"], ensure_ascii=False), s["prediction"].get("unit"), *coverage]])
+            if exp:
+                alternate = [*prefix[:-1], exp["id"]]
+                counts = [len(exp["used"]), exp["total"]]
+                if mode == "both":
+                    writer.writerow([csv_cell(v) for v in [*alternate, "experimental_output", s["model"]["target_col"],
+                                     json.dumps(exp["prediction"], ensure_ascii=False), exp["prediction"].get("unit"), *counts]])
+                writer.writerow([csv_cell(v) for v in [*alternate, "experimental_inputs", exp["name"],
+                                 json.dumps(exp["used"], ensure_ascii=False), "", *counts]])
+            writer.writerow([csv_cell(v) for v in [*prefix, "reference", "SOFA", s["input"]["reference"].get("sofa"), "баллы", *coverage]])
         return stream.getvalue().encode("utf-8-sig"), "text/csv; charset=utf-8"
-    normal, bold = _register_cyrillic_fonts()
-    if normal == "Helvetica":
-        font = Path(__file__).resolve().parents[2] / "frontend" / "public" / "assets" / "manrope.ttf"
-        if font.exists():
-            pdfmetrics.registerFont(TTFont("ImmunoriskManrope", str(font)))
-            normal = bold = "ImmunoriskManrope"
-    body = ParagraphStyle("Body", fontName=normal, fontSize=9, leading=13, wordWrap="CJK")
-    title = ParagraphStyle("Title", parent=body, fontName=bold, fontSize=18, leading=24, spaceAfter=14)
-    p = lambda text: Paragraph(escape(str(text)), body)
-    story = [Paragraph("Immunorisk Studio", title), p("Учебная исследовательская система. Ответ модели не является клинической рекомендацией."), Spacer(1, 14)]
-    for record in records:
-        s = record["snapshot"]
-        story += [Paragraph("Исходный анализ" if record["kind"]=="baseline" else "Сценарий", title),
-                  p(f"Кейс: {s['input']['case_id']} · {s['input']['cohort']} · {s['created_at']}"), p(f"ID: {record['id']}"), p(f"Модель: {s['model']['id']}"),
-                  p(f"Схема: {s['model']['contract_hash']}"),
-                  p(f"Цель: {s['model']['target_col']}"), p(json.dumps(s["prediction"], ensure_ascii=False)),
-                  p(f"Наблюдаемая SOFA (не вход модели): {s['input']['reference'].get('sofa') if s['input']['reference'].get('sofa') is not None else 'не указана'}"),
-                  p(f"Заполнено: {s['quality']['filled_count']} / {s['quality']['total_count']} признаков. Количество не является оценкой надёжности."), Spacer(1, 12)]
-        rows = [[p("Признак (название в модели)"), p("Значение")]]
-        rows += [[p(k), p("Пропуск" if v is None else v)] for k, v in s["input"]["values"].items()]
-        table = Table(rows, colWidths=[365, 145], repeatRows=1, hAlign="LEFT")
-        table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.HexColor("#eeeee8")), ("VALIGN", (0,0), (-1,-1), "TOP"), ("LINEBELOW", (0,0), (-1,-1), .3, colors.HexColor("#cccccc")), ("BOTTOMPADDING", (0,0), (-1,-1), 8)]))
-        story += [table, Spacer(1, 20)]
-    buffer = io.BytesIO()
-    SimpleDocTemplate(buffer, pagesize=A4, rightMargin=40, leftMargin=40).build(story)
-    return buffer.getvalue(), "application/pdf"
+    return build_pdf(analysis, parent), "application/pdf"

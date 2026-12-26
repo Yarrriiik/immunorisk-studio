@@ -14,6 +14,9 @@ class Reference(WireModel):
 
 
 class Input(WireModel):
+    shared_only: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
+    model_mode: Literal["original", "experimental", "both"] = Field(
+        default="original", exclude_if=lambda mode: mode == "original")
     cohort: CohortName
     case_id: str = Field(min_length=1, max_length=100)
     contract_hash: str = Field(min_length=64, max_length=64)
@@ -60,6 +63,7 @@ class ImportText(WireModel):
     contract_hash: str
     content: str = Field(max_length=2_000_000)
     row_index: int = Field(default=0, ge=0)
+    mapping: dict[str, str] = Field(default_factory=dict, max_length=1500)
 
 
 class ImportSelection(WireModel):
@@ -90,7 +94,25 @@ class PublicError(WireModel):
     issues: list[Issue]
 
 
+class InputReport(WireModel):
+    name: str
+    method: Literal["catboost", "coefficient", "trees"]
+    used: int
+    total: int
+    excluded: int
+    priority: list[str]
+    missing: list[str]
+    withheld: list[str]
+    reference_rows: int | None
+    approximate: bool = Field(default=False, exclude_if=lambda value: not value)
+    unchecked: list[str]
+    below: list[str]
+    above: list[str]
+
+
 class Validation(WireModel):
+    reports: list[InputReport] = Field(default_factory=list, exclude_if=lambda items: not items)
+    units: dict[str, str] = Field(default_factory=dict)
     valid: bool
     normalized_input: Input
     filled_count: int
@@ -138,7 +160,46 @@ class Multiclass(WireModel):
 Prediction = Regression | Binary | Multiclass
 
 
+class StabilityExample(WireModel):
+    fields: list[str]
+    value: float | None
+    shift: float = Field(ge=0)
+    flipped: bool
+    prediction: Prediction = Field(discriminator="task")
+
+
+class Stability(WireModel):
+    source: Literal["original", "experimental"]
+    status: Literal["ready", "insufficient", "unavailable"]
+    omissions: int = Field(default=0, ge=0)
+    variations: int = Field(default=0, ge=0)
+    flips: int = Field(default=0, ge=0)
+    max_shift: float | None = Field(default=None, ge=0)
+    examples: list[StabilityExample] = Field(default_factory=list, max_length=3)
+
+
+class Explanation(WireModel):
+    method: Literal["shap", "linear", "path"]
+    base: float
+    score: float
+    label: str | None
+    contributions: dict[str, float]
+
+
+class Experiment(WireModel):
+    explanation: Explanation | None = Field(default=None, exclude_if=lambda value: value is None)
+    id: str
+    name: str
+    used: list[str]
+    total: int
+    prediction: Prediction = Field(discriminator="task")
+
+
 class Snapshot(WireModel):
+    stability: list[Stability] = Field(default_factory=list, exclude_if=lambda items: not items)
+    explanation: Explanation | None = Field(default=None, exclude_if=lambda value: value is None)
+    other_scope: Prediction | None = Field(default=None, discriminator="task", exclude_if=lambda value: value is None)
+    experiment: Experiment | None = Field(default=None, exclude_if=lambda value: value is None)
     input: Input
     prediction: Prediction = Field(discriminator="task")
     model: ModelIdentity
@@ -250,12 +311,24 @@ class FieldInfo(WireModel):
     type: Literal["numeric", "categorical"]
     required: bool
     unit: str | None
+    hint: str | None = None
     unit_status: Literal["reviewed", "needs_review"]
     section: str
     options: list[str] | None
 
 
+class ModelVersions(WireModel):
+    id: str
+    name: str
+    features: list[str]
+    unavailable: str | None
+    historical: str | None
+    evaluation: str
+    note: str
+
+
 class Cohort(WireModel):
+    versions: ModelVersions | None = None
     cohort: CohortName
     display_name: str
     task: Literal["regression", "classification", "multiclass"]
@@ -305,3 +378,26 @@ class Upload(WireModel):
     upload_id: str
     sheets: list[Sheet]
     expires_at: str
+
+
+class SweepRequest(WireModel):
+    feature: str | None = Field(default=None, max_length=500)
+    low: float | None = Field(default=None, strict=True)
+    high: float | None = Field(default=None, strict=True)
+
+
+class SweepPoint(WireModel):
+    x: float
+    primary: Prediction
+    secondary: Prediction | None
+
+
+class Sweep(WireModel):
+    minimum: int | None
+    maximum: int | None
+    integer: bool
+    features: list[str]
+    feature: str
+    linked: list[str]
+    baseline: float
+    points: list[SweepPoint]

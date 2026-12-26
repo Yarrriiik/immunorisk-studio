@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as network from "../src/api";
 import { App } from "../src/main";
@@ -360,7 +367,7 @@ describe("Multiple case workflow", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Повторить исходный запрос" }),
     );
-    await screen.findByRole("heading", { name: "Результат исследования." });
+    await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
     expect(mock).toHaveBeenCalledWith(`/cases/${draftId}`);
     expect(send).toHaveBeenCalledWith("/analyses", input, key);
   });
@@ -408,7 +415,7 @@ describe("Draft lifecycle after direct links and refresh", () => {
         expect(post).not.toHaveBeenCalled();
         expect(pendingOperations("qa")).toHaveLength(1);
       } else {
-        await screen.findByRole("heading", { name: "Результат исследования." });
+        await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
         expect(post).toHaveBeenCalledWith("/analyses", input, key);
         expect(pendingOperations("qa")).toHaveLength(0);
       }
@@ -494,7 +501,7 @@ describe("Draft lifecycle after direct links and refresh", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Проверить результат" }),
     );
-    await screen.findByRole("heading", { name: "Результат исследования." });
+    await screen.findByRole("heading", { name: "Прогноз по шкале SOFA" });
     expect(
       post.mock.calls.filter(([path]) => path === "/analyses"),
     ).toHaveLength(1);
@@ -729,5 +736,93 @@ describe("Scenario result presentation", () => {
       screen.getByRole("region", { name: "Показатели сохранённого снимка" })
         .textContent,
     ).toContain("Возраст3");
+  });
+});
+
+describe("History filters", () => {
+  it("includes the last microsecond of the selected local day", async () => {
+    location.hash = "/history";
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    let end: string | null = null;
+    mock.mockImplementation(async (path, options) => {
+      if (!path.startsWith("/analyses?")) return original(path, options);
+      end = new URLSearchParams(path.split("?")[1]).get("end");
+      return { items: [], next_cursor: null };
+    });
+    render(<App />);
+    fireEvent.change(await screen.findByLabelText("По дату"), {
+      target: { value: "2026-12-16" },
+    });
+    await waitFor(() => expect(end).toMatch(/\.999999Z$/));
+    expect(Date.parse(end!)).toBe(new Date(2026, 11, 17).getTime() - 1);
+  });
+
+  it("ignores an older load-more response after the search changes", async () => {
+    location.hash = "/history";
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    let finish!: (page: unknown) => void;
+    const slowPage = new Promise((resolve) => {
+      finish = resolve;
+    });
+    mock.mockImplementation(async (path, options) => {
+      if (!path.startsWith("/analyses?")) return original(path, options);
+      const params = new URLSearchParams(path.split("?")[1]);
+      if (params.has("cursor")) return slowPage;
+      if (params.has("q")) return { items: [], next_cursor: null };
+      return { items: [record], next_cursor: "page2" };
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByText("Загрузить ещё"));
+    await userEvent.type(screen.getByRole("searchbox"), "missing");
+    await screen.findByText(/Записи не найдены/);
+    await act(async () => finish({ items: [], next_cursor: null }));
+    expect(screen.queryByText(/QA-copy/)).toBeNull();
+    expect(screen.getByText(/Записи не найдены/)).toBeTruthy();
+  });
+});
+
+describe("Optional examples", () => {
+  function missingExamples() {
+    const mock = wire();
+    const original = mock.getMockImplementation()!;
+    mock.mockImplementation(async (path, options) => {
+      if (path.startsWith("/examples")) throw new Error("offline");
+      if (path === "/drafts/sepsis" && !options?.method)
+        throw new network.ApiError(404, {
+          code: "draft_not_found",
+          message: "No draft",
+          issues: [],
+          request_id: "test",
+        });
+      return original(path, options);
+    });
+  }
+
+  it("offers a blank manual profile if examples fail", async () => {
+    location.hash = "/studio/sepsis";
+    missingExamples();
+    render(<App />);
+    await screen.findByText(/Учебные примеры недоступны/);
+    const field = screen.getByLabelText(
+      "Идентификатор кейса",
+    ) as HTMLInputElement;
+    expect(field.value).toMatch(/^CASE-/);
+    expect(
+      screen.getByRole("button", { name: /Синтетический пример/ }),
+    ).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: /Импорт/ })).toHaveProperty(
+      "disabled",
+      false,
+    );
+  });
+
+  it("still opens a stored calculation if examples fail", async () => {
+    location.hash = "/result/" + record.id;
+    missingExamples();
+    render(<App />);
+    await screen.findByRole("button", { name: /Сравнить сценарий/ });
+    expect(screen.getByRole("link", { name: /PDF/ })).toBeTruthy();
   });
 });
