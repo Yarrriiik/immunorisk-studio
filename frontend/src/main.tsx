@@ -119,6 +119,10 @@ export function App() {
   // A first autosave assigns a server ID without changing the open editor.
   const [editorVersion, setEditorVersion] = useState(0);
   const caseTrigger = useRef<HTMLButtonElement>(null);
+  const scenarioResult = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (preview) scenarioResult.current?.focus();
+  }, [preview]);
   const caseIds = useRef<Record<string, string | null>>({});
   const caseCreation = useRef<{ id: string; signature: string } | null>(null);
   const [history, setHistory] = useState<AnalysisPage>({
@@ -1333,6 +1337,9 @@ export function App() {
                     </div>
                   </div>}
                   <SnapshotSummary snapshot={result.snapshot} />
+                  <p className="field-note">
+                    В сценарии меняются показатели при тех же моделях. Копия откроется как новый черновик.
+                  </p>
                   <div className="result-actions">
                     <button
                       className="primary"
@@ -1355,14 +1362,15 @@ export function App() {
                   {exports(result)}
                   <p className="field-note">
                     PDF — отчёт для чтения, CSV — таблица, JSON — данные расчёта.
-                    {result.kind === "scenario" && " В файлах есть и исходный анализ, и сценарий."}
+                    {parent && " В файлах есть сценарий и расчёт, на основе которого он создан."}
                   </p>
                   <InputQuality quality={result.snapshot.quality} />
                   <ExplanationPanel key={result.id} snapshot={result.snapshot} />
-                  <Sensitivity key={"curve-" + result.id} analysis={result} />
+                  <Sensitivity key={"curve-" + result.id} analysis={result}
+                    openScenario={() => go({ screen: "compare", id: result.id })} />
                   {parent && (
                     <div className="parent-comparison">
-                      <h3>Сравнение с исходным анализом</h3>
+                      <h3>{parent.kind === "scenario" ? "Сравнение с предыдущим сценарием" : "Сравнение с исходным анализом"}</h3>
                       {result.snapshot.input.model_mode === "both" && <h3>CatBoost</h3>}
                       <PairPlot
                         before={parent.snapshot.prediction}
@@ -1382,7 +1390,7 @@ export function App() {
                         className="text-link"
                         onClick={() => go({ screen: "result", id: parent.id })}
                       >
-                        Открыть исходный снимок ↗
+                        {parent.kind === "scenario" ? "Открыть предыдущий сценарий" : "Открыть исходный снимок"} ↗
                       </button>
                     </div>
                   )}
@@ -1439,13 +1447,11 @@ export function App() {
               <div className="work-heading">
                 <span className="label">03 / ПОВТОРНЫЙ ПРОГНОЗ</span>
                 <h1>
-                  Два состояния.
-                  <br />
-                  Один кейс.
+                  Сравнение сценария.
                 </h1>
                 <p>
-                  {versionTitle(result.snapshot)} · Измените один или несколько показателей. Исходный снимок
-                  сохраняется.
+                  {versionTitle(result.snapshot)} · Измените показатели и пересчитайте прогноз.
+                  В историю попадёт только сохранённый сценарий. Исходная запись останется без изменений.
                 </p>
               </div>
               {notice}
@@ -1470,7 +1476,7 @@ export function App() {
               </div>
               <div className="comparison">
                 <section className="compare-column">
-                  <h2>Исходный анализ</h2>
+                  <h2>{result.kind === "scenario" ? "Исходный сценарий" : "Исходный анализ"}</h2>
                   {result.snapshot.input.model_mode === "both" && <p>CatBoost</p>}
                   <Prediction answer={result.snapshot.prediction} compact />
                   {result.snapshot.input.model_mode === "both" && result.snapshot.experiment && <>
@@ -1490,7 +1496,7 @@ export function App() {
                   {currentPreview && !preview!.changed_features.length && (
                     <p className="field-note">Значения совпадают с исходными. Измените поле в форме ниже и повторите расчёт.</p>
                   )}
-                  <p>Заполнено признаков: {filled(candidate.values)}</p>
+                  <p>Заполнено полей в профиле: {filled(candidate.values)}</p>
                   <div className="scenario-actions">
                     <button
                       className="primary"
@@ -1516,7 +1522,7 @@ export function App() {
                   </div>
                 </section>
                 <section className="compare-column">
-                  <h2>Новый результат</h2>
+                  <h2 ref={scenarioResult} tabIndex={-1}>Новый результат</h2>
                   {currentPreview ? (
                     <>
                       {result.snapshot.input.model_mode === "both" && <p>CatBoost</p>}
@@ -1590,7 +1596,7 @@ export function App() {
                 {currentPreview && <InputQuality quality={preview!.snapshot.quality} />}
                 {currentPreview && <ExplanationPanel key={preview!.preview_id} snapshot={preview!.snapshot} />}
                 <h2 id="scenario-fields" tabIndex={-1}>Изменить входные данные</h2>
-                <p className="field-note">Введите новое значение и нажмите «Пересчитать» вверху. Прогноз появится в блоке «Новый результат».</p>
+                <p className="field-note">После пересчёта вы увидите новый прогноз. Чтобы оставить его в истории, нажмите «Сохранить сценарий».</p>
                 {candidate.shared_only && <p>В сравнении участвуют только общие поля. Остальные сохраняются в профиле.</p>}
                 <FeatureEditor
                   schema={schema}
@@ -1606,6 +1612,9 @@ export function App() {
                   disabled={pending}
                   issues={issues}
                 />
+                <button type="button" className="primary" disabled={pending} onClick={previewScenario}>
+                  Рассчитать и показать прогноз ↑
+                </button>
               </div>
               {issues
                 .filter((i) => !i.field)
@@ -1615,11 +1624,7 @@ export function App() {
                   </p>
                 ))}
               <p className="comparison-note">
-                {currentPreview
-                  ? "Оба расчёта выполнены одной версией модели."
-                  : "Сценарий будет рассчитан той же версией модели."}{" "}
-                Сценарий показывает чувствительность прогноза к входу; причинный
-                эффект лечения не оценён.
+                Версии моделей остаются прежними. Изменение прогноза не доказывает эффект лечения.
               </p>
               {recovery?.persistence === "pending_retry" && (
                 <p className="recovery" role="status">

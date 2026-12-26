@@ -72,3 +72,31 @@ it("blocks out-of-range and fractional inputs before posting an integer sweep", 
   await user.click(button);
   expect(post).toHaveBeenLastCalledWith("/analyses/test/sensitivity",{feature:"X",low:3,high:12});
 });
+
+it("labels the selected class in the table and takes no selected point into a scenario", async () => {
+  const openScenario = vi.fn(), user = userEvent.setup();
+  vi.mocked(post).mockClear().mockResolvedValue(graph);
+  render(<Sensitivity analysis={analysis} openScenario={openScenario}/>);
+  await user.click(screen.getByText("Показать график"));
+  fireEvent.change(await screen.findByRole("slider"), { target: { value: "1" } });
+  await user.selectOptions(screen.getByLabelText("Класс"), "B");
+  await user.click(screen.getByText(/Все точки графика/));
+  expect(screen.getByRole("table", { name: "Вероятность класса B, %" })).toBeTruthy();
+  await user.click(screen.getByRole("button", {name:/Открыть форму сценария/}));
+  expect(openScenario).toHaveBeenCalledWith();
+  expect(post).toHaveBeenCalledTimes(1);
+});
+
+it("keeps a single flat chart note when both models return different constants", async () => {
+  const first = {task:"regression", value:6.33};
+  const saved = {...analysis, snapshot:{...analysis.snapshot, input:{model_mode:"both"},
+    prediction:first, experiment:{name:"ExtraTrees", used:["X"]}}} as unknown as Analysis;
+  vi.mocked(post).mockResolvedValue({...graph,points:[1,2].map(x => ({
+    x, primary:first, secondary:{...first,value:7.96}
+  }))});
+  const {container} = render(<Sensitivity analysis={saved}/>);
+  await userEvent.click(screen.getByText("Показать график"));
+  await screen.findByRole("slider");
+  expect(container.querySelectorAll(".flat-note")).toHaveLength(1);
+  expect(screen.getByText(/У обеих моделей прогноз не меняется/)).toBeTruthy();
+});

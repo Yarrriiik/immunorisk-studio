@@ -385,6 +385,22 @@ tests.versions = async () => {
     await calc();
     await text("Экспериментальная минус исходная").waitFor();
     assert.equal(await p.locator(".version-pair article").count(), 2);
+    const why = text("Почему ответы могут отличаться?");
+    await why.press("Enter");
+    await text(/по-разному учитывают сочетания/).waitFor();
+    await why.press("Space");
+    const reading = p.locator(".snapshot-summary .reading-guide");
+    await reading.locator("summary").click();
+    await reading.getByText(/Версии на момент расчёта/).waitFor();
+    if (cohort === "ihd") {
+      assert.equal(await p.locator(".version-pair .probability-threshold").count(), 2);
+      await reading.getByText(/Класс 1 означает «да»/).waitFor();
+    } else if (cohort === "il2_postcovid") {
+      await reading.getByText(/медицинская расшифровка не подтверждена/).waitFor();
+    } else {
+      await reading.getByText(/шести систем органов/).waitFor();
+    }
+    await reading.locator("summary").click();
     await noOverflow();
     const scope = shared ? "Только общие поля" : "Все доступные поля";
     assert.equal(await p.locator(".comparison-scope").innerText(), scope);
@@ -468,6 +484,13 @@ tests.versions = async () => {
     await p.setViewportSize({width:1366,height:850});
     await click("Скрыть график", graph);
     await p.locator(".version-answers").screenshot({path:join(out, cohort + "-versions.png")});
+    const savedAnswers = await p.locator(".version-pair").innerText();
+    await click("История");
+    const row = p.locator(".history-row").first();
+    await row.getByText(/CatBoost/).waitFor();
+    await row.getByRole("button").click();
+    await p.locator(".version-pair").waitFor();
+    assert.equal(await p.locator(".version-pair").innerText(), savedAnswers);
     if (cohort === "sepsis") {
       await p.reload();
       await text("Экспериментальная минус исходная").waitFor();
@@ -494,6 +517,54 @@ tests.versions = async () => {
     await profile().waitFor();
     assert.equal(await b("Сравнить обе").getAttribute("aria-pressed"), "true");
   }
+};
+
+tests.guidance = async () => {
+  await p.setViewportSize({width: 360, height: 780});
+  await open();
+  const entry = text("Как вводить значения и пропуски");
+  await entry.press("Enter");
+  await text(/Ноль считается введённым/).first().waitFor();
+  await noOverflow();
+  await entry.press("Space");
+  await age().scrollIntoViewIfNeeded();
+  await shot("field-guide");
+  await calc();
+  const guide = text("Как читать баллы SOFA");
+  await guide.waitFor();
+  const box = p.locator(".snapshot-summary .reading-guide");
+  assert.equal(await box.getAttribute("open"), null);
+  await guide.tap();
+  await box.getByText(/шести систем органов/).waitFor();
+  await box.screenshot({path:join(out, "sofa-guide.png")});
+  await noOverflow();
+  await guide.tap();
+  await click("Показать график");
+  const graph = p.locator(".sensitivity");
+  const slider = graph.getByRole("slider");
+  await slider.press("End");
+  assert.equal(await slider.inputValue(), await slider.getAttribute("max"));
+  await graph.getByText(/Δ — разница/).waitFor();
+  await noOverflow();
+  await b(/Открыть форму сценария/).tap();
+  await click(/Перейти к полям сценария/);
+  assert.equal(await age().inputValue(), "4.03");
+  await age().fill("65,5");
+  await b(/Рассчитать и показать прогноз/).tap();
+  const result = p.getByRole("heading", {name: "Новый результат"});
+  await p.locator(".compare-column").last().getByText("6,01",{exact:true}).waitFor();
+  await p.waitForFunction(() => document.activeElement?.textContent === "Новый результат");
+  const position = await result.boundingBox();
+  assert(position.y >= 0 && position.y < 780);
+  await noOverflow();
+  await shot("scenario-focus");
+  await click("Сохранить сценарий");
+  await click(/Открыть сохранённый/);
+  await text("Сравнение с исходным анализом").waitFor();
+  await p.reload();
+  await text("Сравнение с исходным анализом").waitFor();
+  await p.locator(".parent-comparison").getByText(/−0,33/).first().waitFor();
+  await noOverflow();
 };
 
 tests.models = async () => {
@@ -807,6 +878,7 @@ try {
     const context = await browser.newContext({
       viewport: { width: 1366, height: 768 },
       acceptDownloads: true,
+      hasTouch: name === "guidance",
     });
     p = await context.newPage();
     p.setDefaultTimeout(8000);
