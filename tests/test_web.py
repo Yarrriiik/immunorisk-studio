@@ -401,6 +401,8 @@ def test_optional_demo_files_do_not_block_manual_input_or_history(web, tmp_path,
 @pytest.mark.parametrize("cohort,field,value", [
     ("sepsis", "Возраст", -1), ("sepsis", "Возраст.1", -1), ("ihd", "age", -1),
     ("il2_postcovid", "лет", -1), ("sepsis", "Шкала Глазго", 8.5),
+    ("sepsis", "HCT Гематокрит.1", 101), ("ihd", "гематокрит.2", -1),
+    ("peritonitis", "CD3+CD4+", 101), ("il2_postcovid", "NK CD8+_2", 101),
     ("sepsis", "Шкала Глазго.1", 16), ("peritonitis", "Количество операций", 0.5),
     ("peritonitis", "Продолжительность ИВЛ (Ч.)", -1), ("ihd", "Возраст старше 75 лет", 50),
     ("il2_postcovid", "Лимфоциты, %_2", 101), ("ihd", "Mon+Tromb%_1", -1),
@@ -449,10 +451,12 @@ def test_export_units_coverage_and_legacy_snapshot(web):
     assert content["Возраст"]["unit"] == "лет"
     assert content["Шкала Глазго"]["unit"] == "баллы"
     assert content["HGB Гемоглобин"]["unit"] == ""
+    assert content["HCT Гематокрит"]["unit"] == "%"
     assert {r["filled_count"] for r in content.values()} == {"8"}
     assert {r["total_count"] for r in content.values()} == {"74"}
     record["snapshot"]["quality"].pop("units")
     assert rows()["Возраст"]["unit"] == ""
+    assert rows()["HCT Гематокрит"]["unit"] == ""
     assert export(record, None, "pdf")[0].startswith(b"%PDF")
     base = record["snapshot"]["prediction"]
     assert difference_text(base, dict(base, value=6.005179234)) == "-0,33 балла"

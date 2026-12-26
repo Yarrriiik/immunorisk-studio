@@ -59,10 +59,60 @@ class Rule:
         return None
 
 
+# Exact keys only. Repeated columns can have different scales. Evidence and
+# limitations for each block are in docs/indicator-review.md.
+PERCENT_SCALES = {
+    "sepsis": {
+        "HCT Гематокрит": "Масштаб сверен по эритроцитарным индексам",
+        "HCT Гематокрит.1": "Масштаб сверен по эритроцитарным индексам",
+    },
+    "ihd": dict.fromkeys(("гематокрит", "гематокрит.1", "гематокрит.2"),
+                         "Масштаб сверен по эритроцитарным индексам"),
+    "peritonitis": {
+        "CD3+": "По формуле первого блока таблицы",
+        "CD3+CD4+": "В исходной таблице встречаются две базы расчёта. Сверьте с бланком",
+        "CD3+CD4+.1": "Доля от числа лимфоцитов",
+        **dict.fromkeys(("Neutrophil_CD62L+", "Neutrophil_CD62L+.1", "Neutrophil_CD62L+.2",
+                         "Neutrophil_CD23+", "Neutrophil_CD23+.1"), "Доля от числа нейтрофилов"),
+    },
+    "il2_postcovid": {
+        name + suffix: "Доля от числа " + ("лейкоцитов" if name == "Гранулоциты" else "лимфоцитов")
+        for suffix in ("", "_2") for name in ("Гранулоциты", "NK", "NK CD57+", "NK CD8+")
+    },
+}
+RATIOS = {
+    "sepsis": {"МНО", "МНО.1"},
+    "ihd": {"Гемостаз МНО"},
+    "peritonitis": {base + suffix for base in ("CD27-/CD27+", "CD5-/CD5+")
+                    for suffix in ("", ".1", ".2", ".3")},
+}
+FIELD_NOTES = {
+    "peritonitis": {
+        "Возбудитель": "По легенде 0 — исследование не проводилось. Остальные коды сверяйте с записью",
+        "ИД течение": "По легенде 1 — транзиторное, 2 — стойкое",
+        "ИД этиология": "По легенде 1 — врождённая, 2 — индуцированная, 3 — спонтанная",
+        "Причина перитонита": "В таблице есть коды за пределами легенды",
+        "Степень тяжести": "Код 0 в легенде не описан",
+        "Сопутствующая патология": "Коды в легенде и таблице расходятся. Сверьте с исходной записью",
+        "Продолжительность заболевания до госпитализации": "В таблице встречаются значения вне шкалы легенды",
+        "Продолжительность лечения в ЦРБ": "В таблице встречаются значения вне шкалы легенды",
+        "SIRS": "Значение 0 в легенде не описано",
+        "MIP": "В таблице есть значения вне трёх степеней легенды",
+        "Количество операций": "В таблице указано количество. Не заменяйте его номером группы из легенды",
+    },
+    "ihd": {"Стадия СН: I-0, IIA-1": "0 — стадия I, 1 — стадия IIA"},
+    "sepsis": {"Пол.1": "Встречается расхождение с полем «Пол». Сверьте код с исходной записью"},
+}
+
+
 @lru_cache(maxsize=4096)
 def rule(cohort: str, name: str) -> Rule:
     if cohort not in ALIASES:
         return Rule()
+    if name in PERCENT_SCALES[cohort]:
+        return Rule("%", 0, 100, note=PERCENT_SCALES[cohort][name])
+    if name in RATIOS.get(cohort, ()):
+        return Rule("безразм.", note="Введите отношение без пересчёта в проценты")
     if name in AGE:
         return Rule("лет", 0, note="Возраст")
     if name in GLASGOW:
@@ -89,7 +139,17 @@ def rule(cohort: str, name: str) -> Rule:
 
 def describe(cohort, name):
     item = rule(cohort, name)
-    hint = item.hint
+    note = FIELD_NOTES.get(cohort, {}).get(name)
+    if name in {"sex", "Пол", "пол"}:
+        note = {
+            "peritonitis": "По легенде и таблице обучения 1.0 — мужской, 2.0 — женский. Сохраните точку и ноль",
+            "il2_postcovid": "В таблице обучения есть 1.0 и 2.0. Смысл кодов требует сверки",
+            "ihd": "Как в таблице обучения — Мужской или Женский",
+            "sepsis": "Как в таблице обучения — мужской или женский",
+        }.get(cohort)
+    if cohort in {"sepsis", "ihd"} and name.startswith("MCHC"):
+        note = "В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком"
+    hint = " · ".join(filter(None, (item.hint, note)))
     for pair in ALIASES.get(cohort, ()):
         if name in pair:
             other = pair[1 - pair.index(name)]

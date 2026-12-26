@@ -2,10 +2,10 @@
 sepsis;1;Возраст;numeric;8 и 24;Указана;лет;Возраст · от 0 · Дублирует «age» в обучающей таблице
 sepsis;2;Шкала Глазго;numeric;8 и 24;Указана;баллы;целое число · от 3 до 15
 sepsis;3;HGB Гемоглобин;numeric;8 и 24;Не подтверждена;;от 0
-sepsis;4;HCT Гематокрит;numeric;8 и 24;Не подтверждена;;от 0
+sepsis;4;HCT Гематокрит;numeric;8 и 24;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
 sepsis;5;MCV Средний объем эритроцитов;numeric;8 и 24;Не подтверждена;;от 0
 sepsis;6;MCH Среднее содержание гемоглобина в эритр.;numeric;8 и 24;Не подтверждена;;от 0
-sepsis;7;MCHC Средняя концентрация гемоглобина в эритр.;numeric;8 и 24;Не подтверждена;;от 0
+sepsis;7;MCHC Средняя концентрация гемоглобина в эритр.;numeric;8 и 24;Не подтверждена;;от 0 · В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком
 sepsis;8;RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн.;numeric;8 и 24;Не подтверждена;;
 sepsis;9;PLT Тромбоциты;numeric;24;Не подтверждена;;от 0
 sepsis;10;PDW Индекс распределения по объему тромбоцитов;numeric;24;Не подтверждена;;
@@ -28,21 +28,21 @@ sepsis;26;Калий;numeric;;Не подтверждена;;
 sepsis;27;Натрий;numeric;;Не подтверждена;;
 sepsis;28;Хлор;numeric;;Не подтверждена;;
 sepsis;29;Скорость оседания эритроцитов;numeric;;Не подтверждена;;
-sepsis;30;МНО;numeric;;Не подтверждена;;
+sepsis;30;МНО;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 sepsis;31;Фибриноген;numeric;;Не подтверждена;;
 sepsis;32;АЧТВ;numeric;;Не подтверждена;;
 sepsis;33;Амилаза;numeric;;Не подтверждена;;
 sepsis;34;Билирубин общий;numeric;;Не подтверждена;;
-sepsis;35;Пол.1;numeric;;Числовой код;;Код из исходной таблицы · целое число
+sepsis;35;Пол.1;numeric;;Числовой код;;Код из исходной таблицы · целое число · Встречается расхождение с полем «Пол». Сверьте код с исходной записью
 sepsis;36;Возраст.1;numeric;;Указана;лет;Возраст · от 0
 sepsis;37;Шкала Глазго.1;numeric;;Указана;баллы;целое число · от 3 до 15
 sepsis;38;WBC Лейкоциты;numeric;;Не подтверждена;;от 0
 sepsis;39;RBC Эритроциты;numeric;;Не подтверждена;;
 sepsis;40;HGB Гемоглобин.1;numeric;;Не подтверждена;;от 0
-sepsis;41;HCT Гематокрит.1;numeric;;Не подтверждена;;от 0
+sepsis;41;HCT Гематокрит.1;numeric;;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
 sepsis;42;MCV Средний объем эритроцитов.1;numeric;;Не подтверждена;;от 0
 sepsis;43;MCH Среднее содержание гемоглобина в эритр..1;numeric;;Не подтверждена;;от 0
-sepsis;44;MCHC Средняя концентрация гемоглобина в эритр..1;numeric;;Не подтверждена;;от 0
+sepsis;44;MCHC Средняя концентрация гемоглобина в эритр..1;numeric;;Не подтверждена;;от 0 · В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком
 sepsis;45;RDW-CV Коэф.вариации отклонения размера эритр. от сред.зн..1;numeric;;Не подтверждена;;
 sepsis;46;PLT Тромбоциты.1;numeric;;Не подтверждена;;от 0
 sepsis;47;PDW Индекс распределения по объему тромбоцитов.1;numeric;;Не подтверждена;;
@@ -65,33 +65,33 @@ sepsis;63;Калий.1;numeric;;Не подтверждена;;
 sepsis;64;Натрий.1;numeric;;Не подтверждена;;
 sepsis;65;Хлор.1;numeric;;Не подтверждена;;
 sepsis;66;Скорость оседания эритроцитов.1;numeric;;Не подтверждена;;
-sepsis;67;МНО.1;numeric;;Не подтверждена;;
+sepsis;67;МНО.1;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 sepsis;68;Фибриноген.1;numeric;;Не подтверждена;;
 sepsis;69;АЧТВ.1;numeric;;Не подтверждена;;
 sepsis;70;Амилаза.1;numeric;;Не подтверждена;;
 sepsis;71;Билирубин общий.1;numeric;;Не подтверждена;;
 sepsis;72;age;numeric;;Указана;лет;Возраст · от 0 · Дублирует «Возраст» в обучающей таблице
-sepsis;73;sex;categorical;;Категория;;Дублирует «Пол» в обучающей таблице
-sepsis;74;Пол;categorical;;Категория;;Дублирует «sex» в обучающей таблице
+sepsis;73;sex;categorical;;Категория;;Как в таблице обучения — мужской или женский · Дублирует «Пол» в обучающей таблице
+sepsis;74;Пол;categorical;;Категория;;Как в таблице обучения — мужской или женский · Дублирует «sex» в обучающей таблице
 peritonitis;1;Количество санаций на момент исследования;numeric;8 и 24;Указана;шт.;целое число · от 0
-peritonitis;2;Сопутствующая патология;numeric;8 и 24;Числовой код;;Двоичный код · целое число · от 0 до 1
-peritonitis;3;Продолжительность заболевания до госпитализации;numeric;8 и 24;Не подтверждена;;от 0
-peritonitis;4;Причина перитонита;numeric;8 и 24;Числовой код;;Код из исходной таблицы · целое число
+peritonitis;2;Сопутствующая патология;numeric;8 и 24;Числовой код;;Двоичный код · целое число · от 0 до 1 · Коды в легенде и таблице расходятся. Сверьте с исходной записью
+peritonitis;3;Продолжительность заболевания до госпитализации;numeric;8 и 24;Не подтверждена;;от 0 · В таблице встречаются значения вне шкалы легенды
+peritonitis;4;Причина перитонита;numeric;8 и 24;Числовой код;;Код из исходной таблицы · целое число · В таблице есть коды за пределами легенды
 peritonitis;5;Продолжительность пребывания в РО (сут.);numeric;8 и 24;Указана;сут.;от 0
 peritonitis;6;Продолжительность ИВЛ (Ч.);numeric;8 и 24;Указана;ч;от 0
 peritonitis;7;Продолжительность пребывания в ХО (сут.);numeric;8 и 24;Указана;сут.;от 0
-peritonitis;8;Продолжительность лечения в ЦРБ;numeric;8 и 24;Не подтверждена;;от 0
+peritonitis;8;Продолжительность лечения в ЦРБ;numeric;8 и 24;Не подтверждена;;от 0 · В таблице встречаются значения вне шкалы легенды
 peritonitis;9;продолжительность пребывания в РО (сут.) ЦРБ;numeric;24;Указана;сут.;от 0
 peritonitis;10;продолж-ть ИВЛ (Ч.) ЦРБ;numeric;24;Указана;ч;от 0
 peritonitis;11;продол-ть пребыв. в ХО (сут.) ЦРБ;numeric;24;Указана;сут.;от 0
-peritonitis;12;Количество операций;numeric;24;Указана;шт.;целое число · от 0
-peritonitis;13;SIRS;numeric;24;Не подтверждена;;
-peritonitis;14;MIP;numeric;24;Не подтверждена;;
+peritonitis;12;Количество операций;numeric;24;Указана;шт.;целое число · от 0 · В таблице указано количество. Не заменяйте его номером группы из легенды
+peritonitis;13;SIRS;numeric;24;Не подтверждена;;Значение 0 в легенде не описано
+peritonitis;14;MIP;numeric;24;Не подтверждена;;В таблице есть значения вне трёх степеней легенды
 peritonitis;15;ИБП;numeric;24;Не подтверждена;;
-peritonitis;16;Возбудитель;numeric;24;Числовой код;;Код из исходной таблицы · целое число
-peritonitis;17;Степень тяжести;numeric;24;Числовой код;;Код из исходной таблицы · целое число
-peritonitis;18;ИД течение;numeric;24;Числовой код;;Код из исходной таблицы · целое число
-peritonitis;19;ИД этиология;numeric;24;Числовой код;;Код из исходной таблицы · целое число
+peritonitis;16;Возбудитель;numeric;24;Числовой код;;Код из исходной таблицы · целое число · По легенде 0 — исследование не проводилось. Остальные коды сверяйте с записью
+peritonitis;17;Степень тяжести;numeric;24;Числовой код;;Код из исходной таблицы · целое число · Код 0 в легенде не описан
+peritonitis;18;ИД течение;numeric;24;Числовой код;;Код из исходной таблицы · целое число · По легенде 1 — транзиторное, 2 — стойкое
+peritonitis;19;ИД этиология;numeric;24;Числовой код;;Код из исходной таблицы · целое число · По легенде 1 — врождённая, 2 — индуцированная, 3 — спонтанная
 peritonitis;20;Лейкоциты;numeric;24;Не подтверждена;;от 0
 peritonitis;21;СОЭ;numeric;24;Не подтверждена;;
 peritonitis;22;пал/яд %;numeric;24;Указана;%;В процентах · от 0 до 100
@@ -119,10 +119,10 @@ peritonitis;43;CD3+CD25+;numeric;;Не подтверждена;;
 peritonitis;44;CD3+CD4+CD127Low+CD25High+CD62l+;numeric;;Не подтверждена;;
 peritonitis;45;CD3+CD4+CD62l+;numeric;;Не подтверждена;;
 peritonitis;46;CD3+CD4+CD25+;numeric;;Не подтверждена;;
-peritonitis;47;CD3+;numeric;;Не подтверждена;;
+peritonitis;47;CD3+;numeric;;Указана;%;По формуле первого блока таблицы · от 0 до 100
 peritonitis;48;CD3+CD62l+;numeric;;Не подтверждена;;
 peritonitis;49;CD3+CD4+CD127Low+CD25High+;numeric;;Не подтверждена;;
-peritonitis;50;CD3+CD4+;numeric;;Не подтверждена;;
+peritonitis;50;CD3+CD4+;numeric;;Указана;%;В исходной таблице встречаются две базы расчёта. Сверьте с бланком · от 0 до 100
 peritonitis;51;CD3+CD4+abs;numeric;;Не подтверждена;;
 peritonitis;52;NeutCD62L+;numeric;;Не подтверждена;;
 peritonitis;53;MonoCD62L+;numeric;;Не подтверждена;;
@@ -133,10 +133,10 @@ peritonitis;57;CD19+CD5+CD23+;numeric;;Не подтверждена;;
 peritonitis;58;CD19+CD5-CD23+;numeric;;Не подтверждена;;
 peritonitis;59;CD19+CD27-;numeric;;Не подтверждена;;
 peritonitis;60;CD19+CD27+;numeric;;Не подтверждена;;
-peritonitis;61;CD27-/CD27+;numeric;;Не подтверждена;;
+peritonitis;61;CD27-/CD27+;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;62;CD19+CD5+;numeric;;Не подтверждена;;
 peritonitis;63;CD19+CD5-;numeric;;Не подтверждена;;
-peritonitis;64;CD5-/CD5+;numeric;;Не подтверждена;;
+peritonitis;64;CD5-/CD5+;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;65;CD19+CD23+;numeric;;Не подтверждена;;
 peritonitis;66;CD3+CD56+CD16-CD11b-;numeric;;Не подтверждена;;
 peritonitis;67;CD3+CD56+CD16-CD11b+;numeric;;Не подтверждена;;
@@ -183,9 +183,9 @@ peritonitis;107;NK_CD57;numeric;;Не подтверждена;;
 peritonitis;108;CD3+_CD28;numeric;;Не подтверждена;;
 peritonitis;109;NKT_CD28;numeric;;Не подтверждена;;
 peritonitis;110;NK_CD28;numeric;;Не подтверждена;;
-peritonitis;111;Neutrophil_CD62L+;numeric;;Не подтверждена;;
+peritonitis;111;Neutrophil_CD62L+;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
 peritonitis;112;Neutrophil_CD62L+_abs1;numeric;;Не подтверждена;;
-peritonitis;113;Neutrophil_CD23+;numeric;;Не подтверждена;;
+peritonitis;113;Neutrophil_CD23+;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
 peritonitis;114;Neutrophil_CD23+_abs1;numeric;;Не подтверждена;;
 peritonitis;115;Neu_CD11b+CD16Low, %;numeric;;Указана;%;В процентах · от 0 до 100
 peritonitis;116;Neu_CD11b+CD16Low;numeric;;Не подтверждена;;
@@ -254,7 +254,7 @@ peritonitis;178;CD3+CD4+CD25+.1;numeric;;Не подтверждена;;
 peritonitis;179;CD3+.1;numeric;;Не подтверждена;;
 peritonitis;180;CD3+CD62l+.1;numeric;;Не подтверждена;;
 peritonitis;181;CD3+CD4+CD127Low+CD25High+.1;numeric;;Не подтверждена;;
-peritonitis;182;CD3+CD4+.1;numeric;;Не подтверждена;;
+peritonitis;182;CD3+CD4+.1;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 peritonitis;183;NeutCD62L+.1;numeric;;Не подтверждена;;
 peritonitis;184;MonoCD62L+.1;numeric;;Не подтверждена;;
 peritonitis;185;CD19+.1;numeric;;Не подтверждена;;
@@ -265,12 +265,12 @@ peritonitis;189;CD19+CD5+CD23+.1;numeric;;Не подтверждена;;
 peritonitis;190;CD19+CD5-CD23+.1;numeric;;Не подтверждена;;
 peritonitis;191;CD19+CD27-.1;numeric;;Не подтверждена;;
 peritonitis;192;CD19+CD27+.1;numeric;;Не подтверждена;;
-peritonitis;193;CD27-/CD27+.1;numeric;;Не подтверждена;;
+peritonitis;193;CD27-/CD27+.1;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;194;CD19+CD27+CD38+.1;numeric;;Не подтверждена;;
 peritonitis;195;CD19+CD27-CD38+.1;numeric;;Не подтверждена;;
 peritonitis;196;CD19+CD5+.1;numeric;;Не подтверждена;;
 peritonitis;197;CD19+CD5-.1;numeric;;Не подтверждена;;
-peritonitis;198;CD5-/CD5+.1;numeric;;Не подтверждена;;
+peritonitis;198;CD5-/CD5+.1;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;199;CD19+CD5+CD38+.1;numeric;;Не подтверждена;;
 peritonitis;200;CD19+CD5-CD38+.1;numeric;;Не подтверждена;;
 peritonitis;201;CD19+CD23+.1;numeric;;Не подтверждена;;
@@ -320,9 +320,9 @@ peritonitis;244;NK_CD57.1;numeric;;Не подтверждена;;
 peritonitis;245;CD3+_CD28.1;numeric;;Не подтверждена;;
 peritonitis;246;NKT_CD28.1;numeric;;Не подтверждена;;
 peritonitis;247;NK_CD28.1;numeric;;Не подтверждена;;
-peritonitis;248;Neutrophil_CD62L+.1;numeric;;Не подтверждена;;
+peritonitis;248;Neutrophil_CD62L+.1;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
 peritonitis;249;Neutrop62L+_abs;numeric;;Не подтверждена;;
-peritonitis;250;Neutrophil_CD23+.1;numeric;;Не подтверждена;;
+peritonitis;250;Neutrophil_CD23+.1;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
 peritonitis;251;Neutrophil_CD23+_abs2;numeric;;Не подтверждена;;
 peritonitis;252;Neu_CD11b+CD16Low, %.1;numeric;;Указана;%;В процентах · от 0 до 100
 peritonitis;253;Neu_CD11b+CD16Low.1;numeric;;Не подтверждена;;
@@ -393,10 +393,10 @@ peritonitis;317;CD19+CD5+CD23+.2;numeric;;Не подтверждена;;
 peritonitis;318;CD19+CD5-CD23+.2;numeric;;Не подтверждена;;
 peritonitis;319;CD19+CD27-.2;numeric;;Не подтверждена;;
 peritonitis;320;CD19+CD27+.2;numeric;;Не подтверждена;;
-peritonitis;321;CD27-/CD27+.2;numeric;;Не подтверждена;;
+peritonitis;321;CD27-/CD27+.2;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;322;CD19+CD5+.2;numeric;;Не подтверждена;;
 peritonitis;323;CD19+CD5-.2;numeric;;Не подтверждена;;
-peritonitis;324;CD5-/CD5+.2;numeric;;Не подтверждена;;
+peritonitis;324;CD5-/CD5+.2;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;325;CD19+CD23+.2;numeric;;Не подтверждена;;
 peritonitis;326;CD3+CD56+CD16-CD11b-.2;numeric;;Не подтверждена;;
 peritonitis;327;CD3+CD56+CD16-CD11b+.4;numeric;;Не подтверждена;;
@@ -439,7 +439,7 @@ peritonitis;363;NK_CD57.2;numeric;;Не подтверждена;;
 peritonitis;364;CD3+_CD28.2;numeric;;Не подтверждена;;
 peritonitis;365;NKT_CD28.2;numeric;;Не подтверждена;;
 peritonitis;366;NK_CD28.2;numeric;;Не подтверждена;;
-peritonitis;367;Neutrophil_CD62L+.2;numeric;;Не подтверждена;;
+peritonitis;367;Neutrophil_CD62L+.2;numeric;;Указана;%;Доля от числа нейтрофилов · от 0 до 100
 peritonitis;368;Neutrophil_CD62L+_abs3;numeric;;Не подтверждена;;
 peritonitis;369;Neu_CD11b+CD16Low, %.2;numeric;;Указана;%;В процентах · от 0 до 100
 peritonitis;370;Neu_CD11b+CD16Low.2;numeric;;Не подтверждена;;
@@ -464,10 +464,10 @@ peritonitis;388;NeutCD62L+.3;numeric;;Не подтверждена;;
 peritonitis;389;CD19+.3;numeric;;Не подтверждена;;
 peritonitis;390;CD19+CD27-.3;numeric;;Не подтверждена;;
 peritonitis;391;CD19+CD27+.3;numeric;;Не подтверждена;;
-peritonitis;392;CD27-/CD27+.3;numeric;;Не подтверждена;;
+peritonitis;392;CD27-/CD27+.3;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;393;CD19+CD5+.3;numeric;;Не подтверждена;;
 peritonitis;394;CD19+CD5-.3;numeric;;Не подтверждена;;
-peritonitis;395;CD5-/CD5+.3;numeric;;Не подтверждена;;
+peritonitis;395;CD5-/CD5+.3;numeric;;Указана;безразм.;Введите отношение без пересчёта в проценты
 peritonitis;396;CD3+CD56+CD16-CD11b-.3;numeric;;Не подтверждена;;
 peritonitis;397;CD3+CD56+CD16-CD11b+.6;numeric;;Не подтверждена;;
 peritonitis;398;CD3+CD56-CD16+.3;numeric;;Не подтверждена;;
@@ -492,8 +492,8 @@ peritonitis;416;MON=CD14+CD16+.3;numeric;;Не подтверждена;;
 peritonitis;417;MON=HLA-DR+.3;numeric;;Не подтверждена;;
 peritonitis;418;MON=CD14+CD16-.3;numeric;;Не подтверждена;;
 peritonitis;419;MON=14Low+CD16+.3;numeric;;Не подтверждена;;
-peritonitis;420;sex;categorical;;Категория;;Дублирует «Пол» в обучающей таблице
-peritonitis;421;Пол;categorical;;Категория;;Дублирует «sex» в обучающей таблице
+peritonitis;420;sex;categorical;;Категория;;По легенде и таблице обучения 1.0 — мужской, 2.0 — женский. Сохраните точку и ноль · Дублирует «Пол» в обучающей таблице
+peritonitis;421;Пол;categorical;;Категория;;По легенде и таблице обучения 1.0 — мужской, 2.0 — женский. Сохраните точку и ноль · Дублирует «sex» в обучающей таблице
 ihd;1;возраст;numeric;8 и 24;Указана;лет;Возраст · от 0 · Дублирует «age» в обучающей таблице
 ihd;2;Агр. Чувствит Арах. (0.5 мМ);numeric;8 и 24;Не подтверждена;;
 ihd;3;Агр. Чувствит Арах.+АСК;numeric;8 и 24;Не подтверждена;;
@@ -501,15 +501,15 @@ ihd;4;Агрегация коллаген (2 мкг/мл);numeric;8 и 24;Не �
 ihd;5;Агрегация АДФ (5 мкМ);numeric;8 и 24;Не подтверждена;;
 ihd;6;Агрегация адреналин (10мкМ);numeric;8 и 24;Не подтверждена;;
 ihd;7;Гемостаз АЧТВ;numeric;8 и 24;Не подтверждена;;
-ihd;8;Гемостаз МНО;numeric;8 и 24;Не подтверждена;;
+ihd;8;Гемостаз МНО;numeric;8 и 24;Указана;безразм.;Введите отношение без пересчёта в проценты
 ihd;9;Гемостаз Фибриноген;numeric;24;Не подтверждена;;
 ihd;10;ОАК лейкоциты;numeric;24;Не подтверждена;;от 0
 ihd;11;ОАК эритроциты;numeric;24;Не подтверждена;;от 0
 ihd;12;гемоглобин;numeric;24;Не подтверждена;;от 0
-ihd;13;гематокрит;numeric;24;Не подтверждена;;от 0
+ihd;13;гематокрит;numeric;24;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
 ihd;14;MCV;numeric;24;Не подтверждена;;
 ihd;15;MCH;numeric;24;Не подтверждена;;
-ihd;16;MCHC;numeric;24;Не подтверждена;;
+ihd;16;MCHC;numeric;24;Не подтверждена;;В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком
 ihd;17;тромбоциты;numeric;24;Не подтверждена;;от 0
 ihd;18;нейтрофилы;numeric;24;Не подтверждена;;
 ihd;19;лимфоциты;numeric;24;Не подтверждена;;
@@ -568,7 +568,7 @@ ihd;71;IV фк;numeric;;Числовой код;;Двоичный код · це
 ihd;72;Наличие СН;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
 ihd;73;II фк.1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
 ihd;74;III фк.1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
-ihd;75;Стадия СН: I-0, IIA-1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
+ihd;75;Стадия СН: I-0, IIA-1;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1 · 0 — стадия I, 1 — стадия IIA
 ihd;76;Количество пораженных КА;numeric;;Указана;шт.;целое число · от 0
 ihd;77;Ант Ca;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
 ihd;78;иАПФ;numeric;;Числовой код;;Двоичный код · целое число · от 0 до 1
@@ -620,10 +620,10 @@ ihd;123;Агр. Чувствит Арах.+АСК.1;numeric;;Не подтвер
 ihd;124;ОАК лейкоциты.1;numeric;;Не подтверждена;;
 ihd;125;ОАК эритроциты.1;numeric;;Не подтверждена;;
 ihd;126;гемоглобин.1;numeric;;Не подтверждена;;
-ihd;127;гематокрит.1;numeric;;Не подтверждена;;
+ihd;127;гематокрит.1;numeric;;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
 ihd;128;MCV.1;numeric;;Не подтверждена;;
 ihd;129;MCH.1;numeric;;Не подтверждена;;
-ihd;130;MCHC.1;numeric;;Не подтверждена;;
+ihd;130;MCHC.1;numeric;;Не подтверждена;;В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком
 ihd;131;тромбоциты.1;numeric;;Не подтверждена;;
 ihd;132;нейтрофилы.1;numeric;;Не подтверждена;;
 ihd;133;лимфоциты.1;numeric;;Не подтверждена;;
@@ -640,10 +640,10 @@ ihd;143;Агр. Чувствит Арах.+АСК.2;numeric;;Не подтвер
 ihd;144;ОАК лейкоциты.2;numeric;;Не подтверждена;;
 ihd;145;ОАК эритроциты.2;numeric;;Не подтверждена;;
 ihd;146;гемоглобин.2;numeric;;Не подтверждена;;
-ihd;147;гематокрит.2;numeric;;Не подтверждена;;
+ihd;147;гематокрит.2;numeric;;Указана;%;Масштаб сверен по эритроцитарным индексам · от 0 до 100
 ihd;148;MCV.2;numeric;;Не подтверждена;;
 ihd;149;MCH.2;numeric;;Не подтверждена;;
-ihd;150;MCHC.2;numeric;;Не подтверждена;;
+ihd;150;MCHC.2;numeric;;Не подтверждена;;В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком
 ihd;151;тромбоциты.2;numeric;;Не подтверждена;;
 ihd;152;нейтрофилы.2;numeric;;Не подтверждена;;
 ihd;153;лимфоциты.2;numeric;;Не подтверждена;;
@@ -660,10 +660,10 @@ ihd;163;калий.1;numeric;;Не подтверждена;;
 ihd;164;натрий.1;numeric;;Не подтверждена;;
 ihd;165;хлор.1;numeric;;Не подтверждена;;
 ihd;166;age;numeric;;Указана;лет;Возраст · от 0 · Дублирует «возраст» в обучающей таблице
-ihd;167;sex;categorical;;Категория;;
+ihd;167;sex;categorical;;Категория;;Как в таблице обучения — Мужской или Женский
 il2_postcovid;1;лет;numeric;8 и 24;Указана;лет;Возраст · от 0
 il2_postcovid;2;Общие лейкоциты;numeric;8 и 24;Не подтверждена;;от 0
-il2_postcovid;3;Гранулоциты;numeric;8 и 24;Не подтверждена;;
+il2_postcovid;3;Гранулоциты;numeric;8 и 24;Указана;%;Доля от числа лейкоцитов · от 0 до 100
 il2_postcovid;4;Гранулоциты абс.;numeric;8 и 24;Не подтверждена;;
 il2_postcovid;5;Нейтрофилы пал/яд, %;numeric;8 и 24;Указана;%;В процентах · от 0 до 100
 il2_postcovid;6;Нейтрофилы пал/яд, абс;numeric;8 и 24;Не подтверждена;;
@@ -766,7 +766,7 @@ il2_postcovid;102;B pre GC;numeric;;Не подтверждена;;
 il2_postcovid;103;B GC;numeric;;Не подтверждена;;
 il2_postcovid;104;B rannie-memory;numeric;;Не подтверждена;;
 il2_postcovid;105;B pozdnie-memory;numeric;;Не подтверждена;;
-il2_postcovid;106;NK;numeric;;Не подтверждена;;
+il2_postcovid;106;NK;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 il2_postcovid;107;NK_abs;numeric;;Не подтверждена;;
 il2_postcovid;108;NK 56+16-;numeric;;Не подтверждена;;
 il2_postcovid;109;NK 56+16+;numeric;;Не подтверждена;;
@@ -791,7 +791,7 @@ il2_postcovid;127;NK 56dim94+;numeric;;Не подтверждена;;
 il2_postcovid;128;NK CD57- exp 57;numeric;;Не подтверждена;;
 il2_postcovid;129;NK CD57- exp 57.1;numeric;;Не подтверждена;;
 il2_postcovid;130;NK CD57-;numeric;;Не подтверждена;;
-il2_postcovid;131;NK CD57+;numeric;;Не подтверждена;;
+il2_postcovid;131;NK CD57+;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 il2_postcovid;132;NK CD57+ abs;numeric;;Не подтверждена;;
 il2_postcovid;133;NK 56+16- CD57- exp 57;numeric;;Не подтверждена;;
 il2_postcovid;134;NK 56+16- CD57+ exp 57;numeric;;Не подтверждена;;
@@ -812,7 +812,7 @@ il2_postcovid;148;NK 56dim16+ CD57+;numeric;;Не подтверждена;;
 il2_postcovid;149;NK CD8- exp 8;numeric;;Не подтверждена;;
 il2_postcovid;150;NK CD8+ exp 8;numeric;;Не подтверждена;;
 il2_postcovid;151;NK CD8-;numeric;;Не подтверждена;;
-il2_postcovid;152;NK CD8+;numeric;;Не подтверждена;;
+il2_postcovid;152;NK CD8+;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 il2_postcovid;153;NK CD8+ abs;numeric;;Не подтверждена;;
 il2_postcovid;154;NK 56+16- CD8- exp 8;numeric;;Не подтверждена;;
 il2_postcovid;155;NK 56+16- CD8+ exp 8;numeric;;Не подтверждена;;
@@ -1042,7 +1042,7 @@ il2_postcovid;378;Ne CD62L-;numeric;;Не подтверждена;;
 il2_postcovid;379;Ne CD62L+;numeric;;Не подтверждена;;
 il2_postcovid;380;Expres Ne CD62L+;numeric;;Не подтверждена;;
 il2_postcovid;381;Общие лейкоциты_2;numeric;;Не подтверждена;;
-il2_postcovid;382;Гранулоциты_2;numeric;;Не подтверждена;;
+il2_postcovid;382;Гранулоциты_2;numeric;;Указана;%;Доля от числа лейкоцитов · от 0 до 100
 il2_postcovid;383;Гранулоциты абс._2;numeric;;Не подтверждена;;
 il2_postcovid;384;Нейтрофилы пал/яд, %_2;numeric;;Указана;%;В процентах · от 0 до 100
 il2_postcovid;385;Нейтрофилы пал/яд, абс_2;numeric;;Не подтверждена;;
@@ -1145,7 +1145,7 @@ il2_postcovid;481;B pre GC_2;numeric;;Не подтверждена;;
 il2_postcovid;482;B GC_2;numeric;;Не подтверждена;;
 il2_postcovid;483;B rannie-memory_2;numeric;;Не подтверждена;;
 il2_postcovid;484;B pozdnie-memory_2;numeric;;Не подтверждена;;
-il2_postcovid;485;NK_2;numeric;;Не подтверждена;;
+il2_postcovid;485;NK_2;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 il2_postcovid;486;NK_2_abs;numeric;;Не подтверждена;;
 il2_postcovid;487;NK 56+16-_2;numeric;;Не подтверждена;;
 il2_postcovid;488;NK 56+16+_2;numeric;;Не подтверждена;;
@@ -1170,7 +1170,7 @@ il2_postcovid;506;NK 56dim94+_2;numeric;;Не подтверждена;;
 il2_postcovid;507;NK CD57- exp 57_2;numeric;;Не подтверждена;;
 il2_postcovid;508;NK CD57- exp 57_2.1;numeric;;Не подтверждена;;
 il2_postcovid;509;NK CD57-_2;numeric;;Не подтверждена;;
-il2_postcovid;510;NK CD57+_2;numeric;;Не подтверждена;;
+il2_postcovid;510;NK CD57+_2;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 il2_postcovid;511;NK CD57+_2 abs;numeric;;Не подтверждена;;
 il2_postcovid;512;NK 56+16- CD57- exp 57_2;numeric;;Не подтверждена;;
 il2_postcovid;513;NK 56+16- CD57+ exp 57_2;numeric;;Не подтверждена;;
@@ -1191,7 +1191,7 @@ il2_postcovid;527;NK 56dim16+ CD57+_2;numeric;;Не подтверждена;;
 il2_postcovid;528;NK CD8- exp 8_2;numeric;;Не подтверждена;;
 il2_postcovid;529;NK CD8+ exp 8_2;numeric;;Не подтверждена;;
 il2_postcovid;530;NK CD8-_2;numeric;;Не подтверждена;;
-il2_postcovid;531;NK CD8+_2;numeric;;Не подтверждена;;
+il2_postcovid;531;NK CD8+_2;numeric;;Указана;%;Доля от числа лимфоцитов · от 0 до 100
 il2_postcovid;532;NK CD8+_2 abs;numeric;;Не подтверждена;;
 il2_postcovid;533;NK 56+16- CD8- exp 8_2;numeric;;Не подтверждена;;
 il2_postcovid;534;NK 56+16- CD8+ exp 8_2;numeric;;Не подтверждена;;
@@ -1420,5 +1420,5 @@ il2_postcovid;756;Neut CD94-CD57+_2;numeric;;Не подтверждена;;
 il2_postcovid;757;Ne CD62L-_2;numeric;;Не подтверждена;;
 il2_postcovid;758;Ne CD62L+_2;numeric;;Не подтверждена;;
 il2_postcovid;759;Expres Ne CD62L+_2;numeric;;Не подтверждена;;
-il2_postcovid;760;sex;categorical;;Категория;;Дублирует «пол» в обучающей таблице
-il2_postcovid;761;пол;categorical;;Категория;;Дублирует «sex» в обучающей таблице
+il2_postcovid;760;sex;categorical;;Категория;;В таблице обучения есть 1.0 и 2.0. Смысл кодов требует сверки · Дублирует «пол» в обучающей таблице
+il2_postcovid;761;пол;categorical;;Категория;;В таблице обучения есть 1.0 и 2.0. Смысл кодов требует сверки · Дублирует «sex» в обучающей таблице

@@ -217,3 +217,29 @@ def test_public_indicator_catalog_matches_active_models(tmp_path):
     write_catalog(generated)
     published = Path(__file__).resolve().parents[1] / "docs" / generated.name
     assert generated.read_text("utf-8-sig") == published.read_text("utf-8-sig")
+
+
+def test_evidence_is_scoped_to_the_verified_columns():
+    from src.indicators import describe, rule, PERCENT_SCALES, RATIOS
+    from scripts.indicator_catalog import catalog
+
+    keys = {(row[0], row[2]) for row in catalog()}
+    for mapping, unit in [(PERCENT_SCALES, "%"), (RATIOS, "безразм.")]:
+        for cohort, names in mapping.items():
+            for name in names:
+                assert (cohort, name) in keys
+                assert rule(cohort, name).unit == unit
+                assert rule(cohort, name).error(0) is None
+                assert rule(cohort, name).error(100) is None
+    for cohort, name in [
+        ("peritonitis", "CD3+CD4+.2"), ("peritonitis", "Neutrophil_CD23+_abs2"),
+        ("peritonitis", "CD3+.1"), ("il2_postcovid", "CD3+"),
+        ("il2_postcovid", "NK_2_abs"), ("il2_postcovid", "NK CD8+_2 abs"),
+        ("ihd", "Агрегация коллаген (2 мкг/мл)"), ("ihd", "СРБ2"),
+        ("sepsis", "MCHC Средняя концентрация гемоглобина в эритр."),
+    ]:
+        assert (cohort, name) in keys
+        assert describe(cohort, name)["unit_status"] == "needs_review"
+    assert "мужской" in describe("peritonitis", "sex")["hint"]
+    assert "мужской" not in describe("il2_postcovid", "sex")["hint"]
+    assert "расходятся" in describe("peritonitis", "Сопутствующая патология")["hint"]
