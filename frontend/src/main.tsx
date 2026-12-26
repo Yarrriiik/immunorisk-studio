@@ -26,7 +26,7 @@ import { Sensitivity } from "./Sensitivity";
 import { ExplanationPanel } from "./ExplanationPanel";
 import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
 import { Prediction, PairPlot, number } from "./Prediction";
-import { SnapshotSummary, SavedInputs, InputChanges } from "./Results";
+import { SnapshotSummary, SourceReview, SavedInputs, InputChanges } from "./Results";
 import { filled, fingerprint, changes } from "./logic";
 import { CaseLibrary, ImportDestination } from "./Cases";
 import {
@@ -1530,6 +1530,7 @@ export function App() {
                         answer={preview!.snapshot.prediction}
                         compact
                       />
+                      <SourceReview snapshot={preview!.snapshot} />
                       {preview!.snapshot.input.model_mode === "both" && preview!.snapshot.experiment && <>
                         <p>{preview!.snapshot.experiment.name}</p>
                         <Prediction answer={preview!.snapshot.experiment.prediction} compact />

@@ -4,10 +4,23 @@ import type { Snapshot, Input } from "./contracts";
 import { filled, changes } from "./logic";
 import { delta, magnitude, valueText, targets, taskHelp } from "./presentation";
 
+export function SourceReview({ snapshot }: { snapshot: Snapshot }) {
+  const notes = snapshot.quality.issues?.filter(i => i.severity === "warning" && i.code === "source_review") ?? [];
+  if (!notes.length) return null;
+  return (
+    <details className="snapshot-warnings source-review" open={notes.length === 1}>
+      <summary>Сверьте с исходными данными · {notes.map(n => n.field).join(", ")}</summary>
+      <ul>
+        {notes.map((n, i) => <li key={i}>{notes.length > 1 && <b>{n.field}: </b>}{n.message}</li>)}
+      </ul>
+    </details>
+  );
+}
+
 export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
   const reference = snapshot.input.reference.sofa,
     warnings = (snapshot.quality.issues ?? []).filter(
-      (issue) => issue.severity === "warning",
+      (issue) => issue.severity === "warning" && issue.code !== "source_review",
     );
   const both = snapshot.input.model_mode === "both";
   const experiment = snapshot.input.model_mode === "experimental" ? snapshot.experiment : undefined;
@@ -67,6 +80,7 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
           </p>
         </div>
       )}
+      <SourceReview snapshot={snapshot} />
       {warnings.length > 0 && (
         <details className="snapshot-warnings">
           <summary>Примечания к входным данным · {warnings.length}</summary>

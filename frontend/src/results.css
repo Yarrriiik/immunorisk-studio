@@ -54,6 +54,10 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+.source-review {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 12px;
+}
 .snapshot-warnings summary {
   cursor: pointer;
   min-height: 44px;

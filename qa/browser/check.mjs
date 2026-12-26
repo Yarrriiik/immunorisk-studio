@@ -609,6 +609,17 @@ tests.models = async () => {
       await search.clear();
       await calc();
       await noOverflow();
+      if (cohort === "peritonitis" || cohort === "il2_postcovid") {
+        const warning = p.locator(".snapshot-summary .source-review");
+        await warning.getByText(/Сверьте с исходными/).waitFor();
+        if (cohort === "peritonitis") {
+          await warning.locator("summary").click();
+          await warning.getByText(/Коды в легенде и таблице различаются/).waitFor();
+        } else {
+          await warning.getByText(/реагировать на сам пропуск/).waitFor();
+        }
+        await noOverflow();
+      }
       await shot("result-" + cohort);
       await click(/Сравнить сценарий/);
       await p.locator(".scenario-editor .fields input").first().fill("30");
