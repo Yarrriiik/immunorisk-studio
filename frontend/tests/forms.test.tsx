@@ -282,3 +282,15 @@ it("shows only verified import units without rescaling values", async () => {
   expect(screen.getByText("4,03")).toBeTruthy();
   expect(screen.queryByText(/мг/)).toBeNull();
 });
+
+it("searches descriptions without merging repeated measurements or changing submitted keys", async () => {
+  const change = vi.fn();
+  const features = ["MCV", "MCV.1", "MCH"].map(name => ({...schema.features[0],name,label:name}));
+  const input = {values: {MCV: 0}} as Input;
+  render(<FeatureEditor schema={{...schema, features}} input={input} change={change}/>);
+  await userEvent.type(screen.getByRole("searchbox"), "средний объем");
+  expect(screen.getByRole("textbox", {name: "MCV"})).toBeTruthy();
+  expect(screen.queryByText("MCH")).toBeNull();
+  await userEvent.click(screen.getByRole("button", {name:/MCV\.1.*Добавить/}));
+  expect(change.mock.calls[0][0].values).toEqual({MCV:0, "MCV.1":""});
+});

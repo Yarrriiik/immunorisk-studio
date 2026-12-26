@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { indicatorMeaning, indicatorSearch } from "./indicators";
 import type { Explanation, Prediction, Snapshot } from "./contracts";
 import { delta, magnitude, valueText } from "./presentation";
 import "./explanations.css";
@@ -48,9 +49,10 @@ function Contributions({ snapshot, view, explanation: e }: {
   const used = new Set(view.used);
   const sorted = Object.entries(e.contributions).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   const peak = Math.abs(sorted[0]?.[1]) || 1;
+  const match = indicatorSearch(query);
   const rows = sorted.filter(([name]) =>
     (filter === "all" || (filter === "filled") === used.has(name)) &&
-    name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+    match(name));
   const visible = expanded ? rows : rows.slice(0, 5);
   const missing = sorted.filter(([name]) => !used.has(name));
   const sum = (items: typeof rows) => items.reduce((total, [, v]) => total + v, 0);
@@ -87,7 +89,8 @@ function Contributions({ snapshot, view, explanation: e }: {
           const raw = snapshot.input.values[name];
           const width = Math.abs(value) / peak * 50;
           return <li key={name}>
-            <div>{name}<small>{used.has(name)
+            <div>{name}{indicatorMeaning(name) && <small>{indicatorMeaning(name)}</small>}
+              <small>{used.has(name)
               ? `${valueText(raw)} ${snapshot.quality.units?.[name] ?? ""}`
               : raw == null ? "Пропуск" : "Исключено из сравнения"}</small></div>
             <div aria-hidden="true" className="effect-track">

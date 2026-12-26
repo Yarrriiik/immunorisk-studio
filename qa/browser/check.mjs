@@ -527,9 +527,17 @@ tests.guidance = async () => {
   await text(/Ноль считается введённым/).first().waitFor();
   await noOverflow();
   await entry.press("Space");
-  await age().scrollIntoViewIfNeeded();
+  const search = label("Найти показатель в полной схеме");
+  await search.fill("уровня сознания");
+  const glasgow = p.getByRole("textbox", { name: "Шкала Глазго", exact: true });
+  assert.equal(await glasgow.inputValue(), "8");
+  await noOverflow();
   await shot("field-guide");
+  await search.clear();
   await calc();
+  await label("Найти показатель в снимке").fill("уровня сознания");
+  await p.locator(".input-readout").getByText("Оценка уровня сознания").waitFor();
+  await label("Найти показатель в снимке").clear();
   const guide = text("Как читать баллы SOFA");
   await guide.waitFor();
   const box = p.locator(".snapshot-summary .reading-guide");

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { indicatorMeaning, indicatorSearch } from "./indicators";
 import type { Snapshot, Input } from "./contracts";
 import { filled, changes } from "./logic";
 import { delta, magnitude, valueText, targets, taskHelp } from "./presentation";
@@ -92,9 +93,10 @@ export function SavedInputs({
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState<"all" | "filled" | "empty">("all"),
     [page, setPage] = useState(0);
+  const match = indicatorSearch(query);
   const entries = Object.entries(values).filter(
     ([name, value]) =>
-      name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
+      match(name) &&
       (filter === "all" ||
         (filter === "filled"
           ? filled({ value }) > 0
@@ -116,7 +118,7 @@ export function SavedInputs({
         <input
           type="search"
           value={query}
-          placeholder="Найти в сохранённом входе…"
+          placeholder="Название или расшифровка…"
           onChange={(event) => {
             setQuery(event.target.value);
             setPage(0);
@@ -166,7 +168,9 @@ export function SavedInputs({
               .slice(index * 24, (index + 1) * 24)
               .map(([name, value]) => (
                 <tr key={name}>
-                  <th scope="row">{name}{units?.[name] && ` (${units[name]})`}</th>
+                  <th scope="row">{name}{units?.[name] && ` (${units[name]})`}
+                    {indicatorMeaning(name) && <small className="indicator-meaning">{indicatorMeaning(name)}</small>}
+                  </th>
                   <td>{valueText(value)}</td>
                 </tr>
               ))}

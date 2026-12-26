@@ -18,6 +18,7 @@ import type {
 import { api, post } from "./api";
 import { filled } from "./logic";
 import { valueText } from "./presentation";
+import { indicatorMeaning, indicatorSearch } from "./indicators";
 
 export function Modal({
   title,
@@ -95,7 +96,8 @@ function fieldDescription(field: Field) {
   const example = unit === "лет"
     ? "65,5 — это 65 лет и 6 месяцев. Дни отдельно не считаются."
     : unit === "%" ? "Для 25% введите 25." : "";
-  return [format, field.hint, example].filter(Boolean).join(" · ");
+  const meaning = unit === "лет" ? "" : indicatorMeaning(field.name);
+  return [meaning, format, field.hint, example].filter(Boolean).join(" · ");
 }
 
 export function FeatureEditor({
@@ -124,9 +126,10 @@ export function FeatureEditor({
   const active = schema.features.filter((f) =>
     Object.hasOwn(input.values, f.name),
   );
+  const match = indicatorSearch(query);
   const matches = schema.features.filter(
     (f) =>
-      f.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
+      match(f.name, f.label) &&
       !Object.hasOwn(input.values, f.name),
   );
   const errorNames = new Set(
@@ -138,9 +141,7 @@ export function FeatureEditor({
   const populatedCount = active.filter((field) => populated(field.name)).length;
   const visible = active.filter(
     (field) =>
-      (field.name + " " + field.label)
-        .toLocaleLowerCase()
-        .includes(query.toLocaleLowerCase()) &&
+      match(field.name, field.label) &&
       (field.name === editing ||
         filter === "all" ||
         (filter === "model" && experimental?.has(field.name)) ||
@@ -164,6 +165,7 @@ export function FeatureEditor({
         <p>Сверьте единицы и коды с исходной таблицей. Студия их не пересчитывает. Если значение неизвестно, оставьте поле пустым. Ноль считается введённым значением.</p>
         <p>{input.model_mode !== "experimental" && "CatBoost учитывает пропуски. "}
           {experimental && "Экспериментальная модель заменяет пропущенное число медианой — серединой упорядоченного ряда значений при обучении."}</p>
+        <p>Если у сокращения есть расшифровка, её тоже можно ввести в поиске. Суффиксы .1 и .2 обозначают разные столбцы.</p>
         <p>Если два поля отмечены как дубли, при заполнении обоих укажите одинаковые значения. Студия не копирует их автоматически.</p>
       </details>
       <div className="form-tools">
@@ -238,7 +240,9 @@ export function FeatureEditor({
               }}
               type="button"
             >
-              <span>{f.label}{reviewedUnit(f) && <small> ({f.unit})</small>}{experimental?.has(f.name) && " · экспериментальная"}</span>
+              <span>{f.label}{reviewedUnit(f) && <small> ({f.unit})</small>}{experimental?.has(f.name) && " · экспериментальная"}
+                {indicatorMeaning(f.name) && <small className="indicator-meaning">{indicatorMeaning(f.name)}</small>}
+              </span>
               <span>Добавить +</span>
             </button>
           ))}

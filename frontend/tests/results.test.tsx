@@ -296,3 +296,10 @@ it("uses the saved binary decision at the threshold even below 50%", () => {
   expect(screen.getByText("Модель не ожидает резистентности")).toBeTruthy();
   expect(screen.getByText(/не ниже 60%/)).toBeTruthy();
 });
+
+it("finds abbreviated fields by their full meaning in saved data", async () => {
+  render(<SavedInputs values={{"СОЭ": 1, "СОЭ.2": 2, "СОЭ неизвестное": 3}}/>);
+  await userEvent.type(screen.getByRole("searchbox"), "скорость оседания");
+  expect(screen.getAllByRole("rowheader")).toHaveLength(2);
+  expect(screen.getAllByText("Скорость оседания эритроцитов")).toHaveLength(2);
+});
