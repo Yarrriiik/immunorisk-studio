@@ -74,6 +74,10 @@ def test_modes_snapshot_replay_scenario_and_exports(client, synthetic):
     rows = list(csv.DictReader(io.StringIO(csv_data)))
     assert {r["model_id"] for r in rows} == {exp["id"], original["model"]["id"]}
     assert [json.loads(r["value"]) for r in rows if r["section"] == "input_quality"] == snapshot["quality"]["reports"]
+    assert [json.loads(r["value"]) for r in rows if r["section"] == "stability"] == snapshot["stability"]
+    assert [c["source"] for c in experiment["stability"]] == ["experimental"]
+    assert experiment["stability"][0] == snapshot["stability"][1]
+    assert "stability" in preview["snapshot"]
     assert json.loads(next(r["value"] for r in rows if r["section"] == "experimental_output")) == exp["prediction"]
     assert client.get(f"/api/v1/analyses/{saved['id']}/export?format=pdf").content.startswith(b"%PDF")
     assert submit(client, data, "missing").status_code == 503
@@ -117,6 +121,23 @@ def test_local_model_parity(client, cohort):
         assert shared["prediction"] == snap["other_scope"]
         assert shared["other_scope"] == snap["prediction"]
         assert shared["experiment"] == exp
+        assert snap["stability"][1] == shared["stability"][1]
+        assert shared["stability"][0]["omissions"] == len(exp["used"])
+        assert [r["source"] for r in snap["stability"]] == ["original", "experimental"]
+        for report in snap["stability"]:
+            assert report["status"] == "ready" and report["max_shift"] is not None
+            expected = data["values"] if report["source"] == "original" else exp["used"]
+            assert report["omissions"] == len(expected)
+            for item in report["examples"]:
+                modified = {**snap["input"]["values"], **dict.fromkeys(item["fields"], item["value"])}
+                if report["source"] == "original":
+                    from src.web.domain import _predict, ROOT
+                    actual = _predict(cohort, ROOT / "artifacts", modified)
+                else:
+                    actual = versions.infer(model, modified)
+                from src.web.stability import shift
+                assert shift(actual, item["prediction"]) < 1e-8
+                assert actual.get("predicted_label") == item["prediction"].get("predicted_label")
         assert shared["input"]["values"] == snap["input"]["values"]
         check_score(shared)
         assert exp["id"] == info["id"] and exp["total"] == len(info["features"])

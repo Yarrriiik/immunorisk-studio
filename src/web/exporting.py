@@ -94,6 +94,14 @@ def export(analysis, parent, format):
                 identifier = s["model"]["id"] if report["method"] == "catboost" else exp["id"]
                 writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "input_quality", report["name"],
                                  json.dumps(report, ensure_ascii=False), "", report["used"], report["total"]]])
+            for check in s.get("stability", []):
+                experimental = check["source"] == "experimental"
+                identifier = exp["id"] if experimental else s["model"]["id"]
+                title = exp["name"] if experimental else "CatBoost"
+                counts = [len(exp["used"]), exp["total"]] if experimental else coverage
+                unit = "баллы SOFA" if s["prediction"]["task"] == "regression" else "доля вероятности"
+                writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "stability", title,
+                                 json.dumps(check, ensure_ascii=False), unit, *counts]])
             for title, identifier, explanation, used, total in explanations(s):
                 writer.writerow([csv_cell(v) for v in [*prefix[:-1], identifier, "explanation", title,
                                  json.dumps(explanation, ensure_ascii=False), "", len(used), total]])
@@ -149,6 +157,29 @@ def export(analysis, parent, format):
                 story += [p("Изменение экспериментального прогноза в сценарии: " +
                             difference_text(parent["snapshot"]["experiment"]["prediction"], exp["prediction"]))]
             story += [Spacer(1, 8)]
+        if s.get("stability"):
+            story += [p("Устойчивость прогноза"),
+                      p("По одному пропускаем показатели или меняем число на 10% (целую шкалу на единицу). "
+                        "Это проверка чувствительности, она не оценивает точность.")]
+            for check in s["stability"]:
+                name = exp["name"] if check["source"] == "experimental" else "CatBoost"
+                if check["status"] != "ready":
+                    reason = "недостаточно данных" if check["status"] == "insufficient" else "проверка недоступна"
+                    story.append(p(f"{name} · {reason}"))
+                    continue
+                answer = exp["prediction"] if check["source"] == "experimental" else s["prediction"]
+                amount = check["max_shift"]
+                effect = f"Максимальное изменение SOFA — {display_number(amount)}"
+                if answer["task"] != "regression":
+                    label = 1 if answer["task"] == "classification" else answer["predicted_label"]
+                    effect = (f"Максимальное изменение вероятности класса {label} — {display_number(amount * 100)} п. п. "
+                              f"Смен класса — {check['flips']}")
+                story.append(p(f"{name} · Пропуски — {check['omissions']}. Изменения чисел — {check['variations']}. {effect}"))
+                for item in check["examples"]:
+                    fields = " и ".join(item["fields"])
+                    change = "Пропуск поля " + fields if item["value"] is None else fields + " = " + display_number(item["value"])
+                    story.append(p(change + ". " + prediction_text(item["prediction"])))
+            story.append(Spacer(1, 8))
         reference = s["input"]["reference"].get("sofa")
         if reference is not None:
             story += [p(f"Наблюдаемая SOFA (не вход модели): {display_number(reference)} балла")]

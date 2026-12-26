@@ -5883,6 +5883,13 @@
       },
       "Snapshot": {
         "properties": {
+          "stability": {
+            "items": {
+              "$ref": "#/components/schemas/Stability"
+            },
+            "type": "array",
+            "title": "Stability"
+          },
           "explanation": {
             "anyOf": [
               {
@@ -5978,6 +5985,135 @@
           "created_at"
         ],
         "title": "Snapshot"
+      },
+      "Stability": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "original",
+              "experimental"
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "omissions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Omissions",
+            "default": 0
+          },
+          "variations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Variations",
+            "default": 0
+          },
+          "flips": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Flips",
+            "default": 0
+          },
+          "max_shift": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Shift"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/StabilityExample"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Examples"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "status"
+        ],
+        "title": "Stability"
+      },
+      "StabilityExample": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "shift": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Shift"
+          },
+          "flipped": {
+            "type": "boolean",
+            "title": "Flipped"
+          },
+          "prediction": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Regression"
+              },
+              {
+                "$ref": "#/components/schemas/Binary"
+              },
+              {
+                "$ref": "#/components/schemas/Multiclass"
+              }
+            ],
+            "title": "Prediction",
+            "discriminator": {
+              "propertyName": "task",
+              "mapping": {
+                "classification": "#/components/schemas/Binary",
+                "multiclass": "#/components/schemas/Multiclass",
+                "regression": "#/components/schemas/Regression"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fields",
+          "value",
+          "shift",
+          "flipped",
+          "prediction"
+        ],
+        "title": "StabilityExample"
       },
       "Sweep": {
         "properties": {

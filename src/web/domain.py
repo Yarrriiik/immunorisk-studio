@@ -10,7 +10,7 @@ from src.indicators import ALIASES, SEX_LEVELS, category_text, describe, rule
 from src.pipeline.discrepancies import source_advice
 from src.synthetic import VARIANTS
 from .models import Input
-from . import explanations, input_quality, versions
+from . import explanations, input_quality, stability, versions
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = {"sepsis": "Сепсис", "peritonitis": "Перитонит", "ihd": "Ишемическая болезнь сердца", "il2_postcovid": "IL-2 / постковид"}
@@ -179,8 +179,14 @@ def calculate(inp, artifacts, expected_model=None):
             model = {**model, "id": info["id"]}
     if expected_model and model != expected_model:
         raise Problem(409, "model_changed", "Модель исходного анализа обновилась. Создайте новый исходный анализ.")
+    def check_stability():
+        stability.attach(snapshot, schema(inp.cohort, artifacts), resolved[1] if resolved else None,
+                         lambda batch: predict_rows(inp.cohort, artifacts, batch))
+
     if inp.model_mode == "experimental":
-        return {**snapshot, "model": model, "prediction": answer}
+        snapshot.update(model=model, prediction=answer)
+        check_stability()
+        return snapshot
     values = snapshot["input"]["values"]
     effective = values
     if inp.model_mode == "both":
@@ -191,6 +197,7 @@ def calculate(inp, artifacts, expected_model=None):
         snapshot["other_scope"] = (_predict(inp.cohort, artifacts, alternate)
                                    if len(shared) < quality["filled_count"] else snapshot["prediction"])
     explanations.attach(snapshot, explanations.catboost_explanation, inp.cohort, Path(artifacts), effective)
+    check_stability()
     if identity(inp.cohort, artifacts) != model:
         raise Problem(409, "model_changed", "Модель изменилась во время расчёта. Повторите запрос.")
     return snapshot

@@ -159,6 +159,24 @@ class Multiclass(WireModel):
 Prediction = Regression | Binary | Multiclass
 
 
+class StabilityExample(WireModel):
+    fields: list[str]
+    value: float | None
+    shift: float = Field(ge=0)
+    flipped: bool
+    prediction: Prediction = Field(discriminator="task")
+
+
+class Stability(WireModel):
+    source: Literal["original", "experimental"]
+    status: Literal["ready", "insufficient", "unavailable"]
+    omissions: int = Field(default=0, ge=0)
+    variations: int = Field(default=0, ge=0)
+    flips: int = Field(default=0, ge=0)
+    max_shift: float | None = Field(default=None, ge=0)
+    examples: list[StabilityExample] = Field(default_factory=list, max_length=3)
+
+
 class Explanation(WireModel):
     method: Literal["shap", "linear", "path"]
     base: float
@@ -177,6 +195,7 @@ class Experiment(WireModel):
 
 
 class Snapshot(WireModel):
+    stability: list[Stability] = Field(default_factory=list, exclude_if=lambda items: not items)
     explanation: Explanation | None = Field(default=None, exclude_if=lambda value: value is None)
     other_scope: Prediction | None = Field(default=None, discriminator="task", exclude_if=lambda value: value is None)
     experiment: Experiment | None = Field(default=None, exclude_if=lambda value: value is None)
