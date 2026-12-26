@@ -46,3 +46,29 @@ def test_full_check_rejects_missing_ranges_or_incomplete_comparison():
         verify_features({"quality": {"reports": [{"reference_rows": None}]}}, "original")
     with pytest.raises(ValueError, match="диапазоны"):
         verify_features({"quality": {"reports": [{"reference_rows": 10}]}}, "both")
+
+
+def test_qa_cleanup_retries_only_temporary_sharing_errors(monkeypatch):
+    from unittest.mock import Mock
+    from qa import check_portable
+
+    temp = Mock()
+    temp.cleanup.side_effect = [PermissionError(), None]
+    monkeypatch.setattr(check_portable.time, "sleep", lambda _: None)
+    check_portable.cleanup(temp)
+    assert temp.cleanup.call_count == 2
+    temp.cleanup.side_effect = PermissionError()
+    with pytest.raises(PermissionError):
+        check_portable.cleanup(temp)
+
+
+def test_distribution_rejects_working_database(tmp_path):
+    from scripts.build_portable import package
+
+    runtime = tmp_path / ".web-runtime"
+    runtime.mkdir()
+    (runtime / "cases.sqlite3").write_bytes(b"synthetic test")
+    archive = tmp_path / "reject.zip"
+    with pytest.raises(RuntimeError, match="Unexpected file"):
+        package(tmp_path, archive)
+    assert not archive.exists()
