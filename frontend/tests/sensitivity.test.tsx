@@ -21,7 +21,8 @@ it("plots a fixed class across a change of predicted label", async () => {
   await user.click(screen.getByText("Показать график"));
   fireEvent.change(await screen.findByRole("slider"), { target: { value: "1" } });
   expect(screen.getByText("20%", {selector:"b"})).toBeTruthy();
-  await user.selectOptions(screen.getByLabelText("Класс"), "B");
+  expect(screen.getByText("Выбор модели — группа B")).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText("Группа"), "B");
   expect(screen.getByText("80%", {selector:"b"})).toBeTruthy();
   expect(screen.getByText(/\+40 п\. п\./)).toBeTruthy();
 });
@@ -79,9 +80,9 @@ it("labels the selected class in the table and takes no selected point into a sc
   render(<Sensitivity analysis={analysis} openScenario={openScenario}/>);
   await user.click(screen.getByText("Показать график"));
   fireEvent.change(await screen.findByRole("slider"), { target: { value: "1" } });
-  await user.selectOptions(screen.getByLabelText("Класс"), "B");
+  await user.selectOptions(screen.getByLabelText("Группа"), "B");
   await user.click(screen.getByText(/Все точки графика/));
-  expect(screen.getByRole("table", { name: "Вероятность класса B, %" })).toBeTruthy();
+  expect(screen.getByRole("table", { name: "Вероятность группы B, %" })).toBeTruthy();
   await user.click(screen.getByRole("button", {name:/Открыть форму сценария/}));
   expect(openScenario).toHaveBeenCalledWith();
   expect(post).toHaveBeenCalledTimes(1);

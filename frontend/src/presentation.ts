@@ -25,6 +25,11 @@ export function valueText(
 }
 
 /** Human-facing labels for the four supported cohort contracts. */
+export function groupCode(label: string | number) {
+  // Keep the original label in saved data, selectors and comparisons.
+  return String(label).replace(/^ПостКовид_(\d+)$/i, "$1");
+}
+
 export const resultTitles = {
   regression: "Прогноз по шкале SOFA",
   classification: "Резистентность при втором измерении",

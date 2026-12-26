@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Analysis, Prediction } from "./contracts";
 import { post, ApiError } from "./api";
-import { magnitude, delta, valueText, percent } from "./presentation";
+import { magnitude, delta, valueText, percent, groupCode } from "./presentation";
 import "./sensitivity.css";
 
 type Sweep = {
@@ -104,6 +104,13 @@ function score(pred: Prediction, label: string) {
   return pred.probabilities.find(p => String(p.label) === label)!.probability * 100;
 }
 
+function decision(p: Prediction) {
+  if (p.task === "regression") return null;
+  return <div className="point-decision">{p.task === "classification"
+    ? `Класс ${p.predicted_label} · порог ${percent(p.threshold)}`
+    : `Выбор модели — группа ${groupCode(p.predicted_label)}`}</div>;
+}
+
 function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
   const { points, baseline, feature } = data;
   const { prediction, experiment, input, quality } = analysis.snapshot;
@@ -112,6 +119,9 @@ function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
   const [label, setLabel] = useState(prediction.task === "multiclass" ? String(prediction.predicted_label) : "1");
   const regression = prediction.task === "regression";
   const fmt = (y: number) => regression ? magnitude(y) : percent(y / 100);
+  const metric = prediction.task === "multiclass"
+    ? `Вероятность группы ${groupCode(label)}`
+    : "Вероятность резистентности";
   const series = [{ name: input.model_mode === "experimental" ? experiment!.name : "CatBoost",
     values: points.map(p => score(p.primary, label)) }];
   if (points[0].secondary) series.push({name: experiment!.name, values: points.map(p => score(p.secondary!, label))});
@@ -132,17 +142,19 @@ function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
   const axis = unit ? feature + ", " + unit : feature;
   return <>
     <div className="explain-head">
-      <h3>{regression ? "Прогноз SOFA для выбранной точки, баллы" : "Вероятность класса " + label + " в выбранной точке, %"}</h3>
-      {prediction.task === "multiclass" && <label>Класс <select value={label} onChange={e => setLabel(e.target.value)}>
-        {prediction.probabilities.map(p => <option key={p.label}>{p.label}</option>)}</select></label>}
+      <h3>{regression ? "Прогноз SOFA для выбранной точки, баллы" : metric + " в выбранной точке, %"}</h3>
+      {prediction.task === "multiclass" && <label>Группа <select value={label} onChange={e => setLabel(e.target.value)}>
+        {prediction.probabilities.map(p => <option key={p.label} value={p.label}>{groupCode(p.label)}</option>)}</select></label>}
     </div>
     <p>Выберите точку нажатием или стрелками на ползунке. Ответ обновится сразу.
-      {prediction.task === "multiclass" && " Во всех точках показана вероятность выбранного класса."}
+      {prediction.task === "multiclass" && " Линия показывает вероятность выбранной группы, даже когда лидирует другая."}
       {prediction.task === "classification" && " Класс 1 означает резистентность."}</p>
     <div className="score-strip" aria-live="polite" aria-atomic="true">
       <div>{axis}<b>{valueText(points[index].x)}</b>{index === ref ? "Исходная точка" : "Выбрано"}</div>
       {series.map((s, j) => <div key={s.name}><span className={"legend line" + j}>{s.name}</span>
-        <b>{fmt(s.values[index])}</b>Было {fmt(s.values[ref])} · Δ {delta(s.values[index] - s.values[ref])}{!regression && " п. п."}</div>)}
+        <b>{fmt(s.values[index])}</b>Было {fmt(s.values[ref])} · Δ {delta(s.values[index] - s.values[ref])}{!regression && " п. п."}
+        {decision(j === 0 ? points[index].primary : points[index].secondary!)}
+      </div>)}
     </div>
     {flat.length > 0 && <p className="flat-note">
       {flat.length === 2
@@ -178,7 +190,7 @@ function Graph({data, analysis}: {data: Sweep; analysis: Analysis}) {
     <button className="text-link" type="button" disabled={index === ref} onClick={() => select(ref)}>Вернуться к исходной точке</button>
     <details><summary>Все точки графика ({points.length})</summary>
       <table>
-        <caption>{regression ? "Прогноз в баллах SOFA" : `Вероятность класса ${label}, %`}</caption>
+        <caption>{regression ? "Прогноз в баллах SOFA" : `${metric}, %`}</caption>
         <thead><tr><th scope="col">{axis}</th>{series.map(s => <th scope="col" key={s.name}>{s.name}</th>)}</tr></thead>
         <tbody>{points.map((p,i) => <tr key={i} className={i===ref ? "baseline" : ""}>
           <td>{valueText(p.x)}{i === ref && " (исходное)"}</td>{series.map(s => <td key={s.name}>{fmt(s.values[i])}</td>)}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { indicatorMeaning, indicatorSearch } from "./indicators";
 import type { Explanation, Prediction, Snapshot } from "./contracts";
-import { delta, magnitude, valueText } from "./presentation";
+import { delta, magnitude, valueText, groupCode } from "./presentation";
 import "./explanations.css";
 
 const methods = {
@@ -59,13 +59,13 @@ function Contributions({ snapshot, view, explanation: e }: {
   const clipping = view.answer.task === "regression" && Math.abs(e.score - view.answer.value) > 1e-7;
   return (
     <>
-      <p>База — начальная оценка модели. Каждый показатель прибавляет к ней свой вклад или уменьшает её.</p>
-      <p>{e.label === null ? "Вклады указаны в баллах SOFA." :
-        `Для класса ${e.label} показана внутренняя оценка до перевода в вероятность. Вклады здесь не в процентах.`}</p>
+      <p>База — начальная оценка модели. Плюс повышает её, минус снижает.{" "}
+        {e.label === null ? "Вклады указаны в баллах SOFA." :
+          `Показана внутренняя оценка для ${view.answer.task === "multiclass" ? "группы " + groupCode(e.label) : "класса " + e.label} до перевода в вероятность. Это не проценты.`}</p>
       <div className="score-strip">
         <div>База<b>{magnitude(e.base)}</b></div>
         <div>Сумма вкладов<b>{delta(sum(sorted))}</b></div>
-        <div>Оценка модели<b>{magnitude(e.score)}</b></div>
+        <div>{e.label === null ? "Оценка модели" : "До перевода в проценты"}<b>{magnitude(e.score)}</b></div>
       </div>
       {clipping && <p>Итоговый прогноз ограничен диапазоном 0–24 балла.</p>}
       <details className="reading-guide">
@@ -83,7 +83,8 @@ function Contributions({ snapshot, view, explanation: e }: {
         <input type="search" aria-label="Найти вклад показателя" placeholder="Поиск по названию…"
           value={query} onChange={event => { setQuery(event.target.value); setExpanded(false); }} />
       </div>
-      <p>Показано {visible.length} из {rows.length} по величине вклада</p>
+      <p>{rows.length ? `Показано ${visible.length} из ${rows.length} по величине вклада` :
+        "Нет совпадений. Измените поиск или фильтр вкладов."}</p>
       <ol className="effect-list">
         {visible.map(([name, value]) => {
           const raw = snapshot.input.values[name];

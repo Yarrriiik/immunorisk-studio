@@ -1,6 +1,6 @@
 import type { Cohort, Input, Mode, Snapshot } from "./contracts";
 import { Prediction, answerText } from "./Prediction";
-import { delta, percent, magnitude, metricHelp, taskHelp } from "./presentation";
+import { delta, percent, magnitude, metricHelp, taskHelp, groupCode } from "./presentation";
 import "./versions.css";
 
 const modes: Record<Mode, string> = {
@@ -128,7 +128,7 @@ function ModelDelta({ snapshot }: { snapshot: Snapshot }) {
   if (a.task === "multiclass" && b.task === "multiclass")
     return <div className="version-deltas">{b.probabilities.map(p => {
       const first = a.probabilities.find(v => v.label === p.label);
-      return first && <b key={`${typeof p.label}:${p.label}`}>Группа {p.label} · {delta((p.probability - first.probability) * 100)} п. п.</b>;
+      return first && <b key={`${typeof p.label}:${p.label}`}>Группа {groupCode(p.label)} · {delta((p.probability - first.probability) * 100)} п. п.</b>;
     })}</div>;
   return null;
 }
@@ -191,13 +191,14 @@ function ScopeCheck({ snapshot }: { snapshot: Snapshot }) {
   const full = snapshot.input.shared_only ? snapshot.other_scope! : snapshot.prediction;
   const shared = snapshot.input.shared_only ? snapshot.prediction : snapshot.other_scope!;
   const show = (p: Snapshot["prediction"]) => p.task === "classification"
-    ? `Класс ${p.predicted_label} · вероятность класса 1 — ${percent(p.positive_probability)}`
+    ? `Резистентность · ${percent(p.positive_probability)} · класс ${p.predicted_label}`
     : answerText(p);
   return (
     <div className="scope-check">
       <h3>Как влияет состав данных</h3>
       {extra.length ? <>
-        <p>Здесь оба ответа дал CatBoost. Во втором расчёте мы оставили только значения, доступные обеим моделям.</p>
+        <p>Оба ответа дал CatBoost. Во втором расчёте оставили только общие показатели.
+          {full.task === "classification" && ` Порог для класса 1 — ${percent(full.threshold)}.`}</p>
         <div className="version-meta">
           <div>Все доступные · {snapshot.quality.filled_count}<b>{show(full)}</b></div>
           <div>Только общие · {common.length}<b>{show(shared)}</b></div>

@@ -67,7 +67,7 @@ describe("readable saved results", () => {
         .getByRole("meter", { name: "Класс 1 · есть резистентность" })
         .getAttribute("aria-valuetext"),
     ).toBe("30%");
-    expect(screen.getByText(/не ниже 40%/)).toBeTruthy();
+    expect(screen.getByText(/Порог для класса 1 — 40%/)).toBeTruthy();
   });
   it("preserves the saved decision when the rounded probability looks like the threshold", () => {
     const saved = binary(.199999, .2);
@@ -126,7 +126,11 @@ describe("readable saved results", () => {
       screen.getByText("+40", { exact: false, selector: "strong" }),
     ).toBeTruthy();
     expect(screen.getByText(/Класс 0 → класс 1/)).toBeTruthy();
-    expect(screen.getByText(/Исходный: 40%; сценарий: 55%/)).toBeTruthy();
+    expect(screen.getByText(/В исходном расчёте — 40%, в сценарии — 55%/)).toBeTruthy();
+  });
+  it("distinguishes a probability shift from a changed decision", () => {
+    render(<PairPlot before={binary(.21, .2)} after={binary(.25, .2)} />);
+    expect(screen.getByText(/вероятность изменилась, выбор модели остался прежним/)).toBeTruthy();
   });
   it("joins multiclass snapshots by label, not position, and never invents absent probabilities", () => {
     render(
@@ -310,7 +314,7 @@ it("uses the saved binary decision at the threshold even below 50%", () => {
   expect(container.querySelector<HTMLElement>(".probability-threshold")?.style.left).toBe("20%");
   rerender(<Prediction answer={binary(.2, .6)} />);
   expect(screen.getByText("Модель не ожидает резистентности")).toBeTruthy();
-  expect(screen.getByText(/не ниже 60%/)).toBeTruthy();
+  expect(screen.getByText(/Порог для класса 1 — 60%/)).toBeTruthy();
 });
 
 it("finds abbreviated fields by their full meaning in saved data", async () => {

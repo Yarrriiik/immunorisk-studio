@@ -483,6 +483,8 @@ tests.versions = async () => {
     await click("Показать график", graph);
     await graph.locator(".sweep-plot").waitFor();
     assert.equal(await graph.locator("polyline").count(), 2);
+    const decisions = graph.locator(".point-decision");
+    assert.equal(await decisions.count(), ["ihd", "il2_postcovid"].includes(cohort) ? 2 : 0);
     const slider = graph.getByRole("slider");
     const plot = graph.locator(".sweep-plot");
     await plot.scrollIntoViewIfNeeded();
@@ -664,6 +666,16 @@ tests.models = async () => {
       await search.clear();
       await calc();
       await noOverflow();
+      const stage = p.locator(".result-stage");
+      if (cohort === "ihd") {
+        await stage.getByText(/Порог для класса 1/).waitFor();
+        assert.match(await stage.locator(".class-value").innerText(), /%/);
+      } else if (cohort === "il2_postcovid") {
+        assert.match(await stage.locator(".class-value").innerText(), /^Группа \d+$/);
+        await stage.getByText(/Медицинская расшифровка групп не подтверждена/).waitFor();
+      } else {
+        await stage.getByText(/прогноз может быть дробным/).waitFor();
+      }
       if (cohort === "peritonitis" || cohort === "il2_postcovid") {
         const warning = p.locator(".snapshot-summary .source-review");
         await warning.getByText(/Сверьте с исходными/).waitFor();

@@ -61,7 +61,10 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
         <p>{taskHelp[snapshot.prediction.task]}</p>
         <p>{snapshot.prediction.task === "regression"
           ? "Сама шкала имеет диапазон от 0 до 24 баллов. Значение на экране рассчитала модель. Его можно сравнить с отдельно введённым наблюдаемым баллом."
-          : "Проценты показывают оценку модели для этого профиля. Разницу вероятностей измеряем в процентных пунктах (п. п.). Например, рост с 20% до 25% даёт +5 п. п."}</p>
+          : "Проценты показывают вероятность по оценке модели. По ним нельзя определить, насколько точен конкретный прогноз. Разницу вероятностей измеряем в процентных пунктах (п. п.). Например, рост с 20% до 25% даёт +5 п. п."}</p>
+        {snapshot.prediction.task === "multiclass" && (
+          <p>Метки групп в исходной таблице — {snapshot.prediction.probabilities.map(p => p.label).join(", ")}.</p>
+        )}
         <p>Поле в таблице — «{snapshot.model.target_col}».</p>
         <p>Версии на момент расчёта · {experiment?.name ?? "CatBoost"} {snapshot.model.id?.slice(0, 12)}
           {both && snapshot.experiment && ` · ${snapshot.experiment.name} ${snapshot.experiment.id.slice(0, 12)}`}</p>
@@ -76,7 +79,9 @@ export function SnapshotSummary({ snapshot }: { snapshot: Snapshot }) {
             <b>{delta(snapshot.prediction.value - reference)}</b>
           </span>
           <p className="field-note">
-            Разница в баллах SOFA. Наблюдаемое значение служит только для сравнения и не влияет на прогноз.
+            {snapshot.prediction.value === reference ? "Прогноз совпал с введённым баллом." :
+              `Прогноз ${both ? "CatBoost " : ""}${snapshot.prediction.value > reference ? "выше" : "ниже"} введённого балла.`}{" "}
+            Наблюдаемое значение служит только для сравнения и не влияет на прогноз.
           </p>
         </div>
       )}

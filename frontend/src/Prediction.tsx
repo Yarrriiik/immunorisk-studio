@@ -1,6 +1,6 @@
 import type { Prediction as Answer } from "./contracts";
 import { regressionScale } from "./logic";
-import { number, magnitude, delta, percent } from "./presentation";
+import { number, magnitude, delta, percent, groupCode } from "./presentation";
 export { number } from "./presentation";
 function groupProbability(p: Extract<Answer, {task: "multiclass"}>) {
   return p.probabilities.find(entry => entry.label === p.predicted_label)?.probability;
@@ -11,7 +11,7 @@ export function answerText(p: Answer) {
   if (p.task === "classification")
     return `Резистентность · ${percent(p.positive_probability)} при пороге ${percent(p.threshold)} · класс ${p.predicted_label} (${p.predicted_label ? "да" : "нет"})`;
   const score = groupProbability(p);
-  return `Группа ${p.predicted_label}${score == null ? "" : " · " + percent(score)}`;
+  return `Группа ${groupCode(p.predicted_label)}${score == null ? "" : " · " + percent(score)}`;
 }
 function ProbabilityBar({
   label,
@@ -84,19 +84,20 @@ export function Prediction({
       <div className={compact ? "compare-number" : "class-value"}>
         {answer.task === "classification"
           ? percent(answer.positive_probability)
-          : `Группа ${answer.predicted_label}`}
+          : `Группа ${groupCode(answer.predicted_label)}`}
       </div>
       <div className="result-unit">
         {answer.task === "classification" ? <>
           <span>{answer.predicted_label === 1 ? "Модель ожидает резистентность" : "Модель не ожидает резистентности"}</span>
           {" · класс "}{answer.predicted_label}
+          <div>Порог для класса 1 — {percent(answer.threshold)}</div>
         </> : groupScore != null && <>Вероятность этой группы по оценке модели — {percent(groupScore)}</>}
       </div>
       <div className="probabilities">
         {probabilities.map((p) => (
           <ProbabilityBar
             key={`${typeof p.label}:${p.label}`}
-            label={answer.task === "classification" ? `Класс ${p.label} · ${p.label === 1 ? "есть резистентность" : "нет резистентности"}` : `Группа ${p.label}`}
+            label={answer.task === "classification" ? `Класс ${p.label} · ${p.label === 1 ? "есть резистентность" : "нет резистентности"}` : `Группа ${groupCode(p.label)}`}
             probability={p.probability}
             threshold={answer.task === "classification" && p.label === 1 ? answer.threshold : undefined}
           />
@@ -104,8 +105,8 @@ export function Prediction({
       </div>
       <p className="field-note">
         {answer.task === "classification"
-          ? compact ? `Порог для класса 1 — ${percent(answer.threshold)}. Сравнение до округления.`
-            : `Метка на полосе — порог. Модель выбирает класс 1 при вероятности резистентности не ниже ${percent(answer.threshold)}. Сравнение идёт до округления.`
+          ? compact ? "Модель сравнивает вероятность с порогом до округления."
+            : "Метка на полосе показывает порог. Если вероятность достигает порога, модель выбирает класс 1. Сравнение идёт до округления."
           : compact ? "Номер группы не указывает на тяжесть состояния."
             : "Модель выбрала группу с наибольшей вероятностью. Номер группы не указывает на тяжесть состояния. Медицинская расшифровка групп не подтверждена."}
       </p>
@@ -130,7 +131,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         <p>
           {difference === 0
             ? "Ответ модели не изменился."
-            : "Разница рассчитана до округления прогнозов."}
+            : `В сценарии прогноз SOFA ${difference > 0 ? "выше" : "ниже"}. Разница рассчитана до округления.`}
         </p>
         <dl className="comparison-values">
           <div>
@@ -201,7 +202,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         aria-label="Разница вероятностей"
       >
         <div className="difference-heading">
-          <span className="label">КЛАСС 1 · СЦЕНАРИЙ − ИСХОДНЫЙ</span>
+          <span className="label">ВЕРОЯТНОСТЬ РЕЗИСТЕНТНОСТИ · СЦЕНАРИЙ − ИСХОДНЫЙ</span>
           <strong>
             {delta(
               (after.positive_probability - before.positive_probability) * 100,
@@ -212,8 +213,10 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         <p>
           Класс {before.predicted_label} → класс {after.predicted_label} ·{" "}
           {before.predicted_label === after.predicted_label
-            ? "решение модели не изменилось"
-            : "решение модели изменилось"}
+            ? before.positive_probability === after.positive_probability
+              ? "прогноз не изменился"
+              : "вероятность изменилась, выбор модели остался прежним"
+            : "модель выбрала другой класс"}
         </p>
         <div className="probability-comparison">
           <ProbabilityBar
@@ -228,8 +231,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
           />
         </div>
         <p className="field-note">
-          Вертикальная отметка — порог решения. Исходный:{" "}
-          {percent(before.threshold)}; сценарий: {percent(after.threshold)}.
+          Отметки показывают пороги. В исходном расчёте — {percent(before.threshold)}, в сценарии — {percent(after.threshold)}.
           Разница выражена в процентных пунктах, до округления вероятностей.
         </p>
       </section>
@@ -247,14 +249,14 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
         className="pair-plot comparison-outcome"
         aria-label="Сравнение распределений классов"
       >
-        <span className="label">ВЕРОЯТНОСТИ ПО КЛАССАМ</span>
+        <span className="label">ВЕРОЯТНОСТИ ПО ГРУППАМ</span>
         <h3>
-          Класс {before.predicted_label} → класс {after.predicted_label}
+          Группа {groupCode(before.predicted_label)} → группа {groupCode(after.predicted_label)}
         </h3>
         <p>
           {before.predicted_label === after.predicted_label
-            ? "Предсказанный класс не изменился."
-            : "Предсказанный класс изменился."}
+            ? "Модель выбрала ту же группу."
+            : "Модель выбрала другую группу."}
         </p>
         <div
           className="readout-scroll"
@@ -266,7 +268,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
             <caption>Разница вероятностей: сценарий − исходный, п.п.</caption>
             <thead>
               <tr>
-                <th scope="col">Класс</th>
+                <th scope="col">Группа</th>
                 <th scope="col">Исходный</th>
                 <th scope="col">Сценарий</th>
                 <th scope="col">Разница</th>
@@ -280,7 +282,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
                   b = after.probabilities.find((pair) => pair.label === label);
                 return (
                   <tr key={`${typeof label}:${label}`}>
-                    <th scope="row">{label}</th>
+                    <th scope="row">{groupCode(label)}</th>
                     <td>{a ? percent(a.probability) : "Нет в снимке"}</td>
                     <td>{b ? percent(b.probability) : "Нет в снимке"}</td>
                     <td>
@@ -295,7 +297,7 @@ export function PairPlot({ before, after }: { before: Answer; after: Answer }) {
           </table>
         </div>
         <p className="field-note">
-          Использованы исходные метки модели, без медицинской расшифровки.
+          Номера групп не указывают на тяжесть состояния.
           Разницу считаем в процентных пунктах (п.п.) до округления.
         </p>
       </section>
