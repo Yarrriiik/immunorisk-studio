@@ -1367,11 +1367,16 @@ export function App() {
                       <span className="label">ПРОФИЛЬ / СНИМОК ВХОДА</span>
                     </div>
                   </div>}
-                  <StabilityPanel key={"stability-" + result.id} snapshot={result.snapshot} />
-                  <SnapshotSummary snapshot={result.snapshot} />
-                  <p className="field-note">
-                    В сценарии меняются показатели при тех же моделях. Копия откроется как новый черновик.
-                  </p>
+                  <nav className="result-jumps" aria-label="Разделы результата">
+                    <button onClick={() => jumpTo(".result-head")}>Прогноз ↑</button>
+                    {!!result.snapshot.quality.reports?.length &&
+                      <button onClick={() => jumpTo(".result-main .input-quality")}>Качество данных</button>}
+                    <button onClick={() => jumpTo(".result-main .explain")}>Вклады</button>
+                    <button onClick={() => jumpTo(".sensitivity")}>График</button>
+                    {parent && <button onClick={() => jumpTo(".parent-comparison")}>Разница</button>}
+                    <button onClick={() => jumpTo(".saved-inputs")}>Показатели</button>
+                    <button onClick={() => jumpTo(".result-main .export-links")}>Скачать</button>
+                  </nav>
                   <div className="result-actions">
                     <button
                       className="primary"
@@ -1391,6 +1396,11 @@ export function App() {
                       Редактировать копию входа
                     </button>
                   </div>
+                  <p className="field-note">
+                    Сценарий меняет показатели при тех же моделях. Копия открывается в новом черновике.
+                  </p>
+                  <StabilityPanel key={"stability-" + result.id} snapshot={result.snapshot} />
+                  <SnapshotSummary snapshot={result.snapshot} />
                   {exports(result)}
                   <p className="field-note">
                     PDF — отчёт для чтения, CSV — таблица, JSON — данные расчёта.
@@ -1522,7 +1532,7 @@ export function App() {
                 </section>
                 <section className="compare-column">
                   <h2>Новый профиль</h2>
-                  <button type="button" className="text-link" onClick={() => document.getElementById("scenario-fields")?.focus()}>
+                  <button type="button" className="text-link" onClick={() => jumpTo("#scenario-fields")}>
                     Перейти к полям сценария ↓
                   </button>
                   {currentPreview && !preview!.changed_features.length && (
@@ -1648,6 +1658,9 @@ export function App() {
                 />
                 <button type="button" className="primary" disabled={pending} onClick={previewScenario}>
                   Рассчитать и показать прогноз ↑
+                </button>
+                <button type="button" className="text-link back-to-comparison" onClick={() => jumpTo(".comparison")}>
+                  К сравнению ↑
                 </button>
               </div>
               {issues

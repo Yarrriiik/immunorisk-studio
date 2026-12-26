@@ -115,7 +115,18 @@ tests.demo = async () => {
   await text(/Неполный профиль/).first().waitFor();
   await text("Возраст (лет)").first().waitFor();
   await shot("result");
+  for (const [title, target] of [
+    ["Качество данных", ".input-quality"], ["Вклады", ".explain"],
+    ["График", ".sensitivity"], ["Показатели", ".saved-inputs"],
+    ["Скачать", ".export-links"], ["Прогноз ↑", ".result-head"],
+  ]) {
+    await click(title, p.locator(".result-jumps"));
+    await p.locator(target + ":focus").waitFor();
+  }
   await click(/Сравнить сценарий/);
+  await click(/Перейти к полям сценария/);
+  await click("К сравнению ↑");
+  await p.locator(".comparison:focus").waitFor();
   await click(/К результату/);
   await click(/Сравнить сценарий/);
   await age().fill("42");
@@ -238,6 +249,10 @@ tests.mobile = async () => {
     await close();
     await calc();
     await noOverflow();
+    await click("График", p.locator(".result-jumps"));
+    await p.locator(".sensitivity:focus").waitFor();
+    if (width === 390) await shot("result-graph390");
+    await click("Прогноз ↑");
     await click(/Сравнить сценарий/);
     await age().fill("65");
     await click(/Пересчитать/);

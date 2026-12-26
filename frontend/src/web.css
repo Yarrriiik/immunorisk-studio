@@ -66,3 +66,32 @@
   .summary .meter { grid-column: 1 / -1; }
   .summary > p { margin: 0; }
 }
+
+.result-jumps {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.result-jumps button { min-height: 44px; font-size: 14px; }
+.result-jumps button:first-child, .result-jumps button:hover { color: var(--accent); }
+.result-main { --jump-offset: 62px; }
+.result-main :is([tabindex], button, a, input, select, summary) { scroll-margin-top: var(--jump-offset); }
+.back-to-comparison { display: block; margin-top: 12px; }
+#scenario-fields, .comparison { scroll-margin-top: 18px; }
+@media (max-width: 900px) {
+  .result-jumps { gap: 0 14px; }
+  .result-jumps button { font-size: 13px; min-height: 40px; }
+  .result-main { --jump-offset: 96px; }
+}
+@media (max-width: 700px) {
+  .workspace .work-layout { gap: 0; }
+}
+@media (max-height: 480px) {
+  .result-jumps { position: static; }
+  .result-main { --jump-offset: 12px; }
+}
