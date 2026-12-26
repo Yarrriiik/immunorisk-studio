@@ -45,3 +45,24 @@
   .summary > p br { display: block; }
   .summary > .summary-note { display: none; }
 }
+
+.draft-tools { font-size: 14px; margin: 0 0 20px; }
+.draft-tools summary { cursor: pointer; width: fit-content; padding: 8px 0; }
+.draft-tools button { margin-right: 16px; }
+.form-submit { scroll-margin-top: 20px; }
+@media (max-width: 700px) {
+  .workspace { padding-top: 14px; }
+  .workspace .work-top { margin-bottom: 8px; }
+  .workspace .work-nav { gap: 0 14px; padding-bottom: 4px; margin-bottom: 12px; }
+  .workspace .work-layout > .summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 12px;
+    margin: 0 0 18px;
+    padding: 0 0 12px;
+  }
+  .summary .summary-art { display: none; }
+  .summary .summary-count { font-size: 24px; }
+  .summary .meter { grid-column: 1 / -1; }
+  .summary > p { margin: 0; }
+}

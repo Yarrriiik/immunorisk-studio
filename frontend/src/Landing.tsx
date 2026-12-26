@@ -63,7 +63,7 @@ export function Landing({
               результаты.
             </h2>
             <p>
-              Измените показатель<br />и сравните прогнозы.
+              Выберите направление<br />и попробуйте учебный пример.
             </p>
           </div>
           <div className="scene-coordinate">

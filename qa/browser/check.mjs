@@ -160,6 +160,7 @@ tests.account = async () => {
   await b("Сохранить оригинал и перенести профиль").waitFor({
     state: "hidden",
   });
+  await text("Черновик и архивы").click();
   await click("Архивы переноса");
   await dialog().locator("summary").first().click();
   await Promise.all([
@@ -204,10 +205,12 @@ tests.cases = async () => {
   await click(/Тест-А/, dialog());
   await dialog().waitFor({ state: "hidden" });
   assert.equal(await age().inputValue(), "24");
+  await text("Черновик и архивы").click();
   await click("Загрузить сохранённый черновик");
   await p.locator("main[aria-busy=false]").waitFor();
   await p.reload();
   assert.equal(await age().inputValue(), "24");
+  await text("Черновик и архивы").click();
   await click("Архивы переноса");
   await text("Переносов схемы ещё не было.").waitFor();
   await close();
@@ -227,6 +230,9 @@ tests.mobile = async () => {
     await shot("studio" + width);
     if (width <= 390)
       assert((await p.locator(".work-heading h1").boundingBox()).y < 640);
+    await click(/К расчёту/);
+    await p.locator(".form-submit:focus").waitFor();
+    assert((await b(/Получить результат/).boundingBox()).y < 800);
     await click(/Импорт/);
     await noOverflow();
     await close();
@@ -320,7 +326,11 @@ tests.validation = async () => {
   await click("Проверить профиль");
   await text(/Проверьте значение.*от 0/).first().waitFor();
   await age().fill("oops");
+  await label("Найти показатель в полной схеме").fill("zzz");
   await click("Проверить профиль");
+  await click(/К первой ошибке/);
+  await p.locator(".fields input[aria-invalid=true]:focus").waitFor();
+  assert.equal(await age().inputValue(), "oops");
   await click(/С ошибками/);
   await age().fill("25");
   await click(/Все поля/);
@@ -677,6 +687,7 @@ tests.tabs = async () => {
   await other.fill("48");
   await second.getByRole("alert").waitFor({ timeout: 5000 });
   assert.equal(await other.inputValue(), "48");
+  await second.locator(".draft-tools summary").click();
   // The alert clears on click, before the saved draft reaches the other tab.
   const [response] = await Promise.all([
     second.waitForResponse(

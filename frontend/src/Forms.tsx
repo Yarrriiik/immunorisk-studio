@@ -121,6 +121,7 @@ export function FeatureEditor({
       "all",
     ),
     [editing, setEditing] = useState<string | null>(null);
+  const fields = useRef<HTMLDivElement>(null);
   const experimental = input.model_mode && input.model_mode !== "original"
     ? new Set(experimentFields) : null;
   const active = schema.features.filter((f) =>
@@ -137,6 +138,18 @@ export function FeatureEditor({
       .filter((issue) => issue.severity === "error" && issue.field)
       .map((issue) => issue.field),
   );
+  const firstError = active.findIndex(field => errorNames.has(field.name));
+  const showFields = (position = 0) => {
+    setQuery("");
+    setFilter("all");
+    setEditing(null);
+    setPage(Math.floor(position / 24));
+    requestAnimationFrame(() => {
+      const field = fields.current?.querySelectorAll("input")[position % 24];
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+    });
+  };
   const populated = (name: string) => filled({ value: input.values[name] }) > 0;
   const populatedCount = active.filter((field) => populated(field.name)).length;
   const visible = active.filter(
@@ -269,7 +282,7 @@ export function FeatureEditor({
             Полей в форме: {active.length} · заполнено: {populatedCount}
           </span>
         </div>
-        <div className="fields">
+        <div className="fields" ref={fields}>
           {visible.slice(index * 24, (index + 1) * 24).map((f, i) => {
             const error = issues.find(
               (issue) => issue.field === f.name && issue.severity === "error",
@@ -333,9 +346,16 @@ export function FeatureEditor({
         )}
         {active.length > 0 && !visible.length && (
           <p role="status">
-            В выбранном фильтре показателей нет. Измените поиск или покажите все
-            поля.
+            В текущем профиле по этим условиям ничего нет.{" "}
+            <button type="button" className="text-link" disabled={disabled} onClick={() => showFields()}>
+              Сбросить поиск и фильтр
+            </button>
           </p>
+        )}
+        {firstError >= 0 && (
+          <button type="button" className="text-link" disabled={disabled} onClick={() => showFields(firstError)}>
+            К первой ошибке · {active[firstError].name}
+          </button>
         )}
         {pages > 1 && (
           <div className="pagination">

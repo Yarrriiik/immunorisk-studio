@@ -48,6 +48,14 @@ import "./atlas.css";
 import "./web.css";
 import "./results.css";
 
+function jumpTo(selector: string) {
+  const target = document.querySelector<HTMLElement>(selector);
+  if (!target) return;
+  if (target.tabIndex < 0) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+}
+
 type Route = {
   screen: "home" | "studio" | "result" | "compare" | "history";
   id?: string;
@@ -877,7 +885,7 @@ export function App() {
   const notice = (
     <div className="demo-note">
       {session?.user.username.startsWith("demo:")
-        ? "Локальная синтетическая сессия. Примеры не содержат данных реальных пациентов."
+        ? "Учебная сессия с синтетическими примерами."
         : "Локальное исследование. Используйте обезличенный идентификатор кейса."}{" "}
       Ответ модели не является клинической рекомендацией.
     </div>
@@ -903,10 +911,12 @@ export function App() {
           <button onClick={() => setModal("method")}>О проекте</button>
           <button
             className="nav-open"
-            onClick={open}
+            onClick={route.screen === "studio" && input && schema
+              ? () => jumpTo(".form-submit")
+              : open}
             disabled={pending || !booted}
           >
-            В студию ↗
+            {route.screen === "studio" && input && schema ? "К расчёту ↓" : "В студию ↗"}
           </button>
           <button
             onClick={() => setModal("login")}
@@ -1065,7 +1075,7 @@ export function App() {
                   <div className="work-heading">
                     <span className="label">01 / ПРОФИЛЬ ИССЛЕДОВАНИЯ</span>
                     <h1>Данные кейса.</h1>
-                    <p>Кейс — один набор показателей. Заполните его вручную, загрузите файл или выберите учебный пример.</p>
+                    <p>Введите показатели, загрузите файл или откройте учебный пример.</p>
                   </div>
                   {notice}
                   {examples.length < 2 && (
@@ -1149,6 +1159,9 @@ export function App() {
                     >
                       Синтетический пример ↗
                     </button>
+                  </div>
+                  <details className="draft-tools">
+                    <summary>Черновик и архивы</summary>
                     <button
                       className="text-link"
                       onClick={restoreDraft}
@@ -1163,7 +1176,7 @@ export function App() {
                     >
                       Архивы переноса
                     </button>
-                  </div>
+                  </details>
                   <ModelChooser
                     cohort={cohorts[selected]}
                     input={input}
@@ -1234,7 +1247,7 @@ export function App() {
                           {i.message}
                         </p>
                       ))}
-                    <div className="form-submit">
+                    <div className="form-submit" role="group" aria-label="Расчёт профиля" tabIndex={-1}>
                       <button
                         type="submit"
                         className="primary"
@@ -1296,7 +1309,7 @@ export function App() {
                     />
                   </div>
                   <p>
-                    Полоса показывает заполненность всех полей направления. По ней нельзя оценить точность прогноза.
+                    Заполненность профиля не показывает точность прогноза.
                   </p>
                   <div className="summary-note">
                     <span className="label">КАК ДОБАВИТЬ ПОЛЕ</span>
