@@ -8,15 +8,24 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.indicators import CODES
+from src.indicators import CODES, rule
+from src.pipeline.discrepancies import conflicting_mchc
 from src.predict import load_artifacts
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "private_data" / "prepared"
 LOG = logging.getLogger("immunorisk.web")
 
 
-def _limits(frame):
+def _limits(frame, cohort=None):
     numbers = frame.select_dtypes(include="number").replace([np.inf, -np.inf], np.nan)
+    if cohort:
+        if cohort == "ihd" and "MCHC" in numbers:
+            numbers.loc[conflicting_mchc(numbers), "MCHC"] = np.nan
+        for key in numbers:
+            spec = rule(cohort, key)
+            if spec.minimum is not None or spec.maximum is not None or spec.integer:
+                numbers.loc[numbers[key].notna() & numbers[key].map(
+                    lambda v: False if pd.isna(v) else bool(spec.error(v))), key] = np.nan
     counts, low, high = numbers.count(), numbers.min(), numbers.max()
     return {k: (float(low[k]), float(high[k])) for k in numbers if counts[k] >= 5 and k not in CODES}
 
@@ -40,7 +49,7 @@ def _reference(path, cohort, digest, stamp, experimental):
         frame, *_ = prepare_table(raw, cfg, target)
     else:
         frame = raw.loc[target.notna()]
-    return len(frame), _limits(frame)
+    return len(frame), _limits(frame, cohort)
 
 
 def reference(cohort, meta, experimental):

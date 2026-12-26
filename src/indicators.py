@@ -32,6 +32,26 @@ UNITS = {
 }
 
 
+SEX_LEVELS = {
+    "sepsis": ("мужской", "женский"),
+    "ihd": ("Мужской", "Женский"),
+    "peritonitis": ("1.0", "2.0"),
+    "il2_postcovid": ("1.0", "2.0"),
+}
+
+
+def category_text(cohort, name, text):
+    """Match the exact categorical tokens used in training. Never translate codes."""
+    if name not in {"Пол", "пол", "sex"} or cohort not in SEX_LEVELS:
+        return text
+    for level in SEX_LEVELS[cohort]:
+        if text.casefold() == level.casefold():
+            return level
+        if level.endswith(".0") and text in (level[:-2], level.replace(".", ",")):
+            return level
+    return text
+
+
 @dataclass(frozen=True)
 class Rule:
     unit: str | None = None
@@ -142,13 +162,13 @@ def describe(cohort, name):
     note = FIELD_NOTES.get(cohort, {}).get(name)
     if name in {"sex", "Пол", "пол"}:
         note = {
-            "peritonitis": "По легенде и таблице обучения 1.0 — мужской, 2.0 — женский. Сохраните точку и ноль",
+            "peritonitis": "По легенде и таблице обучения 1.0 — мужской, 2.0 — женский",
             "il2_postcovid": "В таблице обучения есть 1.0 и 2.0. Смысл кодов требует сверки",
             "ihd": "Как в таблице обучения — Мужской или Женский",
             "sepsis": "Как в таблице обучения — мужской или женский",
         }.get(cohort)
     if cohort in {"sepsis", "ihd"} and name.startswith("MCHC"):
-        note = "В таблицах сепсиса и ИБС масштаб отличается в 10 раз. Сверьте единицу с бланком"
+        note = "В таблицах встречаются разные масштабы MCHC. Сверьте единицу с бланком"
     hint = " · ".join(filter(None, (item.hint, note)))
     for pair in ALIASES.get(cohort, ()):
         if name in pair:

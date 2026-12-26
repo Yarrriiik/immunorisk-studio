@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import pandas as pd
 from src.predict import load_artifacts, predict_df, PredictionError, ArtifactError
-from src.indicators import ALIASES, describe, rule
+from src.indicators import ALIASES, SEX_LEVELS, category_text, describe, rule
+from src.pipeline.discrepancies import source_advice
 from src.synthetic import VARIANTS
 from .models import Input
 from . import explanations, input_quality, versions
@@ -86,7 +87,10 @@ def normalize(inp: Input, artifacts, *, resolved=None):
             if len(text) > 500:
                 issues.append(issue("too_long", name, "Значение длиннее 500 символов."))
             else:
-                values[name] = text
+                values[name] = category_text(inp.cohort, name, text)
+                if values[name] != text:
+                    issues.append(issue("category_format", name,
+                                        f"Формат приведён к записи в таблице обучения «{values[name]}».", "warning"))
     for first, second in ALIASES.get(inp.cohort, ()):
         if values.get(first) is not None and values.get(second) is not None and values[first] != values[second]:
             issues.append(issue("alias_conflict", second, f"Значения «{first}» и «{second}» расходятся."))
@@ -117,6 +121,23 @@ def normalize(inp: Input, artifacts, *, resolved=None):
             issues.append(issue("partial_experiment", None,
                                 f"Для экспериментальной модели заполнено {len(used)} из {len(candidate.features)} полей. "
                                 "Для пропущенных числовых значений используются медианы обучения.", "warning"))
+    effective = set(filled)
+    if inp.model_mode != "original" and (inp.model_mode == "experimental" or inp.shared_only):
+        effective.intersection_update(candidate.features)
+    supplied = {k: values[k] for k in filled if k in effective}
+    if not any(i["severity"] == "error" for i in issues):
+        for name, message in source_advice(inp.cohort, supplied):
+            issues.append(issue("source_review", name, message, "warning"))
+        if inp.cohort == "il2_postcovid" and inp.model_mode != "experimental" and not inp.shared_only:
+            issues.append(issue("source_review", "лет",
+                                "В исходных данных возраст часто пропущен в одной группе. "
+                                "CatBoost может реагировать на сам пропуск. Экспериментальная модель возраст не использует.",
+                                "warning"))
+        for name in supplied:
+            if name in {"Пол", "пол", "sex"} and supplied[name] not in SEX_LEVELS[inp.cohort]:
+                issues.append(issue("source_review", name,
+                                    "Такой записи нет в словаре исходной модели. Сверьте формат или оставьте поле пустым.",
+                                    "warning"))
     # The minimal profile follows schema order. Manual inputs never require a demo file.
     profile = list(fields)[:VARIANTS["minimal"]]
     if inp.model_mode != "experimental" and filled and len(filled) < len(fields):

@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from src.indicators import ALIASES, rule
+from src.indicators import ALIASES, category_text, rule
 import pandas as pd
 from catboost import CatBoostClassifier, CatBoostRegressor
 
@@ -227,7 +227,8 @@ def _aligned_input(df_raw: pd.DataFrame, meta: Artifacts) -> tuple[pd.DataFrame,
     for name in present:
         series = aligned[name]
         if name in categorical:
-            aligned[name] = series.astype("string").str.strip().replace("", pd.NA)
+            tokens = series.astype("string").str.strip().replace("", pd.NA)
+            aligned[name] = tokens.map(lambda v: category_text(meta.cohort, name, v), na_action="ignore").astype("string")
             continue
         if pd.api.types.is_numeric_dtype(series) and series.dtype.kind in "iuf":
             numbers = series.to_numpy(dtype=float, na_value=np.nan)

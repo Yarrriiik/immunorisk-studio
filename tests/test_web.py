@@ -463,3 +463,46 @@ def test_export_units_coverage_and_legacy_snapshot(web):
     assert percent(0.9999999) == ">99,99%" and percent(0.0000001) == "<0,01%"
     binary = dict(task="classification", positive_probability=0.1)
     assert difference_text(binary, dict(binary, positive_probability=0.3)) == "20,00 п. п."
+
+
+@pytest.mark.parametrize("cohort,key,value,expected", [
+    ("sepsis", "Пол", "МУЖСКОЙ", "мужской"),
+    ("ihd", "sex", "женский", "Женский"),
+    ("peritonitis", "Пол", "1", "1.0"),
+    ("il2_postcovid", "пол", "2,0", "2.0"),
+])
+def test_category_representation_is_canonical_for_profile_and_import(web, cohort, key, value, expected):
+    _, client = web
+    inp = example(client, cohort)
+    inp["values"][key] = value
+    checked = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert checked["valid"] and checked["normalized_input"]["values"][key] == expected
+    assert "category_format" in {i["code"] for i in checked["issues"]}
+    imported = client.post("/api/v1/imports/preview", json=dict(source="text", cohort=cohort,
+                           contract_hash=inp["contract_hash"], content=f"{key}: {value}")).json()
+    assert imported["values"][key] == expected
+    snap = run(client, inp)["snapshot"]
+    assert snap["input"]["values"][key] == expected
+    assert snap["prediction"] == run(client, checked["normalized_input"], "canonical")["snapshot"]["prediction"]
+
+
+def test_source_warnings_follow_values_without_rewriting_measurements(web):
+    _, client = web
+    inp = example(client, "ihd")
+    inp["values"].update({"MCHC": 32, "MCH": 32, "MCV": 100, "гемоглобин": 128, "гематокрит": 40})
+    record = run(client, inp)
+    assert record["snapshot"]["input"]["values"]["MCHC"] == 32
+    notes = record["snapshot"]["quality"]["issues"]
+    assert any(i["code"] == "source_review" and "10 раз" in i["message"] for i in notes)
+    inp["values"]["MCHC"] = 320
+    updated = client.post(f"/api/v1/analyses/{record['id']}/scenarios/preview", json={"input": inp}).json()
+    assert not any(i["code"] == "source_review" for i in updated["snapshot"]["quality"]["issues"])
+
+
+def test_il2_never_guesses_sex_from_letters(web):
+    _, client = web
+    inp = example(client, "il2_postcovid")
+    inp["values"]["пол"] = "ж"
+    checked = client.post("/api/v1/inputs/validate", json=inp).json()
+    assert checked["normalized_input"]["values"]["пол"] == "ж"
+    assert any(i["field"] == "пол" and i["code"] == "source_review" for i in checked["issues"])

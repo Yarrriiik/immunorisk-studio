@@ -57,6 +57,14 @@ def clean_cell(x: Any) -> Any:
 _NUM_RE = re.compile(r"^[+-]?(?:\d+\.?\d*|\d*\.?\d+)$")
 
 
+def clean_source_cell(cohort: str, column: str, value: Any) -> Any:
+    """Only the verified PQ formatting artifact. Preserve ranges and ambiguous text."""
+    if cohort == "ihd" and column == "Интервал PQ мс." and isinstance(value, str):
+        if re.fullmatch(r"`[0-9]+", value):
+            return value[1:]
+    return value
+
+
 def maybe_to_numeric(series: pd.Series, min_share: float = 0.6) -> pd.Series:
     if series.dtype != object and not pd.api.types.is_string_dtype(series.dtype):
         return series
@@ -178,13 +186,17 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
     df = df[non_empty_cols].copy()
 
     # Report lossy conversion without copying free text or row identifiers.
-    conversion_losses = {}
+    conversion_losses, formatting_repairs = {}, {}
     # normalize cells + numeric conversion
     for c in df.columns:
         if c.casefold() in {"пол", "sex"}:
             df[c] = df[c].astype("string").str.strip().replace({"": pd.NA, "-": pd.NA, "—": pd.NA})
         elif df[c].dtype == object or pd.api.types.is_string_dtype(df[c].dtype):
-            df[c] = df[c].map(clean_cell)
+            original = df[c].map(clean_cell)
+            df[c] = original.map(lambda v: clean_source_cell(cohort, c, v))
+            repaired = int((original.notna() & original.ne(df[c])).sum())
+            if repaired:
+                formatting_repairs[c] = repaired
             count = int(df[c].notna().sum())
             df[c] = maybe_to_numeric(df[c])
             lost = count - int(df[c].notna().sum())
@@ -230,6 +242,7 @@ def convert_one(cohort: str, xlsx_path: Path) -> dict[str, Any]:
         "public_demo": "synthetic",
         "conversion_summary": {
             "numeric_conversion_losses": conversion_losses,
+            "formatting_repairs": formatting_repairs,
             "parsed_date_column_count": len(parsed_dates),
             "dropped_sparse_column_count": len(dropped_sparse),
             "fixed_mixed_object_column_count": len(fixed_mixed),

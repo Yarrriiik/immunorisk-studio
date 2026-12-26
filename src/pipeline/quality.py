@@ -8,12 +8,13 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold, StratifiedGroupKFold, GroupShuffleSplit
 
 from src.indicators import rule
+from src.pipeline.discrepancies import conflicting_mchc
 
 FIRST = json.loads(Path(__file__).with_name("first_measurements.json").read_text("utf-8"))
 PROTOCOL = "first-block-grouped-v1"
 
 
-def prepare_table(df, cfg, target):
+def prepare_table(df, cfg, target, *, review_scale=True):
     """Preserve raw data. Never impute an unknown outcome or patient identifier."""
     if not df.columns.is_unique or "patient_id" not in df:
         raise ValueError("Expected unique headers and patient_id")
@@ -43,6 +44,11 @@ def prepare_table(df, cfg, target):
         if bad.any():
             invalid[name] = int(bad.sum())
         X[name] = values.mask(bad)
+    if review_scale and cfg.cohort == "ihd":
+        conflicts = conflicting_mchc(X)
+        if conflicts.any():
+            invalid["MCHC"] = invalid.get("MCHC", 0) + int(conflicts.sum())
+            X.loc[conflicts, "MCHC"] = np.nan
     empty = X.isna().all(axis=1)
     repeated = X.assign(_id=groups, _target=y).duplicated() & ~empty
     keep = ~(empty | repeated)
@@ -50,7 +56,7 @@ def prepare_table(df, cfg, target):
         "source_rows": len(df), "missing_target": int(df[cfg.target_col].isna().sum()),
         "invalid_target": int((~valid & df[cfg.target_col].notna()).sum()),
         "missing_id_with_target": int((valid & ~eligible).sum()),
-        "masked_cells": invalid, "empty_profiles": int(empty.sum()), "duplicates": int(repeated.sum()),
+        "scale_review": review_scale, "masked_cells": invalid, "empty_profiles": int(empty.sum()), "duplicates": int(repeated.sum()),
         "eligible_rows": int(keep.sum()), "groups": int(groups[keep].nunique()),
     }
     return X[keep], y[keep], groups[keep], audit
