@@ -95,7 +95,24 @@ export type Explanation = {
   contributions: Record<string, number>;
 };
 
+export type StabilityReport = {
+  source: "original" | "experimental";
+  status: "ready" | "insufficient" | "unavailable";
+  omissions: number;
+  variations: number;
+  flips: number;
+  max_shift: number | null;
+  examples: Array<{
+    fields: string[];
+    value: number | null;
+    shift: number;
+    flipped: boolean;
+    prediction: Prediction;
+  }>;
+};
+
 export type Snapshot = {
+  stability?: StabilityReport[];
   explanation?: Explanation;
   other_scope?: Prediction;
   experiment?: {

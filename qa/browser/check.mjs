@@ -385,6 +385,14 @@ tests.versions = async () => {
     await calc();
     await text("Экспериментальная минус исходная").waitFor();
     assert.equal(await p.locator(".version-pair article").count(), 2);
+    const check = p.locator("details.stability");
+    assert.equal(await check.locator(".stability-summary").count(), 2);
+    await check.getByText(/На общих полях/).waitFor();
+    await check.locator("summary").click();
+    assert.equal(await check.locator(".stability-model").count(), 2);
+    await noOverflow();
+    await check.screenshot({path:join(out, "stability-pair-" + cohort + ".png")});
+    await check.locator("summary").click();
     const why = text("Почему ответы могут отличаться?");
     await why.press("Enter");
     await text(/по-разному учитывают сочетания/).waitFor();
@@ -538,6 +546,12 @@ tests.guidance = async () => {
   await label("Найти показатель в снимке").fill("уровня сознания");
   await p.locator(".input-readout").getByText("Оценка уровня сознания").waitFor();
   await label("Найти показатель в снимке").clear();
+  const stability = p.locator("details.stability");
+  await stability.locator("summary").tap();
+  await stability.getByText(/Проверок с пропуском/).first().waitFor();
+  await noOverflow();
+  await stability.screenshot({path:join(out, "stability-mobile.png")});
+  await stability.locator("summary").tap();
   const guide = text("Как читать баллы SOFA");
   await guide.waitFor();
   const box = p.locator(".snapshot-summary .reading-guide");
@@ -620,10 +634,17 @@ tests.models = async () => {
         }
         await noOverflow();
       }
+      const panel = p.locator("details.stability");
+      await panel.locator("summary").press("Enter");
+      await panel.getByText(/Проверок с пропуском/).first().waitFor();
+      await noOverflow();
+      await panel.screenshot({path:join(out, "stability-" + cohort + ".png")});
+      await panel.locator("summary").press("Space");
       await shot("result-" + cohort);
       await click(/Сравнить сценарий/);
       await p.locator(".scenario-editor .fields input").first().fill("30");
       await click(/Пересчитать/);
+      await p.locator("details.stability summary").waitFor();
       await click("Сохранить сценарий");
       await click(/Открыть сохранённый/);
       await click(/Открыть исходный снимок/);

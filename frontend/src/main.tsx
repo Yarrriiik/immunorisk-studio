@@ -22,6 +22,7 @@ import { Landing } from "./Landing";
 import { targets } from "./presentation";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
 import { InputQuality } from "./InputQuality";
+import { StabilityPanel } from "./StabilityPanel";
 import { Sensitivity } from "./Sensitivity";
 import { ExplanationPanel } from "./ExplanationPanel";
 import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
@@ -1336,6 +1337,7 @@ export function App() {
                       <span className="label">ПРОФИЛЬ / СНИМОК ВХОДА</span>
                     </div>
                   </div>}
+                  <StabilityPanel key={"stability-" + result.id} snapshot={result.snapshot} />
                   <SnapshotSummary snapshot={result.snapshot} />
                   <p className="field-note">
                     В сценарии меняются показатели при тех же моделях. Копия откроется как новый черновик.
@@ -1594,6 +1596,7 @@ export function App() {
                 names={currentPreview ? preview!.changed_features : undefined}
               />
               <div className="scenario-editor">
+                {currentPreview && <StabilityPanel key={preview!.preview_id + "-stability"} snapshot={preview!.snapshot} />}
                 {currentPreview && <InputQuality quality={preview!.snapshot.quality} />}
                 {currentPreview && <ExplanationPanel key={preview!.preview_id} snapshot={preview!.snapshot} />}
                 <h2 id="scenario-fields" tabIndex={-1}>Изменить входные данные</h2>

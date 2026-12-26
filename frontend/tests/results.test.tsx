@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StabilityPanel } from "../src/StabilityPanel";
 import { Prediction, PairPlot } from "../src/Prediction";
 import { SavedInputs, InputChanges, SnapshotSummary } from "../src/Results";
 import { delta, percent, valueText } from "../src/presentation";
@@ -302,4 +303,57 @@ it("finds abbreviated fields by their full meaning in saved data", async () => {
   await userEvent.type(screen.getByRole("searchbox"), "скорость оседания");
   expect(screen.getAllByRole("rowheader")).toHaveLength(2);
   expect(screen.getAllByText("Скорость оседания эритроцитов")).toHaveLength(2);
+});
+
+describe("stability of the saved prediction", () => {
+  const ready = {
+    source: "original" as const, status: "ready" as const,
+    omissions: 4, variations: 2, flips: 1, max_shift: .02,
+    examples: [{ fields: ["СОЭ"], value: null, shift: .02, flipped: true, prediction: binary(.19, .2) }],
+  };
+  const snapshot = {
+    input: { values: { "СОЭ": 0 } }, quality: { units: {} },
+    prediction: binary(.21, .2), stability: [ready],
+  } as unknown as Snapshot;
+
+  it("shows a switch before opening and the model threshold and numbers inside", async () => {
+    render(<StabilityPanel snapshot={snapshot} />);
+    const summary = screen.getByText("Устойчивость прогноза").closest("summary")!;
+    expect(summary.textContent).toContain("Проверок со сменой класса — 1 из 6");
+    expect(summary.textContent).toContain("2 п. п.");
+    expect(summary.closest("details")!.open).toBe(false);
+    await userEvent.click(summary);
+    expect(screen.getByText(/Порог — 20%/)).toBeTruthy();
+    expect(screen.getByText(/21% → 19%/)).toBeTruthy();
+    expect(screen.getByText("Класс 1 → 0")).toBeTruthy();
+  });
+
+  it("compares the shared input prediction, not the larger original profile", () => {
+    const both = {...snapshot, input: {...snapshot.input, model_mode: "both"},
+      other_scope: binary(.1, .2), experiment: {name: "Logit", prediction: binary(.3, .6)}} as Snapshot;
+    const {rerender} = render(<StabilityPanel snapshot={both} />);
+    expect(screen.getByText(/обе модели выбрали класс 0/)).toBeTruthy();
+    rerender(<StabilityPanel snapshot={{...both, input: {...both.input, shared_only: true}}} />);
+    expect(screen.getByText(/классы различаются/)).toBeTruthy();
+  });
+
+  it("keeps the original multiclass probability when the winner changes", () => {
+    const before = multi([["B", .4], ["A", .6]], "A");
+    const after = multi([["A", .35], ["B", .65]], "B");
+    render(<StabilityPanel snapshot={{...snapshot, prediction: before,
+      stability: [{...ready, max_shift:.25, examples: [{...ready.examples[0], prediction: after, shift:.25}]}]}} />);
+    expect(screen.getByText(/60% → 35%/)).toBeTruthy();
+    expect(screen.getByText("Класс A → B")).toBeTruthy();
+  });
+
+  it("distinguishes no data, a failed check, a flat result, and a legacy record", () => {
+    const {rerender, container} = render(<StabilityPanel snapshot={{...snapshot, stability: undefined}} />);
+    expect(container.textContent).toBe("");
+    for (const status of ["insufficient", "unavailable"] as const) {
+      rerender(<StabilityPanel snapshot={{...snapshot, stability:[{...ready, status, max_shift:null}]}} />);
+      expect(container.textContent).not.toContain("Класс сохранился");
+    }
+    rerender(<StabilityPanel snapshot={{...snapshot, stability:[{...ready, flips:0, examples:[], max_shift:0}]}} />);
+    expect(screen.getByText(/Оценка не изменилась/)).toBeTruthy();
+  });
 });
