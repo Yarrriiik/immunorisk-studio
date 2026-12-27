@@ -540,6 +540,10 @@ def test_pdf_saved_results_by_cohort(web, cohort, expected, monkeypatch, install
         assert response.content.startswith(b"%PDF")
         rendered = " ".join(text)
         assert expected in rendered
+        limits = json.loads((ROOT / "frontend/src/studyLimits.json").read_bytes())[cohort]
+        assert text.count("Ограничения исследования") == 1
+        assert limits["headline"] in rendered and limits["evidence"] in rendered
+        assert limits["meaning"] in rendered
         for name, prediction, used, total in models(record["snapshot"]):
             assert name in rendered and headline(prediction)[0] in text
             assert f"Использовано полей: {used} из {total}" in text
@@ -573,6 +577,7 @@ def test_pdf_scenario_first_and_paginated_values(web, monkeypatch):
     monkeypatch.setattr(Paragraph, "draw", capture)
     pdf, _ = export(child, base, "pdf")
     assert pdf.startswith(b"%PDF") and child == saved
+    assert lines.count("Ограничения исследования") == 1
     assert lines.index("Что изменилось в сценарии") < lines.index("new-case") < lines.index("Показатель", lines.index("new-case"))
     assert any("Наблюдаемая SOFA: 0,00" in line for line in lines)
     assert any("A&B <test>" in line for line in lines)

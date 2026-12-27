@@ -1,5 +1,6 @@
 """Standalone, paginated A4 reports from immutable web snapshots."""
 import io
+import json
 import re
 from datetime import datetime
 from pathlib import Path
@@ -71,6 +72,7 @@ LINE = "#D6DEED"
 LIGHT = "#EDF3FF"
 WHITE = "#FFFFFF"
 WIDTH = A4[0] - 96
+LIMITS_FILE = Path(__file__).resolve().parents[2] / "frontend/src/studyLimits.json"
 
 
 def group(label):
@@ -207,14 +209,20 @@ class Report:
             self.note("Процент показывает вероятность резистентности по оценке модели. Если она достигает "
                       "порога, модель выбирает класс 1 (да), иначе класс 0 (нет). Сравнение идёт до округления.")
         else:
-            self.note("Модель выбирает группу с наибольшей вероятностью. Номер группы не указывает на "
-                      "тяжесть состояния. Медицинская расшифровка групп не подтверждена.")
-            rows = [[self.p("Метка группы", 9, BLUE, True)] + [self.p(a[0], 9, BLUE, True) for a in answers]]
+            self.note("Номер группы не отражает тяжесть состояния. Медицинская расшифровка групп не подтверждена.")
+            rows = [[self.p("Группа", 9, BLUE, True)] + [self.p(a[0], 9, BLUE, True) for a in answers]]
             distributions = [{p["label"]: p["probability"] for p in a[1]["probabilities"]} for a in answers]
             for label in dict.fromkeys(k for d in distributions for k in d):
-                rows.append([self.p(label, 9)] + [self.p(percent(d[label]) if label in d else "Нет данных", 9)
+                rows.append([self.p(group(label), 9)] + [self.p(percent(d[label]) if label in d else "Нет данных", 9)
                                                    for d in distributions])
-            self.story.append(self.table(rows, [155]+[(WIDTH-155)/len(answers)]*len(answers), True, 3))
+            self.story.append(self.table(rows, [84]+[(WIDTH-84)/len(answers)]*len(answers), True, 2))
+        if not appendix:
+            limits = json.loads(LIMITS_FILE.read_bytes())[data["cohort"]]
+            self.story.extend([Spacer(1, 6), self.table([[
+                [self.p("Ограничения исследования", 9, BLUE, True, 3),
+                 self.p(limits["headline"] + " " + limits["evidence"], 9, INK, gap=3),
+                 self.p(limits["meaning"], 9, MUTED)]
+            ]], [WIDTH], padding=8, background=LIGHT)])
         if parent:
             self.title("Что изменилось в сценарии")
             for old, new in zip(models(parent["snapshot"]), answers):
@@ -224,11 +232,12 @@ class Report:
         if len(answers) == 2:
             self.title("Сравнение моделей")
             scope = "Только общие поля" if data.get("shared_only") else "Все доступные поля каждой модели"
-            self.note(scope + ". Разница рассчитана до округления и не показывает, какая модель точнее.")
-            self.note("Экспериментальная модель минус CatBoost: " + difference_text(answers[0][1], answers[1][1]))
+            self.note(scope + ". Разница до округления не показывает, какая модель точнее.")
+            delta = "Экспериментальная − CatBoost: " + difference_text(answers[0][1], answers[1][1])
             if task != "regression":
                 same = answers[0][1]["predicted_label"] == answers[1][1]["predicted_label"]
-                self.note("Обе модели сделали одинаковый выбор." if same else "Модели сделали разный выбор.")
+                delta += " Выбор совпал." if same else " Выбор различается."
+            self.note(delta.replace(" п. п.", " п. п."))
         if task != "regression":
             self.note("Проценты не измеряют точность прогноза. Рост с 20% до 25% даёт 5 процентных пунктов (п. п.).")
         if s.get("stability"):
@@ -241,17 +250,16 @@ class Report:
         outside = {field for r in reports for field in r["below"] + r["above"]}
         flagged = [i["field"] for i in s["quality"].get("issues", []) if i["code"] == "source_review"]
         if any(r.get("approximate") for r in reports):
-            self.note("Переносная версия. Границы округлены наружу, поэтому небольшие отклонения могут остаться незамеченными.")
-        if outside or flagged:
-            self.title("Что стоит перепроверить")
-            if outside:
-                self.note(f"Показателей за пределами хотя бы одного проверенного диапазона: {len(outside)}. "
-                          "Сверьте значения и единицы с источником. Диапазон выборки не задаёт медицинскую норму.")
-            if flagged:
-                self.note("Сверьте с источником: " + ", ".join(map(field_name, flagged)) + ".")
+            self.note("В переносимой версии диапазоны расширены при округлении. Небольшие отклонения могут быть незаметны.")
+        warnings = []
+        if outside:
+            warnings.append(f"Вне диапазонов выборки: {len(outside)}. Сверьте значения и единицы измерения.")
+        if flagged:
+            warnings.append("Сверьте с источником: " + ", ".join(map(field_name, flagged)) + ".")
         if any(count < total for _, _, count, total in answers):
-            self.story.extend([Spacer(1, 6), self.p("Неполный профиль. Число заполненных полей и устойчивость "
-                                                  "ответа не гарантируют точность прогноза.", 10, BLUE, True)])
+            warnings.append("Профиль неполный. Устойчивый ответ тоже может быть ошибочным.")
+        if warnings:
+            self.story.append(self.p(" ".join(warnings), 9.5, BLUE, True))
 
     def section(self, s, title):
         self.story.extend([CondPageBreak(555), Spacer(1, 6), self.p(self.context + "   /   " + NAMES[s["input"]["cohort"]] + "   /   " + s["input"]["case_id"],
