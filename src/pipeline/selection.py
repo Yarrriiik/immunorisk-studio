@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import ExtraTreesClassifier, ExtraTreesRegressor, RandomForestRegressor
+from sklearn.ensemble import VotingClassifier, VotingRegressor
 from sklearn.feature_selection import f_classif, f_regression
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import f1_score, mean_absolute_error
@@ -30,6 +31,15 @@ def recipes(task):
 
 def estimator(name):
     trees = dict(n_estimators=96, min_samples_leaf=2, random_state=42, n_jobs=1)
+    if name == "blend_reg":
+        return VotingRegressor([("ridge", Ridge(alpha=50)),
+                                ("trees", ExtraTreesRegressor(**trees))])
+    if name in ("blend_binary", "blend_multi"):
+        weight = "balanced" if name == "blend_multi" else None
+        return VotingClassifier([
+            ("logit", LogisticRegression(C=.01, class_weight=weight, max_iter=2000)),
+            ("trees", ExtraTreesClassifier(**trees, class_weight=weight)),
+        ], voting="soft")
     if name in ("extra_reg", "forest"):
         cls = ExtraTreesRegressor if name == "extra_reg" else RandomForestRegressor
         return cls(**trees, max_features=.7)
@@ -125,13 +135,13 @@ def inner_splits(y, groups, classification, seed):
     raise ValueError("No complete grouped inner split")
 
 
-def tune(X, y, groups, task, seed):
+def tune(X, y, groups, task, seed, *, candidates=None):
     """Select by pooled inner out-of-fold predictions. No outer outcomes here."""
     classification = task != "regression"
     labels = sorted(y.unique()) if classification else []
     splits = inner_splits(y, groups, classification, seed)
     results = {}
-    for recipe in recipes(task):
+    for recipe in recipes(task) if candidates is None else candidates:
         shape = (len(y), len(labels)) if classification else len(y)
         scores = np.full(shape, np.nan)
         for train, val in splits:
