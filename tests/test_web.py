@@ -514,9 +514,14 @@ def test_il2_never_guesses_sex_from_letters(web):
     ("ihd", "Резистентность при втором измерении"),
     ("il2_postcovid", "Медицинская расшифровка групп не подтверждена"),
 ])
-def test_pdf_saved_results_by_cohort(web, cohort, expected, monkeypatch):
+def test_pdf_saved_results_by_cohort(web, cohort, expected, monkeypatch, install_candidate):
     from reportlab.platypus import Paragraph
+    from src.web import versions
     from src.web.pdf_report import headline, models
+
+    # Keep exercising installed bundles locally. Never replace a failing bundle.
+    if not (versions.DIRECTORY / f"{cohort}.joblib").exists():
+        install_candidate(cohort)
 
     _, client = web
     text = []
