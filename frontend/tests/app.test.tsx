@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -128,6 +129,8 @@ function wire() {
 }
 
 afterEach(() => {
+  // Unmount while pending route effects can still use the browser stubs.
+  cleanup();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   location.hash = "/";
