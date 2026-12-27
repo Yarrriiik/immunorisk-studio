@@ -2,6 +2,7 @@ import type { Cohort, Input, Mode, Snapshot } from "./contracts";
 import { Prediction, answerText } from "./Prediction";
 import { delta, percent, magnitude, metricHelp, taskHelp, groupCode } from "./presentation";
 import "./versions.css";
+import { findings } from "./StudyLimits";
 
 const modes: Record<Mode, string> = {
   original: "Исходная",
@@ -98,7 +99,8 @@ export function ModelChooser({ cohort, input, change, disabled }: {
             <code>Версия {versions.id.slice(0, 12)}</code>
           </div>
         </div>
-        <p>Оценки получены разными способами. Сравнивать их напрямую нельзя. {versions.note}</p>
+        <p>Оценки получены разными способами. Сравнивать их напрямую нельзя.</p>
+        <p><b>{findings[input.cohort]?.headline}</b> {versions.note}</p>
         {!!names.length && <details>
           <summary>Входы экспериментальной модели ({names.length})</summary>
           <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>

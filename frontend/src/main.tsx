@@ -23,6 +23,7 @@ import { resultTitles, targets } from "./presentation";
 import { Modal, Examples, FeatureEditor, Importer } from "./Forms";
 import { InputQuality } from "./InputQuality";
 import { StabilityPanel } from "./StabilityPanel";
+import { StudyLimits } from "./StudyLimits";
 import { Sensitivity } from "./Sensitivity";
 import { ExplanationPanel } from "./ExplanationPanel";
 import { ModelAnswers, ModelChooser, shortAnswer, versionTitle } from "./ModelVersions";
@@ -1370,6 +1371,7 @@ export function App() {
                       <span className="label">ПРОФИЛЬ / СНИМОК ВХОДА</span>
                     </div>
                   </div>}
+                  <StudyLimits key={result.id} cohort={result.snapshot.input.cohort} mode={result.snapshot.input.model_mode} />
                   <nav className="result-jumps" aria-label="Разделы результата">
                     <button onClick={() => jumpTo(".result-head")}>Прогноз ↑</button>
                     {!!result.snapshot.quality.reports?.length &&
@@ -1616,6 +1618,7 @@ export function App() {
                   )}
                 </section>
               </div>
+              <StudyLimits key={result.id} cohort={result.snapshot.input.cohort} scenario />
               {currentPreview && result.snapshot.input.model_mode === "both" && <h3>CatBoost</h3>}
               {currentPreview && (
                 <PairPlot
