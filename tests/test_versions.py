@@ -1,6 +1,5 @@
 """Model modes, persistence, trusted local artifacts and cross-version parity."""
 import csv
-import hashlib
 import io
 import json
 
@@ -9,7 +8,6 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from src.pipeline.selection import Candidate, Recipe
 from src.web import versions
 from src.web.app import create_app
 from src.web.domain import NAMES
@@ -32,17 +30,8 @@ def submit(client, data, key="qa-version"):
 
 
 @pytest.fixture
-def synthetic(tmp_path, monkeypatch):
-    folder = tmp_path / "models"
-    folder.mkdir()
-    monkeypatch.setattr(versions, "DIRECTORY", folder)
-    model = Candidate(Recipe("dense_ridge", .9), "regression")
-    model.fit(pd.DataFrame({"Возраст": range(20)}), list(range(20)))
-    path = folder / "sepsis.joblib"
-    joblib.dump(model, path)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    monkeypatch.setitem(versions.BUNDLES, "sepsis", (digest, *versions.BUNDLES["sepsis"][1:]))
-    return path
+def synthetic(install_candidate):
+    return install_candidate("sepsis")
 
 
 def test_modes_snapshot_replay_scenario_and_exports(client, synthetic):
@@ -90,6 +79,18 @@ def test_refuse_unverified_files_and_no_silent_fallback(client, synthetic, monke
     assert submit(client, data).json()["code"] == "experiment_unavailable"
     assert submit(client, dict(data, model_mode="original"), "legacy").status_code == 200
     assert submit(client, dict(data, model_mode="path")).status_code == 422
+
+
+def test_incompatible_base_rejected_before_loading(client, synthetic, monkeypatch):
+    data = profile(client)
+    assert submit(client, data, "compatible").status_code == 200
+    digest, _, *details = versions.BUNDLES["sepsis"]
+    monkeypatch.setitem(versions.BUNDLES, "sepsis", (digest, "0" * 64, *details))
+    with monkeypatch.context() as guard:
+        guard.setattr(versions, "_load_verified", lambda *_: pytest.fail("incompatible base"))
+        response = submit(client, data, "incompatible")
+    assert response.status_code == 503
+    assert response.json()["code"] == "experiment_unavailable"
 
 
 def test_empty_overlap_and_zero(client, synthetic):
@@ -171,12 +172,8 @@ def test_model_mode_survives_draft_and_refuses_empty_experimental_profile(client
     assert submit(client, dict(data, model_mode="original"), "fallback").status_code == 200
 
 
-def test_unknown_experimental_code_is_not_counted(client, synthetic, monkeypatch):
-    candidate = Candidate(Recipe("dense_ridge", .9), "regression")
-    candidate.fit(pd.DataFrame({"Пол": ["Ж", "М"] * 8}), list(range(16)))
-    joblib.dump(candidate, synthetic)
-    digest = hashlib.sha256(synthetic.read_bytes()).hexdigest()
-    monkeypatch.setitem(versions.BUNDLES, "sepsis", (digest, *versions.BUNDLES["sepsis"][1:]))
+def test_unknown_experimental_code_is_not_counted(client, install_candidate):
+    install_candidate("sepsis", feature="Пол", values=["Ж", "М"] * 8)
     invalid = dict(profile(client), values={"Пол": "unknown"})
     response = submit(client, invalid)
     assert response.status_code == 422
