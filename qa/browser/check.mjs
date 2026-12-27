@@ -418,6 +418,7 @@ tests.versions = async () => {
     assert.equal(await b("Сравнить обе").getAttribute("aria-pressed"), "true");
     if (cohort === "peritonitis") {
       await text("О версиях и качестве моделей").click();
+      await p.locator(".version-picker").getByText(/Балл SOFA известен/).waitFor();
       await click(/Добавить недостающие поля модели/);
       await click("Поля экспериментальной 7");
       assert.equal(await p.locator(".fields input").count(), 7);
@@ -425,6 +426,10 @@ tests.versions = async () => {
     }
     await calc();
     await text("Экспериментальная минус исходная").waitFor();
+    const limits = p.locator(".study-limits");
+    await limits.locator("summary").click();
+    await limits.getByText(/Даже если обе модели согласны/).waitFor();
+    await limits.locator("summary").click();
     assert.equal(await p.locator(".version-pair article").count(), 2);
     const check = p.locator("details.stability");
     assert.equal(await check.locator(".stability-summary").count(), 2);
@@ -667,6 +672,22 @@ tests.models = async () => {
       await calc();
       await noOverflow();
       const stage = p.locator(".result-stage");
+      const limits = p.locator(".study-limits");
+      const toggle = limits.locator("summary");
+      assert.equal(await limits.count(), 1);
+      assert.equal(await limits.getAttribute("open"), null);
+      await toggle.press("Enter");
+      await limits.getByText({
+        sepsis: /55 записей/, peritonitis: /50 из 696/, ihd: /13 из 101/, il2_postcovid: /Из 59 записей/,
+      }[cohort]).waitFor();
+      await limits.getByText(/выборки CatBoost неизвестен/).waitFor();
+      await crop(limits, "limits-" + cohort);
+      await p.setViewportSize({width: 360, height: 780});
+      await noOverflow();
+      await crop(limits, "limits-mobile-" + cohort);
+      await toggle.press("Space");
+      assert.equal(await limits.getAttribute("open"), null);
+      await p.setViewportSize({width: 1366, height: 768});
       if (cohort === "ihd") {
         await stage.getByText(/Порог для класса 1/).waitFor();
         assert.match(await stage.locator(".class-value").innerText(), /%/);
@@ -695,6 +716,10 @@ tests.models = async () => {
       await panel.locator("summary").press("Space");
       await shot("result-" + cohort);
       await click(/Сравнить сценарий/);
+      await p.locator(".scenario-editor").waitFor();
+      await toggle.click();
+      await limits.getByText(/реакцию модели/).waitFor();
+      await toggle.click();
       await p.locator(".scenario-editor .fields input").first().fill("30");
       await click(/Пересчитать/);
       await p.locator("details.stability summary").waitFor();
